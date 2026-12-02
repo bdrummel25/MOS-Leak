@@ -38,7 +38,8 @@ class Params:
     Q_int_Ccm2: float = 0.0   # net fixed interface charge (C/cm^2)
     # vertical series path
     t_epi_um: float = 10.0    # 1e16 drift layer thickness (um)
-    rho_sub: float = 0.02     # n+ GaN substrate resistivity (ohm cm)
+    N_sub_cm3: float = 1e18   # n+ GaN substrate donor concentration (cm^-3)
+    mu_sub: float = 250.0     # substrate electron mobility (cm^2/V/s), assumed
     t_sub_um: float = 350.0   # substrate thickness (um)
     rho_c: float = 1e-4       # back-contact specific resistance (ohm cm^2)
     # operating point and model options
@@ -109,5 +110,6 @@ class Params:
     def r_S(self):
         """Specific series resistance of the vertical path (ohm m^2)."""
         rho_epi = 1 / (Q * self.N_D_cm3 * self.mu_n)          # ohm cm
-        r = rho_epi * self.t_epi_um * 1e-4 + self.rho_sub * self.t_sub_um * 1e-4 + self.rho_c  # ohm cm^2
+        rho_sub = 1 / (Q * self.N_sub_cm3 * self.mu_sub)      # ohm cm
+        r = rho_epi * self.t_epi_um * 1e-4 + rho_sub * self.t_sub_um * 1e-4 + self.rho_c  # ohm cm^2
         return r * 1e-4

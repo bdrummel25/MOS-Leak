@@ -1,0 +1,118 @@
+# MOS-Leak to-do list
+
+Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is done.
+
+---
+
+## 1. Figures
+
+- [x] Figure 1. $J$ against $F_{ox}$ (`scripts/fig01_JE.py`).
+- [~] Figure 2. Band diagram in strong accumulation (`scripts/fig02_band_diagram.py`). Review the oxide field (4 MV/cm now), the panel layout, the subbands shown and the labels.
+- [ ] Decide whether Figure 1 gets a second Fowler–Nordheim curve with the barrier at $E_F$ in place of $\Delta E_C$.
+- [ ] FN plot, $\ln(J/F_{ox}^2)$ against $1/F_{ox}$, with the extracted barrier.
+- [ ] $J$ against $V_{app}$, with the effect of the nominal field and of the series resistance.
+- [ ] Share of $J$ from each subband against $F_{ox}$.
+- [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
+
+## 2. Framework document
+
+- [ ] Add the step-by-step comparison of the Fowler–Nordheim formula with the classical model to Section 6.1.
+- [ ] Add a literature source for each value in Section 3.1.
+
+## 3. Model work
+
+- [ ] Transfer-matrix check of the escape rate $\hbar\nu_iT$ against the level width $\Gamma_i$.
+- [ ] Transfer-matrix check of the WKB transmission and its prefactor.
+- [ ] Compare $Q_S(\psi_S)$ with the CHL SP-FD tables for matching parameters.
+- [ ] Non-parabolicity of the GaN conduction band. $E_F - E_C(0)$ reaches 0.67 eV at 4 MV/cm.
+- [ ] Report the barrier that a fit of the FN plot gives.
+
+## 4. Later discussions
+
+- [ ] Franz two-band dispersion (framework Section 6.3).
+- [ ] Conservation of the in-plane momentum (framework Section 7.8).
+- [ ] Image-force lowering. On hold (framework Section 11).
+- [ ] Stage 3. Interface states, border traps, defective GaOₓ interlayer (framework Section 12).
+
+---
+
+## 5. Assumptions to double-check
+
+"Source" tells where the current value comes from. "User" means the device description in the project discussion. "Typical" means a typical literature value that has no citation yet. "Assumed" means a placeholder.
+
+### 5.1 Device structure
+
+| Check | Item | Current value | Source | How to check |
+|---|---|---|---|---|
+| [ ] | Oxide thickness | 55 nm | User | Ellipsometry or TEM. $C_{ox}$ from accumulation C–V must include the quantum correction. |
+| [ ] | Oxide deposition and anneal | ALD Al₂O₃, amorphous, no anneal specified | Assumed | Process record. The anneal changes $\varepsilon_{ox}$, $\Delta E_C$, $E_g^{ox}$ and can crystallize the film. |
+| [ ] | Gate metal stack | Ni | User | Process record. A Ni/Au stack does not change the model. |
+| [ ] | Gate diameter | Not needed for $J$ | Unknown | Mask layout. Needed for current $I$ and for current spreading. |
+| [ ] | Drift-layer doping | $10^{16}\ \mathrm{cm^{-3}}$, Si | User | C–V doping profile, $1/C^2$ against $V_G$. |
+| [ ] | Drift-layer thickness | 10 µm | User | Growth record. |
+| [ ] | Doping uniform up to the interface | Yes | Assumed | SIMS or a near-surface C–V profile. In SiC, the CHL analysis needed a donor-rich layer at the interface. |
+| [ ] | Substrate doping | $10^{18}\ \mathrm{cm^{-3}}$ | User | Wafer data sheet. |
+| [ ] | Substrate thickness | 350 µm | Assumed | Wafer data sheet or measurement. |
+| [ ] | Substrate electron mobility | 250 cm²/(V·s) | Assumed | Wafer data sheet (resistivity). |
+| [ ] | Back-contact specific resistance | $10^{-4}$ Ω·cm² | Assumed | TLM data, or a typical value for the contact metal. |
+| [ ] | Surface polarity | Ga-face (0001) | User | Wafer data sheet. |
+| [ ] | Interlayer between Al₂O₃ and GaN | None | Assumed | TEM or XPS. A GaOₓ interlayer is a Stage 3 item. |
+| [ ] | Temperature | 300 K | Assumed | Measurement conditions. |
+
+### 5.2 Material parameters
+
+| Check | Symbol | Quantity | Current value | Range | Source | Note |
+|---|---|---|---|---|---|---|
+| [ ] | $\Delta E_C$ | Al₂O₃/GaN conduction-band offset | 2.1 eV | 1.6 – 2.5 eV | Typical | Largest effect on $J$. Depends on the process and the method of measurement. |
+| [ ] | $m_{ox}$ | Electron mass in Al₂O₃ at the conduction-band edge | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | Typical | Most reports fit it with a parabolic dispersion. Such values are not the Franz mass. |
+| [ ] | $E_g^{ox}$ | Al₂O₃ band gap | 6.7 eV | 6.4 – 7.0 eV | Typical | Used in the Franz dispersion. |
+| [ ] | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 | 7.5 – 9.5 | Typical | Can be checked against the measured $C_{ox}$ and $t_{ox}$. |
+| [ ] | $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Typical | Image force only (on hold). |
+| [ ] | $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Typical | Figure 2 only. |
+| [ ] | $\chi_s$ | GaN electron affinity | 4.1 eV | 3.6 – 4.3 eV | Typical | Sets $V_{FB}$. |
+| [ ] | $\varepsilon_s$ | GaN static relative permittivity along $c$ | 9.5 | 8.9 – 10.4 | Typical | Reports for the $c$-axis component range from 9.5 to 10.4. |
+| [ ] | $\varepsilon_{s,\infty}$ | GaN optical relative permittivity | 5.35 | 5.2 – 5.4 | Typical | Image force only (on hold). |
+| [ ] | $m_z$ | GaN electron mass along $c$ | 0.20 $m_0$ | 0.19 – 0.22 $m_0$ | Typical | Confinement mass. |
+| [ ] | $m_d$ | GaN in-plane electron mass | 0.20 $m_0$ | 0.20 – 0.23 $m_0$ | Typical | 2D density of states and in-plane momentum. |
+| [ ] | $\alpha_{np}$ | GaN non-parabolicity | 0 | 0.19 – 0.37 eV⁻¹ | Assumed | See Section 3 of this list. |
+| [ ] | $E_d$ | Si donor ionization energy in GaN | 17 meV | 12 – 30 meV | Typical | Small effect at 300 K. |
+| [ ] | $g_D$ | Donor degeneracy factor | 2 | | Typical | |
+| [ ] | $\mu_n$ | Drift-layer electron mobility | 1000 cm²/(V·s) | 500 – 1200 | Typical | Series resistance only. |
+| [ ] | $P_{sp}$ | GaN spontaneous polarization | −0.029 C/m² | −0.029 to −0.034 | Typical | Enters only through $Q_{int}$. |
+| [ ] | $\Phi_M$ | Ni work function | 5.15 eV | 5.0 – 5.35 eV | Typical | The effective value on Al₂O₃ can differ from the vacuum value. |
+
+### 5.3 Interface and oxide charge
+
+| Check | Item | Current value | How to check |
+|---|---|---|---|
+| [ ] | Net fixed interface charge $Q_{int}$ | 0, full compensation of the polarization charge | Measured $V_{FB}$ against the calculated 0.91 V. |
+| [ ] | Interface states | None | C–V and conductance data. Stage 3. |
+| [ ] | Oxide bulk charge and border traps | None | C–V hysteresis. Stage 3. |
+
+### 5.4 Model assumptions
+
+| Check | Assumption | How to check |
+|---|---|---|
+| [ ] | GaN is in equilibrium with one Fermi level during tunneling. | The escape rate per electron is more than three orders below $\nu_0$ up to $10^3$ A/cm². Confirm for the final parameters. |
+| [ ] | Tunneling is elastic. | Literature on Al₂O₃ leakage. Trap-assisted paths are a Stage 3 item. |
+| [ ] | WKB transmission is valid. | Transfer-matrix check (Section 3 of this list). |
+| [ ] | The GaN conduction band is parabolic. | Non-parabolic model (Section 3 of this list). |
+| [ ] | The Al₂O₃ dispersion is the symmetric Franz form. | Later discussion. Data on the Al₂O₃ valence-band mass. |
+| [ ] | The in-plane momentum is conserved. | Later discussion. |
+| [ ] | The oxide penetration region uses the parabolic mass. | Compare $E_0$ with a Franz-matched mass. 1–2 % of the electrons are in the oxide. |
+| [ ] | Holes are absent. | Valid in accumulation. |
+| [ ] | The oxide field is uniform. | Valid without oxide charge. |
+| [ ] | The series resistance is a constant. | Valid while the drop is small. Section 8 of the framework. |
+| [ ] | No image force. | On hold. |
+
+### 5.5 Numerical settings
+
+These settings pass the validation tests in `tests/test_validation.py`. They need a new check only if the device changes.
+
+| Check | Setting | Value | Test |
+|---|---|---|---|
+| [x] | Mesh spacing near the interface | 0.02 nm, growth 1.05, maximum 0.25 nm | Half spacing changes $J$ by 1.5 %. |
+| [x] | GaN domain length | $12\,L_D$ = 442 nm | Neutral bulk test. |
+| [x] | Top of the energy window | $E_F + 30\,kT$, or half the barrier at $E_F$ | $40\,kT$ changes $J$ by less than 0.1 %. |
+| [x] | Classical density near the wall | Last 30 nm | Flat-band and depletion tests. |
+| [x] | Closed boundary in the oxide | $\int\kappa\,dx \le 8$ at $E_F$ | Gauss's-law test. A transfer-matrix check is still open. |

@@ -11,6 +11,7 @@ pip install -r requirements.txt
 python3 -m pytest -q tests              # validation checks, about 20 s
 python3 scripts/fig01_JE.py             # Figure 1, full sweep, about 4 min
 python3 scripts/fig01_JE.py --replot    # redraw Figure 1 from figures/data/fig01_JE.csv
+python3 scripts/fig02_band_diagram.py   # Figure 2, band diagram at 4 MV/cm, about 1 min
 ```
 
 ```python
@@ -23,6 +24,7 @@ r = sweep(Params(t_ox_nm=55.0))        # dict with psi_S, F_ox, J, V_G, V_app, V
 | Path | Content |
 |---|---|
 | `docs/framework.md` | Mathematical framework, parameter table, validation, open items |
+| `docs/TODO.md` | To-do list, with every assumption that needs a check |
 | `mosleak/` | Solver package |
 | `scripts/` | One script per figure, and the shared figure style |
 | `figures/` | Figures (PDF, SVG, PNG), captions, and the plotted data in `figures/data/` |
@@ -32,7 +34,7 @@ r = sweep(Params(t_ox_nm=55.0))        # dict with psi_S, F_ox, J, V_G, V_app, V
 
 | Stage | Content | Status |
 |---|---|---|
-| 1 | Schrödinger–Poisson solve, Fowler–Nordheim tunneling with Franz dispersion and in-plane momentum conservation, series resistance | Implemented. Figure 1. |
+| 1 | Schrödinger–Poisson solve, Fowler–Nordheim tunneling with Franz dispersion and in-plane momentum conservation, series resistance | Implemented. Figures 1 and 2. |
 | 2 | Image-force barrier lowering | On hold. Background in the framework, Section 11. |
 | 3 | Interface states, border traps, defective GaOₓ interlayer | Entry points in the framework, Section 12. |
 

@@ -13,7 +13,7 @@ The simulator is built in stages. Each stage adds terms to the same equations, s
 
 | Stage | Content | Status |
 |---|---|---|
-| 1 | Self-consistent Schrödinger–Poisson solution in GaN on a non-uniform mesh. Fowler–Nordheim tunneling from the quantized accumulation layer. Franz two-band dispersion in Al₂O₃. Conservation of the in-plane momentum. Series resistance of the vertical path. | Implemented in `mosleak/`. Figure 1. |
+| 1 | Self-consistent Schrödinger–Poisson solution in GaN on a non-uniform mesh. Fowler–Nordheim tunneling from the quantized accumulation layer. Franz two-band dispersion in Al₂O₃. Conservation of the in-plane momentum. Series resistance of the vertical path. | Implemented in `mosleak/`. Figures 1 and 2. |
 | 2 | Image-force barrier lowering. | On hold. Background in Section 11. |
 | 3 | Interface states, border traps, defective GaOₓ interlayer. | Entry points in Section 12. |
 
@@ -98,8 +98,9 @@ The material values are typical literature values. We adopt them as the defaults
 | Symbol | Quantity | Value | Note |
 |---|---|---|---|
 | $t_{ox}$ | Oxide thickness | 55 nm | |
-| $t_{epi}$ | Drift-layer thickness | 10 µm | Assumed. To be confirmed. |
-| $\rho_{sub}$, $t_{sub}$ | n⁺ substrate resistivity and thickness | 0.02 Ω·cm, 350 µm | Assumed. |
+| $t_{epi}$ | Drift-layer thickness, $N_D = 10^{16}\ \mathrm{cm^{-3}}$ | 10 µm | From the device description. |
+| $N_{sub}$ | n⁺ substrate donor concentration | $10^{18}\ \mathrm{cm^{-3}}$ | From the device description. |
+| $\mu_{sub}$, $t_{sub}$ | Substrate electron mobility and thickness | 250 cm²/(V·s), 350 µm | Assumed. $\rho_{sub} = 1/(qN_{sub}\mu_{sub}) = 0.025$ Ω·cm. |
 | $\rho_c$ | Back-contact specific resistance | $10^{-4}$ Ω·cm² | Assumed. |
 | $T$ | Temperature | 300 K | |
 | $Q_{int}$ | Net fixed interface charge | 0 | See Section 4.3. |
@@ -116,7 +117,7 @@ The material values are typical literature values. We adopt them as the defaults
 | $\Phi_{MS} = \Phi_M - \chi_s - \zeta$ | 0.910 V |
 | $\psi_{S,FB}$ (Section 4.2) | 1.4 mV |
 | $V_{FB}$ | 0.911 V |
-| Specific series resistance $r_S$ (Section 8) | $1.4\times10^{-3}$ Ω·cm² |
+| Specific series resistance $r_S$ (Section 8) | $1.6\times10^{-3}$ Ω·cm² |
 
 ---
 
@@ -477,7 +478,7 @@ r_S = \rho_{epi}\,t_{epi} + \rho_{sub}\,t_{sub} + \rho_c, \qquad
 \rho_{epi} = \frac{1}{qN_D\mu_n} = 0.62\ \Omega\,\mathrm{cm}.
 $$
 
-With the values in Section 3.2, $r_S = 6.2\times10^{-4} + 7.0\times10^{-4} + 1\times10^{-4} = 1.4\times10^{-3}$ Ω·cm². The current spreads out below the gate edge, so $\rho\,t$ is an upper limit for each layer.
+With the values in Section 3.2, $r_S = 6.2\times10^{-4} + 8.7\times10^{-4} + 1\times10^{-4} = 1.6\times10^{-3}$ Ω·cm². The current spreads out below the gate edge, so $\rho\,t$ is an upper limit for each layer.
 
 Because $\psi_S$ is the sweep variable, $V_{app}$ follows directly from each point.
 
@@ -489,9 +490,8 @@ No iteration is necessary.
 
 ### 8.2 Size of the effect
 
-The drop $J r_S$ reaches 10 mV at 7 A/cm² and 0.1 V at 70 A/cm². Between 3 and 4 MV/cm, one decade of current needs 0.28 MV/cm, which is 1.5 V across 55 nm. Thus $R_S$ is negligible below approximately 10 A/cm².
+The drop $J r_S$ reaches 10 mV at 6.3 A/cm² and 0.1 V at 63 A/cm². Between 3 and 4 MV/cm, one decade of current needs 0.28 MV/cm, which is 1.5 V across 55 nm. Thus $R_S$ is negligible below approximately 10 A/cm².
 
-If the substrate were 350 µm of $10^{16}\ \mathrm{cm^{-3}}$ GaN, $r_S$ would be $2.2\times10^{-2}$ Ω·cm², and the 10 mV point would move to 0.46 A/cm².
 
 $R_S$ does not change $J$ against the computed $F_{ox}$. It changes $J$ against $V_{app}$ and against any field that is calculated from $V_{app}$.
 
@@ -528,10 +528,10 @@ The figures are for publication. These rules apply to all of them.
 | Figure | Script | Content |
 |---|---|---|
 | 1 | `scripts/fig01_JE.py` | $J$ against $F_{ox}$ for the quantized and the classical accumulation layer, and the Lenzlinger–Snow formula with $\phi_B = \Delta E_C$ |
+| 2 | `scripts/fig02_band_diagram.py` | Band diagram at $F_{ox}$ = 4 MV/cm. (a) The full stack. (b) The interface region with the occupied subbands, $|\psi|^2$, the barrier at $E_F$ and the tunneling path. |
 
-Candidates for later figures are listed below.
+Candidates for later figures are listed below. `docs/TODO.md` tracks them.
 
-- Band diagram with $U(x)$, $U_{ox}(x)$, $E_F$, the subband energies and $|\xi_i|^2$ at one oxide field.
 - The FN plot, $\ln(J/F_{ox}^2)$ against $1/F_{ox}$, with the extracted barrier.
 - $J$ against $V_{app}$, with the effect of the nominal field and of $R_S$.
 - Share of $J$ from each subband against $F_{ox}$.
@@ -641,7 +641,9 @@ In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$. The WKB integral 
 
 ## 14. Open items
 
-1. The drift-layer thickness and the substrate of the vertical device. These set $r_S$.
+`docs/TODO.md` holds the full list, with every assumption that needs a check.
+
+1. The substrate thickness and mobility, and the back-contact resistance. These set $r_S$. See `docs/TODO.md`.
 2. The Franz dispersion, for a later discussion (Section 6.3).
 3. Conservation of the in-plane momentum, for a later discussion (Section 7.8).
 4. Image force, on hold (Section 11).
@@ -661,6 +663,7 @@ In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$. The WKB integral 
 | `mosleak/tunneling.py` | Franz and parabolic WKB exponent, impact frequency, subband and 3D currents, Lenzlinger–Snow formula | 6 |
 | `mosleak/sweep.py` | Bias sweep, flat band, $V_{app}$, nominal field | 8, 9 |
 | `scripts/fig01_JE.py` | Figure 1 | 9.2 |
+| `scripts/fig02_band_diagram.py` | Figure 2 | 9.2 |
 | `tests/test_validation.py` | Validation checks | 10 |
 
 ---
