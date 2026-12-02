@@ -1,8 +1,9 @@
 # MOS-Leak mathematical framework
 
-**Structure.** Metal / ALD Al₂O₃ / n-GaN (0001), Ga-face, Si-doped to $N_D = 10^{16}\ \mathrm{cm^{-3}}$.
+**Structure.** Vertical Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001) capacitor. The GaN is Ga-face and Si-doped to $N_D = 10^{16}\ \mathrm{cm^{-3}}$.
+**Bias range.** Accumulation only, $V_G > V_{FB}$.
 **Output.** Gate leakage current density $J$ as a function of the oxide field $F_{ox}$ and of the applied gate voltage $V_{app}$.
-**Version.** 0.1 (2026-12-02). This version covers Fowler–Nordheim tunneling with a self-consistent Schrödinger–Poisson solution of the GaN charge.
+**Version.** 0.2 (2026-12-02). This version adds the Franz dispersion, conservation of the in-plane momentum, the vertical series path and the Python implementation.
 
 ---
 
@@ -12,11 +13,13 @@ The simulator is built in stages. Each stage adds terms to the same equations, s
 
 | Stage | Content | Status |
 |---|---|---|
-| 1 | Self-consistent Schrödinger–Poisson solution in GaN on a non-uniform mesh. Fowler–Nordheim tunneling from the quantized accumulation layer. Lumped series resistance. | This document |
-| 2 | Image-force barrier lowering. Franz two-band dispersion in Al₂O₃. | Background in Section 11. Not in the equations yet. |
+| 1 | Self-consistent Schrödinger–Poisson solution in GaN on a non-uniform mesh. Fowler–Nordheim tunneling from the quantized accumulation layer. Franz two-band dispersion in Al₂O₃. Conservation of the in-plane momentum. Series resistance of the vertical path. | Implemented in `mosleak/`. Figure 1. |
+| 2 | Image-force barrier lowering. | On hold. Background in Section 11. |
 | 3 | Interface states, border traps, defective GaOₓ interlayer. | Entry points in Section 12. |
 
-Stage 1 is "ideal" in these ways. The oxide has no bulk charge and no traps. The interface has no states. The net fixed interface charge is zero by default. Electrons tunnel elastically.
+Stage 1 is "ideal" in these ways. The oxide has no bulk charge and no traps. The interface has no states. The net fixed interface charge is zero. Electrons tunnel elastically.
+
+Only accumulation is in scope. Under negative bias the GaN goes into deep depletion. Most of the voltage then drops in the GaN, and the oxide field stays below the Fowler–Nordheim range.
 
 The framework follows the structure of the CHL analysis in the CHL_Overview repository (Rummel, Dhar and Kaplar, J. Appl. Phys. 139, 185708 (2026)). The common parts are listed below.
 
@@ -35,10 +38,12 @@ The coordinate $x$ is normal to the interface. It points from the oxide into the
 
 | Region | Range of $x$ | Material |
 |---|---|---|
-| Gate metal | $x < -t_{ox}$ | Ni (assumed) |
-| Oxide | $-t_{ox} \le x \le 0$ | ALD Al₂O₃ |
-| Semiconductor | $0 \le x \le L$ | n-GaN, $N_D = 10^{16}\ \mathrm{cm^{-3}}$ |
-| Back contact | $x = L$ | Ohmic, through the series resistance $R_S$ |
+| Gate metal | $x < -t_{ox}$ | Ni |
+| Oxide | $-t_{ox} \le x \le 0$ | ALD Al₂O₃, $t_{ox} = 55$ nm |
+| Drift layer | $0 \le x \le t_{epi}$ | n-GaN, $N_D = 10^{16}\ \mathrm{cm^{-3}}$ |
+| Substrate and back contact | $x > t_{epi}$ | n⁺ GaN with an ohmic back contact |
+
+The simulation domain in GaN ends at $x = L$, with $L \ll t_{epi}$. The GaN between $L$ and the back contact is neutral and enters only through the series resistance (Section 8).
 
 The electron energy reference is the GaN Fermi level, $E_F = 0$. The electrostatic potential $\psi(x)$ is measured from the neutral GaN bulk, so $\psi(L) = 0$. The electron potential energy is
 
@@ -55,60 +60,63 @@ $$
 These are the sign rules.
 
 - $\psi_S = \psi(0)$. A positive $\psi_S$ means accumulation of electrons at the GaN surface.
-- $F_{ox} > 0$ means that the field points from the gate to the GaN. Then the oxide band edge decreases toward the gate, and electrons tunnel from GaN into the oxide. This document calls this direction substrate injection.
+- $F_{ox} > 0$ means that the field points from the gate to the GaN. Then the oxide band edge decreases toward the gate, and electrons tunnel from the GaN into the oxide.
 - $Q_S$ is the total semiconductor charge per unit area. It is negative in accumulation.
-- $J > 0$ means that electrons flow from GaN to the gate. Conventional current then flows from the gate terminal into the device.
+- $J > 0$ means that electrons flow from the GaN to the gate. Conventional current then flows from the gate terminal into the device.
 
 ---
 
 ## 3. Parameters
 
-All material values are assumptions for this stage. Each value needs a literature check before we compare with measurement. The "range" column shows the spread that we expect in the literature. The sensitivity runs will use these ranges.
+The material values are typical literature values. We adopt them as the defaults for this stage. Source citations for each value will be added in a later revision. The "range" column shows the spread that we expect in the literature, and the sensitivity runs will use it. In the code, all values are fields of `mosleak.Params`.
 
 ### 3.1 Material parameters
 
 | Symbol | Quantity | Value | Range | Used in | Note |
 |---|---|---|---|---|---|
 | $\Delta E_C$ | Al₂O₃/GaN conduction-band offset | 2.1 eV | 1.6 – 2.5 eV | Barrier, Schrödinger | Depends on deposition, anneal and method. This value has the largest effect on $J$. |
-| $m_{ox}$ | Electron tunneling mass in Al₂O₃ | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | WKB, Schrödinger in oxide | Fit parameter in most reports. The same value as in CHL `fig03d`. |
-| $E_g^{ox}$ | Al₂O₃ band gap (amorphous ALD) | 6.7 eV | 6.4 – 7.0 eV | Franz dispersion (Stage 2) | Not used in Stage 1. |
+| $m_{ox}$ | Electron mass in Al₂O₃ at the conduction-band edge | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | Franz dispersion, Schrödinger in oxide | Fit parameter in most reports. The same value as in CHL `fig03d`. |
+| $E_g^{ox}$ | Al₂O₃ band gap (amorphous ALD) | 6.7 eV | 6.4 – 7.0 eV | Franz dispersion | |
 | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 | 7.5 – 9.5 | Poisson, $C_{ox}$ | |
-| $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Image force (Stage 2) | $n^2$ with $n = 1.65$ – $1.76$. Not used in Stage 1. |
-| $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Holes, $V_{FB}$ check | |
+| $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Image force (on hold) | $n^2$ with $n = 1.65$ – $1.76$. |
+| $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Not used in Stage 1 | |
 | $\chi_s$ | GaN electron affinity | 4.1 eV | 3.6 – 4.3 eV | $V_{FB}$ | Depends on surface preparation. |
 | $\varepsilon_s$ | GaN static relative permittivity | 9.5 | 8.9 – 10.4 | Poisson | The 1D Poisson equation uses the component along $c$. Reports for that component range from 9.5 to 10.4. |
-| $\varepsilon_{s,\infty}$ | GaN optical relative permittivity | 5.35 | 5.2 – 5.4 | Image force (Stage 2) | Not used in Stage 1. |
+| $\varepsilon_{s,\infty}$ | GaN optical relative permittivity | 5.35 | 5.2 – 5.4 | Image force (on hold) | |
 | $m_z$ | GaN electron mass along $c$ (confinement mass) | 0.20 $m_0$ | 0.19 – 0.22 $m_0$ | Schrödinger, impact frequency | GaN has one isotropic Γ valley, $g_v = 1$. |
-| $m_d$ | GaN in-plane mass (2D density-of-states mass) | 0.20 $m_0$ | 0.20 – 0.23 $m_0$ | 2D density of states | |
+| $m_d$ | GaN in-plane mass (2D density-of-states mass) | 0.20 $m_0$ | 0.20 – 0.23 $m_0$ | 2D density of states, in-plane momentum | |
 | $m_{dos}$ | GaN 3D density-of-states mass | $(m_d^2 m_z)^{1/3}$ = 0.20 $m_0$ | | $N_C$ | |
-| $\alpha_{np}$ | GaN conduction-band non-parabolicity | 0 (parabolic) | 0.19 – 0.37 eV⁻¹ | Later option | Matters when $E_F - E_C(0)$ approaches 0.5 eV. |
+| $\alpha_{np}$ | GaN conduction-band non-parabolicity | 0 (parabolic) | 0.19 – 0.37 eV⁻¹ | Later option | Matters when $E_F - E_C(0)$ approaches 0.5 eV. Section 7 shows that it does. |
 | $E_d$ | Si donor ionization energy in GaN | 17 meV | 12 – 30 meV | Donor ionization | |
 | $g_D$ | Donor degeneracy factor | 2 | | Donor ionization | |
-| $P_{sp}$ | GaN spontaneous polarization | −0.029 C/m² | −0.029 to −0.034 | Interface charge | Bernardini, Fiorentini and Vanderbilt (1997). |
-| $\mu_n$ | GaN electron mobility at $10^{16}\ \mathrm{cm^{-3}}$ | 1000 cm²/(V·s) | 500 – 1200 | $R_S$ estimate | |
-| $\Phi_M$ | Gate work function (Ni) | 5.15 eV | 5.0 – 5.35 eV | $V_{FB}$, gate barrier | Ideal Schottky–Mott alignment. |
+| $P_{sp}$ | GaN spontaneous polarization | −0.029 C/m² | −0.029 to −0.034 | Section 4.3 | Bernardini, Fiorentini and Vanderbilt (1997). |
+| $\mu_n$ | GaN electron mobility at $10^{16}\ \mathrm{cm^{-3}}$ | 1000 cm²/(V·s) | 500 – 1200 | Series resistance | |
+| $\Phi_M$ | Gate work function (Ni) | 5.15 eV | 5.0 – 5.35 eV | $V_{FB}$ | Ideal Schottky–Mott alignment. |
 
 ### 3.2 Structure and operating parameters
 
 | Symbol | Quantity | Value | Note |
 |---|---|---|---|
-| $t_{ox}$ | Oxide thickness | 20 nm | Input |
-| $A$ | Gate area | $7.85\times10^{-5}\ \mathrm{cm^2}$ | 100 µm diameter, input |
-| $T$ | Temperature | 300 K | Input |
-| $R_S$ | Lumped series resistance | 10 – 100 Ω | Input. See Section 8. |
+| $t_{ox}$ | Oxide thickness | 55 nm | |
+| $t_{epi}$ | Drift-layer thickness | 10 µm | Assumed. To be confirmed. |
+| $\rho_{sub}$, $t_{sub}$ | n⁺ substrate resistivity and thickness | 0.02 Ω·cm, 350 µm | Assumed. |
+| $\rho_c$ | Back-contact specific resistance | $10^{-4}$ Ω·cm² | Assumed. |
+| $T$ | Temperature | 300 K | |
 | $Q_{int}$ | Net fixed interface charge | 0 | See Section 4.3. |
 
 ### 3.3 Derived values with the defaults
 
 | Quantity | Value |
 |---|---|
-| $C_{ox} = \varepsilon_0\varepsilon_{ox}/t_{ox}$ | 398 nF/cm² |
+| $C_{ox} = \varepsilon_0\varepsilon_{ox}/t_{ox}$ | 144.9 nF/cm² |
 | $N_C$ (300 K) | $2.24\times10^{18}\ \mathrm{cm^{-3}}$ |
 | $\zeta = E_C - E_F$ in the bulk (Fermi–Dirac, donor ionization included) | 0.140 eV |
 | Donor ionized fraction in the bulk | 0.983 |
 | Debye length $L_D$ | 36.8 nm |
-| $\Phi_{MS} = \Phi_M - \chi_s - \zeta$ | 0.91 V |
-| Gate-side barrier $\Phi_M - \chi_{ox}$, with $\chi_{ox} = \chi_s - \Delta E_C$ | 3.15 eV |
+| $\Phi_{MS} = \Phi_M - \chi_s - \zeta$ | 0.910 V |
+| $\psi_{S,FB}$ (Section 4.2) | 1.4 mV |
+| $V_{FB}$ | 0.911 V |
+| Specific series resistance $r_S$ (Section 8) | $1.4\times10^{-3}$ Ω·cm² |
 
 ---
 
@@ -128,7 +136,7 @@ $$
 \varepsilon_0 \varepsilon_{ox} F_{ox} = -Q_S - Q_{int} .
 $$
 
-The wavefunction tail puts a small electron charge inside the oxide. The model counts this charge in $Q_S$. The resulting error in the oxide potential is of the order $Q_{pen}\,d_{pen}/(\varepsilon_0\varepsilon_{ox})$. For a penetration depth $d_{pen}$ of approximately 0.2 nm, this error is below 1 mV when less than 1 % of the electrons are in the oxide.
+The wavefunction tail puts a small electron charge inside the oxide. At 2–4 MV/cm, 0.8–1.6 % of the electrons are in the oxide. The model counts this charge in $Q_S$. The resulting error in the oxide potential is $Q_{pen}\,d_{pen}/(\varepsilon_0\varepsilon_{ox})$. For a penetration depth $d_{pen}$ of approximately 0.2 nm, this error is approximately 1 mV.
 
 ### 4.2 Energy conservation and the gate voltage
 
@@ -148,7 +156,7 @@ $$
 
 This is the CHL energy-conservation equation without the interface-trap term $\Delta V_{IT}$. Section 12 adds that term.
 
-In a classical model with uniform doping, $\psi_{S,FB} = 0$. In the quantum model it is not zero. The wavefunction goes to almost zero at the interface, so the electron density near the wall is reduced even at zero band bending. A small positive $\psi_S$ is necessary to make $Q_S = 0$. CHL uses the same definition.
+In a classical model with uniform doping, $\psi_{S,FB} = 0$. In the quantum model the wavefunction goes to almost zero at the interface. The electron density near the wall is then reduced even at zero band bending, and a small positive $\psi_S$ is necessary to make $Q_S = 0$. With $N_D = 10^{16}\ \mathrm{cm^{-3}}$ the solver gives $\psi_{S,FB} = 1.4$ mV. CHL uses the same definition.
 
 The oxide field follows from $\psi_S$ without iteration.
 
@@ -157,23 +165,21 @@ F_{ox}(\psi_S) = -\frac{Q_S(\psi_S) + Q_{int}}{\varepsilon_0\varepsilon_{ox}}
 = \frac{V_G - V_{FB} - (\psi_S - \psi_{S,FB})}{t_{ox}} - \frac{Q_{int}}{\varepsilon_0\varepsilon_{ox}} .
 $$
 
-### 4.3 Polarization charge at the Ga-face surface
+### 4.3 Polarization charge and its compensation
 
-GaN has a spontaneous polarization along $c$. Al₂O₃ is amorphous and has none. The step in polarization puts a bound sheet charge at the interface. For a Ga-face surface this charge is negative.
+GaN has a spontaneous polarization along $c$, and amorphous Al₂O₃ has none. The step in polarization puts a bound sheet charge $\sigma_{pol} = P_{sp} = -2.9\times10^{-6}\ \mathrm{C/cm^2}$ at a Ga-face interface. In typical Al₂O₃/GaN structures, a positive fixed charge at the interface compensates almost all of $\sigma_{pol}$. The measured flat-band voltages support this, because they are much closer to $\Phi_{MS}$ than an uncompensated charge allows.
 
-$$
-\sigma_{pol} = P_{sp} = -2.9\times10^{-6}\ \mathrm{C/cm^2} \quad (-1.8\times10^{13}\,q\ \mathrm{cm^{-2}}).
-$$
-
-Reports on Al₂O₃/GaN show flat-band shifts that are much smaller than $-\sigma_{pol}/C_{ox}$. The usual explanation is a positive fixed interface charge that compensates most of $\sigma_{pol}$. The model therefore uses
+The model therefore uses one net quantity,
 
 $$
 Q_{int} = \sigma_{pol} + \sigma_{comp} + Q_f ,
 $$
 
-with a default of $Q_{int} = 0$. This default has a large effect. An uncompensated $\sigma_{pol}$ gives $F_{ox} = 3.6$ MV/cm at flat band and shifts $V_{FB}$ by +7.3 V for $t_{ox} = 20$ nm. A measured $V_{FB}$ will be used to set $Q_{int}$ when data are available.
+with the default $Q_{int} = 0$. This is full compensation.
 
-$Q_{int}$ does not change $Q_S(\psi_S)$. It changes $F_{ox}$ and $V_G$ at a given $\psi_S$. Thus at a given $F_{ox}$, a non-zero $Q_{int}$ changes the electron sheet density. The $J$–$F_{ox}$ curve then also changes.
+The compensation does not have to be exact. A residual net charge of $10^{12}\,q\ \mathrm{cm^{-2}}$ shifts $V_{FB}$ by 1.1 V for $t_{ox} = 55$ nm. A measured $V_{FB}$ will set $Q_{int}$ when data are available.
+
+$Q_{int}$ does not change $Q_S(\psi_S)$. At a given $F_{ox}$, a non-zero $Q_{int}$ changes the electron sheet density by $-Q_{int}/q$. For a residual of $10^{12}\ \mathrm{cm^{-2}}$ this is 5–10 % of the sheet density in the Fowler–Nordheim range.
 
 ---
 
@@ -181,27 +187,23 @@ $Q_{int}$ does not change $Q_S(\psi_S)$. It changes $F_{ox}$ and $V_G$ at a give
 
 ### 5.1 Domain and mesh
 
-The model uses two overlapping domains on one mesh.
-
 | Domain | Range | Equation |
 |---|---|---|
 | Poisson | $0 \le x \le L$ | Poisson for $\psi(x)$ |
-| Quantum | $x_B \le x \le x_Q$ | BenDaniel–Duke Schrödinger equation |
-| Classical | $x_Q < x \le L$ | Fermi–Dirac density from $U(x)$ |
+| Quantum | $x_B \le x \le L$ | BenDaniel–Duke Schrödinger equation |
 
-Rules for the domain limits are as follows.
+The domain limits follow these rules.
 
-- $L$ is the larger of $10\,L_D$ and $W(\psi_S) + 5\,L_D$. $W$ is the depletion width for negative $\psi_S$.
-- $x_Q$ is $x_n + 5\,L_D$. $x_n$ is the position where $|\psi| < 0.1\,kT/q$ in the classical start solution. The value is fixed during the self-consistent loop.
-- $x_B < 0$ is in the oxide. Of two candidate points, $x_B$ is the one nearer to the interface. The first is the depth where $\int_{x_B}^{0}\kappa(x, E_F)\,dx = 8$. The second is the classical exit point for the energy $E_{max}$ of Section 5.2. The second condition keeps the oxide conduction band out of the closed box, so the eigensolver finds no false oxide states. Section 6.3 explains why the closed boundary at $x_B$ is acceptable.
+- $L = 12\,L_D = 442$ nm. The potential at $L$ is flat in accumulation.
+- $x_B < 0$ is in the oxide. It is the oxide node farthest from the interface that meets two conditions. First, $\int_{x_B}^{0}\kappa(x, E_F)\,dx \le 8$ with the parabolic $\kappa$. Second, $U_{ox}(x_B) \ge E_{max} + 0.05$ eV, where $E_{max}$ is the top of the energy window in Section 5.2. The second condition keeps the oxide conduction band out of the closed box, so the eigensolver finds no false oxide states. Section 6.4 explains why the closed boundary at $x_B$ is acceptable.
 
 The interface $x = 0$ is a mesh node. Each mesh cell then contains one material only. The mesh is non-uniform.
 
-- Spacing $h \le 0.02$ nm within 2 nm of the interface, on both sides.
-- Geometric growth with ratio $\le 1.05$ away from the interface.
-- Spacing $\le 0.5$ nm up to $x_Q$ and $\le L_D/10$ beyond $x_Q$.
+- Spacing 0.02 nm in the oxide part (3 nm) and in the first 2 nm of GaN.
+- Geometric growth with ratio 1.05 beyond 2 nm.
+- Maximum spacing 0.25 nm.
 
-Mesh convergence is part of the validation (Section 10).
+The default mesh has 2045 nodes. Halving all spacings changes $J$ by 1.5 % (Section 10).
 
 ### 5.2 BenDaniel–Duke equation and its discretization
 
@@ -219,14 +221,17 @@ $$
 -\frac{\hbar^2}{2}\left[\frac{\xi_{j+1}-\xi_j}{m_{j+1/2}\,h_j} - \frac{\xi_j-\xi_{j-1}}{m_{j-1/2}\,h_{j-1}}\right] + w_j U_j \xi_j = E\, w_j \xi_j .
 $$
 
-This is a generalized eigenproblem $\mathbf{H}\boldsymbol{\xi} = E\,\mathbf{W}\boldsymbol{\xi}$. $\mathbf{H}$ is symmetric and tridiagonal, and $\mathbf{W} = \mathrm{diag}(w_j)$. The substitution $\boldsymbol{\eta} = \mathbf{W}^{1/2}\boldsymbol{\xi}$ gives a standard symmetric tridiagonal problem. A tridiagonal eigensolver that selects an energy window gives all states up to $E_{max}$ at low cost. The normalization is $\sum_j w_j \xi_{i,j}^2 = 1$.
+At the interface node, $U_j$ is the average of $U(0^-)$ and $U(0^+)$, weighted by the two half-cells. The problem $\mathbf{H}\boldsymbol{\xi} = E\,\mathbf{W}\boldsymbol{\xi}$ becomes a standard symmetric tridiagonal problem with $\boldsymbol{\eta} = \mathbf{W}^{1/2}\boldsymbol{\xi}$. A tridiagonal eigensolver that selects an energy window gives all states in the window. The normalization is $\sum_j w_j \xi_{i,j}^2 = 1$.
 
-The boundary conditions are as follows.
+The boundary conditions are $\xi(x_B) = 0$ and $d\xi/dx = 0$ at $L$.
 
-- $\xi(x_B) = 0$ in the oxide.
-- $d\xi/dx = 0$ at $x_Q$. This Neumann condition prevents an artificial depletion of electrons at $x_Q$.
+The energy window runs from the minimum of $U(x)$ to
 
-The energy window is $E_{max} = E_F + 15\,kT$. All eigenstates below $E_{max}$ are kept. This includes the bound states of the accumulation well and the box-quantized continuum states above $U(x_Q)$.
+$$
+E_{max} = \min\!\left(E_F + 30\,kT,\ \tfrac{1}{2}\left[U_{ox}(0^-) - E_F\right]\right).
+$$
+
+The first limit keeps all states with a non-negligible occupation. The second limit keeps $x_B$ far enough from the interface at the highest fields. The window includes the bound states of the accumulation well and the box-quantized continuum states. An increase of the first limit to $40\,kT$ changes $J$ by less than 0.1 %.
 
 ### 5.3 Electron density
 
@@ -241,14 +246,14 @@ The electron density is
 $$
 n(x) =
 \begin{cases}
-\displaystyle\sum_i N_i\,|\xi_i(x)|^2, & x_B \le x \le x_Q, \\[2ex]
-N_C\,\mathcal{F}_{1/2}\!\left(\dfrac{E_F - U(x)}{kT}\right), & x_Q < x \le L .
+\displaystyle\sum_i N_i\,|\xi_i(x)|^2, & x_B \le x \le L - d_w, \\[2ex]
+N_C\,\mathcal{F}_{1/2}\!\left(\dfrac{E_F - U(x)}{kT}\right), & L - d_w < x \le L .
 \end{cases}
 $$
 
 $\mathcal{F}_{1/2}$ is the normalized Fermi–Dirac integral of order 1/2. $N_C = 2\left(m_{dos}kT/2\pi\hbar^2\right)^{3/2}$.
 
-The continuum states in the box represent the 3D electrons of the bulk. In the limit of a long box, their summed density approaches the classical Fermi–Dirac value. The density is then continuous at $x_Q$ to within the residual oscillation of $|\xi_i|^2$.
+The box-quantized continuum states represent the 3D electrons of the bulk. Their summed density agrees with the classical value to 0.01 % in the bulk. Near the Neumann wall at $L$, all box states have a maximum, and the quantum density rises to twice the bulk value within a few nm. This artifact would cancel the quantum depletion at the interface near flat band. The model therefore uses the classical density within $d_w = 30$ nm of the wall, where the potential is flat.
 
 ### 5.4 Donors and holes
 
@@ -258,7 +263,7 @@ $$
 N_D^+(x) = \frac{N_D}{1 + g_D \exp\!\left[\left(E_F - U(x) + E_d\right)/kT\right]} .
 $$
 
-Holes are set to zero. In GaN at 300 K the thermal generation of holes is negligible on any measurement time. Under negative bias the GaN surface goes into deep depletion and does not invert. Section 6.7 discusses this condition.
+Holes are negligible in accumulation and are set to zero.
 
 ### 5.5 Poisson equation
 
@@ -266,7 +271,7 @@ $$
 \frac{d}{dx}\left(\varepsilon_0\varepsilon_s \frac{d\psi}{dx}\right) = -q\left[N_D^+(x) - n(x)\right], \qquad 0 \le x \le L .
 $$
 
-The discretization uses the same box integration as Section 5.2. The boundary conditions are $\psi(0) = \psi_S$ and $\psi(L) = 0$. The charge in the oxide penetration region $x_B \le x < 0$ is added to $Q_S$ as described in Section 4.1.
+The discretization uses the same box integration as Section 5.2. The boundary conditions are $\psi(0) = \psi_S$ and $\psi(L) = 0$.
 
 The semiconductor charge is
 
@@ -274,13 +279,13 @@ $$
 Q_S = q\int_{x_B}^{L}\left[N_D^+(x) - n(x)\right]dx ,
 $$
 
-with $N_D^+ = 0$ in the oxide. As a check, $Q_S$ must agree with $-\varepsilon_0\varepsilon_s F_s(0^+)$ to within the solver tolerance.
+with $N_D^+ = 0$ in the oxide.
 
 ### 5.6 Self-consistent loop
 
-The oxide barrier in the Schrödinger equation depends on $F_{ox}$. $F_{ox}$ depends on $Q_S$. The loop therefore updates the oxide part of $U(x)$ at each iteration.
+The oxide barrier in the Schrödinger equation depends on $F_{ox}$, and $F_{ox}$ depends on $Q_S$. The loop therefore updates the oxide part of $U(x)$ at each iteration.
 
-1. Solve the classical Fermi–Dirac Poisson equation for the given $\psi_S$. Use it as the start potential $\psi^{(0)}$.
+1. Solve the classical Fermi–Dirac Poisson equation for the given $\psi_S$. Use it as the start potential $\psi^{(0)}$. In a sweep, use the solution at the previous $\psi_S$.
 2. Build $U(x)$ in GaN from $\psi^{(k)}$. Build $U_{ox}(x)$ with $F_{ox}^{(k)} = -(Q_S^{(k)} + Q_{int})/(\varepsilon_0\varepsilon_{ox})$.
 3. Solve the BenDaniel–Duke problem. Get $E_i^{(k)}$ and $\xi_i^{(k)}$.
 4. Solve the Poisson equation by Newton iteration. Use the predictor–corrector density of Trellakis et al. (1997), in which the subband energies follow the local change of potential.
@@ -290,18 +295,17 @@ n(x;\psi) = \sum_i |\xi_i^{(k)}(x)|^2\,\frac{m_d kT}{\pi\hbar^2}\ln\!\left[1+\ex
 $$
 
 5. Set $\psi^{(k+1)}$ to the Newton result. Return to step 2.
-6. Stop when $\max_x|\psi^{(k+1)} - \psi^{(k)}| < 10^{-6}$ V and the relative change of $Q_S$ is below $10^{-6}$.
+6. Stop when $\max_x|\psi^{(k+1)} - \psi^{(k)}| < 10^{-6}$ V.
 
-The predictor–corrector density gives the Newton step an approximate Jacobian of the quantum density. Without it, the outer loop tends to oscillate in strong accumulation.
+The loop converges in 2–5 iterations at each bias point.
 
 ### 5.7 Outputs of the solve at each $\psi_S$
 
 - $Q_S(\psi_S)$, $V_G(\psi_S)$ and $F_{ox}(\psi_S)$.
 - Subband energies $E_i$, sheet densities $N_i$ and envelope functions $\xi_i(x)$.
 - The potential $U(x)$ over the oxide and the semiconductor.
-- The charge centroid $x_{av} = \int x\,n\,dx \big/ \int n\,dx$.
 
-The same solve also runs with the classical Fermi–Dirac density at all $x$. This second solve is the "no confinement" reference. The difference between the two solves shows the effect of quantum confinement.
+The same sweep also runs with the classical Fermi–Dirac density at all $x$. This second solve is the "classical accumulation layer" reference. The difference between the two solves shows the effect of quantum confinement.
 
 ---
 
@@ -323,277 +327,47 @@ This formula comes from these assumptions.
 
 1. The emitter is a 3D free-electron gas at $T = 0$, as in a metal.
 2. All tunneling electrons are near one energy, and $\phi_B$ is the barrier at that energy.
-3. The barrier is triangular, $U_{ox}(x) - E = \phi_B - qF_{ox}|x|$.
-4. The transmission is the WKB exponent of that triangle.
+3. The barrier is triangular, and the dispersion in the oxide is parabolic.
+4. The transmission is the WKB exponent of that triangle, linearized near $E_F$.
 
-For electrons from a GaN accumulation layer, assumptions 1 and 2 are not correct. The model therefore keeps only assumption 4, in a general form, and computes the rest. The model uses $J_{FN}$ only as a reference and as a test case (Section 10).
+For electrons from a GaN accumulation layer, assumptions 1 and 2 are not correct. The model computes these parts. It uses $J_{FN}$ only as a reference and as a test case (Section 10).
 
-### 6.2 Transmission through the meshed oxide
+### 6.2 Transmission through the oxide
 
-For an electron with energy $E_z$ for its motion along $x$, the decay constant in the oxide is
+The model conserves the in-plane wavevector $k_\parallel$ when the electron enters the oxide. An electron in GaN with energy $E_z$ for the motion along $x$ has the in-plane energy $E_\parallel = \hbar^2k_\parallel^2/2m_d$. In the oxide, the Franz two-band dispersion gives the decay constant $\kappa$.
 
 $$
-\kappa(x, E_z) = \frac{\sqrt{2 m_{ox}\left[U_{ox}(x) - E_z\right]}}{\hbar}, \qquad U_{ox}(x) > E_z .
+\frac{\hbar^2\kappa^2}{2m_{ox}} = u\left(1 - \frac{u}{E_g^{ox}}\right) + E_\parallel\frac{m_d}{m_{ox}},
+\qquad u = U_{ox}(x) - E_z - E_\parallel .
 $$
 
 The WKB transmission is
 
 $$
-T(E_z) = \exp\!\left[-2\int_{x_2}^{x_1}\kappa(x, E_z)\,dx\right].
+T(E_z, E_\parallel) = \exp\!\left[-2\int_{x_2}^{0}\kappa(x)\,dx\right].
 $$
 
-$x_1 = 0$ is the interface. $x_2$ is the exit point where $U_{ox}(x_2) = E_z$. If $U_{ox}(-t_{ox}) > E_z$, then $x_2 = -t_{ox}$ and the barrier is trapezoidal. The same expression then gives direct tunneling, so no switch between regimes is necessary.
+$x_2$ is the exit point where $\kappa = 0$. If the exit point is beyond the gate, then $x_2 = -t_{ox}$ and the barrier is trapezoidal. The same expression then gives direct tunneling.
 
-The integral uses the potential on the mesh nodes. The same integral will hold the Stage 2 changes. Image force changes $U_{ox}(x)$. The Franz dispersion changes $\kappa$.
+Two limits check this expression.
 
-The WKB formula does not include the prefactor that comes from the abrupt band step and the mass change at $x = 0$. A transfer-matrix calculation on the same mesh will measure this prefactor (Section 10). If it is not close to 1, the model will add a correction factor to $T$.
+- For $E_g^{ox} \to \infty$, it becomes the parabolic form $\hbar^2\kappa^2/2m_{ox} = U_{ox} - E_z - E_\parallel(1 - m_d/m_{ox})$.
+- For $E_\parallel = 0$, it becomes the Franz form $\hbar^2\kappa^2/2m_{ox} = u(1 - u/E_g^{ox})$.
 
-### 6.3 Current from quantized states
+In Stage 1 the oxide potential is linear, so $dx = du/(qF_{ox})$. The code computes the integral in $u$ with 64-point Gauss–Legendre quadrature. The substitution $u = u_e + s^2$ removes the square-root behavior at the exit point $u_e$.
 
-In accumulation, the electrons at the interface occupy the subbands of Section 5. Each subband electron strikes the oxide barrier at a rate $\nu_i$. At each strike it passes with probability $T(E_i)$. The current from subband $i$ is the sheet density times the escape rate. The model uses the net flow between the GaN and the gate.
+The option `kpar=False` makes $T$ depend on $E_z$ only. The option `franz=False` gives the parabolic dispersion. At $F_{ox} = 3.1$ MV/cm the four combinations give these current densities with the quantized accumulation layer.
 
-$$
-J_{S\to G} = q\sum_i \nu_i\, T(E_i)\,\frac{m_d kT}{\pi\hbar^2}\left\{\ln\!\left[1+e^{(E_F - E_i)/kT}\right] - \ln\!\left[1+e^{(E_{F,G} - E_i)/kT}\right]\right\},
-\qquad E_{F,G} = -qV_G .
-$$
-
-The second term is the reverse flow from the gate. In the Fowler–Nordheim range it is negligible. The model keeps it so that $J = 0$ at $V_G = V_{FB}$ with equal Fermi levels. This is a detailed-balance check.
-
-The formula is an expression of the quasi-bound-state picture. The escape rate $\nu_i T(E_i)$ equals $\Gamma_i/\hbar$, where $\Gamma_i$ is the level width. The closed boundary at $x_B$ shifts $E_i$ by an amount of the order of $\Gamma_i$. In the Fowler–Nordheim range $\Gamma_i \ll kT$. Thus the closed-box energies and the occupation of Section 5.3 are valid. The approach is that of Lo, Buchanan, Taur et al. (1999) for inversion layers in Si.
-
-### 6.4 Impact frequency
-
-The model uses the semiclassical impact frequency. It is the inverse of the classical round-trip time between the interface and the turning point $x_t$ in GaN.
-
-$$
-\nu_i = \left[\,2\int_0^{x_{t,i}} \sqrt{\frac{m_z}{2\left[E_i - U(x)\right]}}\;dx\right]^{-1},\qquad U(x_{t,i}) = E_i .
-$$
-
-For a box-quantized continuum state with $E_i > U(x_Q)$, the turning point is the Neumann wall, $x_t = x_Q$.
-
-The integrand has an integrable singularity at $x_t$. The model integrates the last mesh cell analytically with a linear $U(x)$.
-
-For the ground subband at oxide fields of 4–8 MV/cm, $\nu_0$ is of the order of $10^{14}\ \mathrm{s^{-1}}$.
-
-A check uses the complex eigenvalue of the quasi-bound state. The transfer-matrix method gives this eigenvalue on the same mesh with an outgoing wave at the gate side. Its imaginary part is $-\Gamma_i/2$. We expect agreement with $\hbar\nu_i T(E_i)$ to within a factor that is close to 1.
-
-### 6.5 Continuum states and the 3D limit
-
-For box-quantized continuum states, $\nu_i = v_i/2x_Q$ approximately. The state spacing is $\Delta E \approx \pi\hbar v_i / x_Q$. The sum in Section 6.3 then approaches the Tsu–Esaki integral.
-
-$$
-J_{3D} = \frac{q\, m_d kT}{2\pi^2\hbar^3}\int T(E_z)\left\{\ln\!\left[1+e^{(E_F-E_z)/kT}\right] - \ln\!\left[1+e^{(E_{F,G}-E_z)/kT}\right]\right\}dE_z .
-$$
-
-Thus one formula covers bound and continuum states. No separate continuum term is necessary.
-
-The "no confinement" reference current uses $J_{3D}$. Its lower limit of integration is $E_z = U(0^+) = \zeta - q\psi_S$. Its potential is the classical Fermi–Dirac solution. This is the classical semiconductor-emitter model. At $T \to 0$, with a free-electron emitter and a triangular barrier, $J_{3D}$ approaches the Lenzlinger–Snow form of Section 6.1.
-
-### 6.6 In-plane motion
-
-Section 6.3 assumes that $T$ depends only on $E_z$. Most Fowler–Nordheim analyses use this assumption. If the in-plane wavevector $k_\parallel$ is conserved and $m_d \neq m_{ox}$, an electron with in-plane energy $E_\parallel = \hbar^2k_\parallel^2/2m_d$ has
-
-$$
-\frac{\hbar^2\kappa^2}{2m_{ox}} = U_{ox}(x) - E_i - E_\parallel\left(1 - \frac{m_d}{m_{ox}}\right).
-$$
-
-For $m_d = 0.20\,m_0$ and $m_{ox} = 0.35\,m_0$, the barrier decreases by $0.43\,E_\parallel$. The subband current then needs an integral over $E_\parallel$.
-
-$$
-J_i = q\,\nu_i\,\frac{m_d}{\pi\hbar^2}\int_0^\infty T(E_i, E_\parallel)\left[f_S(E_i + E_\parallel) - f_G(E_i + E_\parallel)\right]dE_\parallel .
-$$
-
-Conservation of $k_\parallel$ in amorphous Al₂O₃ is not certain. The default is the 1D form. The $k_\parallel$-conserving form is an option for sensitivity runs.
-
-### 6.7 Negative gate bias
-
-For $V_G < V_{FB}$, the field direction reverses and electrons from the gate metal can tunnel into the oxide. The gate-side barrier is $\Phi_M - \chi_{ox} = 3.15$ eV. The emitter is the metal, so the 3D formula of Section 6.5 applies with the gate as the source.
-
-For this device, gate injection is negligible. The GaN goes into deep depletion. The oxide field is then $|F_{ox}| = qN_DW/(\varepsilon_0\varepsilon_{ox})$. When the GaN surface field reaches its critical value of approximately 3.3 MV/cm, $|F_{ox}|$ is 3.5 MV/cm and $W$ is 17 µm. Thus the GaN breaks down, or the depletion reaches the substrate, before gate injection becomes measurable. Leakage under negative bias in real devices comes from other mechanisms, such as trap-assisted paths. Those are Stage 3 items.
-
----
-
-## 7. How quantum confinement changes the Fowler–Nordheim calculation
-
-This section lists each effect, the term that it changes, and its direction.
-
-**7.1 The energy of the tunneling electrons.** Classically, the electrons at the interface fill states from $E_C(0)$ upward. In the quantum model there are no states below the ground subband $E_0$. The electrons fill each subband from $E_i$ to above $E_F$. At a given sheet density $N_s$, the 2D density of states fixes $E_F - E_0$. For one occupied subband,
-
-$$
-E_F - E_0 = \frac{\pi\hbar^2 N_s}{m_d} .
-$$
-
-Gauss's law gives $N_s \approx \varepsilon_0\varepsilon_{ox}F_{ox}/q$ when $Q_{int} = 0$. The table shows the values with the default parameters. The single-subband value is an upper limit, because higher subbands take some of the electrons.
-
-| $F_{ox}$ (MV/cm) | $N_s$ (cm⁻²) | $E_F - E_0$, one subband (eV) | $J_{FN}$ reference (A/cm²) | Field change per decade of $J_{FN}$ (MV/cm) |
-|---|---|---|---|---|
-| 4 | $2.0\times10^{13}$ | 0.24 | $1.5\times10^{-6}$ | 0.28 |
-| 6 | $3.0\times10^{13}$ | 0.36 | $9.5\times10^{-2}$ | 0.61 |
-| 8 | $4.0\times10^{13}$ | 0.48 | 28 | 1.06 |
-
-The energy $E_0 - E_C(0)$ adds to these values. Thus the electrons near $E_F$ are several hundred meV above the interface band edge. They see a barrier that is lower than $\Delta E_C$ by this amount. This is the largest single effect of confinement on $T$.
-
-**7.2 The effective barrier changes with field.** Each subband sees its own barrier, $\phi_i = U_{ox}(0^-) - E_i$. As $F_{ox}$ increases, $N_s$ increases and the occupied energies move up relative to $U_{ox}(0^-)$. The effective barrier thus decreases as the field increases. A plot of $\ln(J/F_{ox}^2)$ against $1/F_{ox}$ is therefore curved. A barrier that is extracted from its slope is smaller than $\Delta E_C$. The simulator will report the extracted barrier, so that we can compare it with reported values on the same basis.
-
-**7.3 The supply rate.** A 3D emitter supplies electrons through the incident flux of a continuum. A confined electron strikes the barrier at the discrete rate $\nu_i$, which depends on the well shape. The current is a sum of $N_i\nu_iT(E_i)$ over the subbands. It is not an integral over a 3D supply function.
-
-**7.4 The oxide field at a given gate voltage.** The quantum charge centroid is of the order of 1 nm from the interface. The 2D density of states also requires more band bending for the same $N_s$. Thus $\psi_S$ is larger at a given $Q_S$. At a given $V_G$, energy conservation then gives a smaller $|Q_S|$ and a smaller $F_{ox}$ than the classical model. This effect reduces $J$ at a given $V_G$. It does not change $J$ at a given $F_{ox}$.
-
-**7.5 The nominal field.** Measured data are often plotted against $(V_G - V_{FB})/t_{ox}$. Section 4.2 shows that this nominal field is larger than $F_{ox}$ by $(\psi_S - \psi_{S,FB})/t_{ox}$ when $Q_{int} = 0$. In strong accumulation, $\psi_S$ is approximately $\zeta + E_F - E_C(0)$, which is several hundred mV. With $t_{ox} = 20$ nm, the error in field can be several tenths of 1 MV/cm. At 4 MV/cm the table in 7.1 shows that 0.28 MV/cm is one decade of current. The simulator will therefore report $J$ against $F_{ox}$ and against the nominal field.
-
-**7.6 Penetration of the wavefunction into the oxide.** The finite barrier lets $\xi_i$ enter the oxide. The subband energies are then lower than for a hard wall. The decay of $\xi_i$ in the oxide is the same physics as $T$. The mesh in Section 5.1 resolves it.
-
-**7.7 Higher subbands and temperature.** Higher subbands have higher $E_i$ and lower barriers, but fewer electrons. Their share of $J$ depends on $F_{ox}$ and $T$. The sum in Section 6.3 includes all of them.
-
-**7.8 What does not change.** GaN has a single isotropic Γ valley. There is no valley splitting and no choice between valley masses, as in Si. The confinement mass and the density-of-states mass are both close to $0.20\,m_0$.
-
-The overall sign of the effect at a given $F_{ox}$ is an output of the model. Effects 7.1 and 7.2 increase $J$. Effect 7.3 can move $J$ in either direction. The simulator computes the quantum and classical currents at the same $F_{ox}$ and reports their ratio.
-
----
-
-## 8. Series resistance
-
-A series resistance should be in the model. It is in the current path, and it costs nothing to include. With this device it is small in most of the Fowler–Nordheim range. It becomes important only near the highest currents.
-
-### 8.1 Lumped model
-
-The voltage across the MOS stack is the applied voltage less the drop in the series path.
-
-$$
-V_G = V_{app} - J A R_S .
-$$
-
-$R_S$ contains the resistance of the GaN bulk, the substrate or lateral path, and the ohmic contact. For a vertical path through an epilayer of thickness $t_{epi}$,
-
-$$
-R_S \approx \frac{\rho\, t_{epi}}{A} + R_{sub} + R_c, \qquad \rho = \frac{1}{q N_D \mu_n} = 0.62\ \Omega\,\mathrm{cm}.
-$$
-
-For a lateral capacitor with a ring contact, the spreading resistance to the ring replaces the first term. The device geometry is not decided yet, so $R_S$ is an input.
-
-Because $\psi_S$ is the sweep variable, $V_{app}$ follows directly from each point.
-
-$$
-V_{app}(\psi_S) = V_G(\psi_S) + J(\psi_S)\,A\,R_S .
-$$
-
-No iteration is necessary. The model then interpolates $J$ onto a grid of $V_{app}$.
-
-### 8.2 Size of the effect
-
-For a 100 µm diameter gate, the drop $JAR_S$ reaches 10 mV at the current densities in the table.
-
-| $R_S$ (Ω) | $J$ for 10 mV (A/cm²) | $J$ for 100 mV (A/cm²) |
-|---|---|---|
-| 10 | 13 | 130 |
-| 100 | 1.3 | 13 |
-
-The table in Section 7.1 shows that one decade of current needs 0.28–1.06 MV/cm. This is 0.6–2.1 V across 20 nm. A drop below 0.1 V therefore changes $J$ at a given $V_{app}$ by much less than one decade. $R_S$ matters only at current densities above approximately 1 A/cm².
-
-$R_S$ does not change $J$ against the computed $F_{ox}$. It changes $J$ against $V_{app}$ and against any field that is calculated from $V_{app}$.
-
-### 8.3 Lateral drop in the accumulation layer
-
-In a lateral capacitor, the current crosses the oxide over the full gate area. It then flows sideways in the accumulation layer to the gate edge. For a circular gate of radius $a$ with uniform $J$, the drop from the center to the edge is
-
-$$
-\Delta V_{lat} = \frac{J R_{sh} a^2}{4} ,
-$$
-
-where $R_{sh}$ is the sheet resistance of the accumulation layer. For $N_s = 2.5\times10^{13}\ \mathrm{cm^{-2}}$ and an assumed interface mobility of 200 cm²/(V·s), $R_{sh} \approx 1.2$ kΩ/sq. For $a = 50$ µm, $\Delta V_{lat} \approx 8$ mV per A/cm². This drop is small, and the model does not include it.
-
-### 8.4 Displacement current in a voltage ramp
-
-A ramped $J$–$V$ measurement also contains the displacement current $C\,dV/dt$. It is not a resistance, but it sets a floor on the measured current. For $C_{ox} = 398$ nF/cm² and a ramp of 1 V/s, the floor is $4\times10^{-7}$ A/cm². The simulator will report this floor so that comparisons with ramped data are fair.
-
----
-
-## 9. Bias sweep and outputs
-
-The procedure for one $J$–$E$ curve is as follows.
-
-1. Calculate $\zeta$ from bulk neutrality with Fermi–Dirac statistics and donor ionization.
-2. Make a grid of $\psi_S$ from depletion to strong accumulation. Refine the grid where $V_G(\psi_S)$ changes fast.
-3. At each $\psi_S$, do the self-consistent solve of Section 5. Do the classical reference solve also.
-4. Find $\psi_{S,FB}$ from $Q_S(\psi_S) = 0$. Calculate $V_{FB}$.
-5. At each $\psi_S$, calculate $V_G$ and $F_{ox}$ (Section 4) and $J$ (Section 6).
-6. Calculate $V_{app} = V_G + JAR_S$.
-7. Interpolate onto the output grids.
-
-The outputs are listed below.
-
-- $J$ against $F_{ox}$, quantum and classical.
-- $J$ against the nominal field $(V_{app} - V_{FB})/t_{ox}$.
-- $J$ against $V_{app}$.
-- The Fowler–Nordheim plot, $\ln(J/F_{ox}^2)$ against $1/F_{ox}$, with the extracted barrier.
-- At selected biases, the band diagram, $|\xi_i|^2$, $E_i$, $N_i$, $\nu_i$ and $T(E_i)$.
-- The contribution of each subband to $J$.
-
----
-
-## 10. Validation
-
-| Check | Pass condition |
-|---|---|
-| Neutral bulk | $\psi(L)$, $F(L)$ and the net charge at $L$ go to zero. |
-| Gauss's law | $Q_S = -\varepsilon_0\varepsilon_s F_s(0^+)$ to within $10^{-6}$ relative. |
-| Hard-wall well in constant field | With the oxide replaced by an infinite wall and a fixed linear potential, $E_i$ agrees with the Airy-function zeros to 0.1 %. This is a numerical test only. The simulator does not use this approximation. |
-| Mesh convergence | Halving all spacings changes $E_0$ by less than 0.1 meV and $J$ by less than 1 %. |
-| Classical limit | At weak accumulation and in depletion, the quantum $Q_S$ approaches the classical Fermi–Dirac $Q_S$, apart from the dark-space region. |
-| Detailed balance | $J = 0$ when $V_G = V_{FB}$ and the two Fermi levels are equal. |
-| WKB integral | For a triangular oxide barrier, the numerical exponent equals $B/F_{ox}$ to 0.1 %. |
-| Lenzlinger–Snow limit | A 3D free-electron emitter at low $T$ gives $J_{FN}$ of Section 6.1. |
-| Escape rate | $\hbar\nu_iT(E_i)$ agrees with $\Gamma_i$ from the transfer-matrix quasi-bound state. |
-| WKB prefactor | Transfer-matrix $T(E)$ against WKB $T(E)$ through the same meshed barrier. |
-| CHL consistency | With matching parameters, $Q_S(\psi_S)$ and $\psi_{S,FB}$ follow the same method as the CHL SP-FD tables. |
-
----
-
-## 11. Background on the Stage 2 effects
-
-The two effects in this section are not in the Stage 1 equations. This section explains them, gives their approximate size, and lists the open questions.
-
-### 11.1 Image-force barrier lowering
-
-An electron in the oxide polarizes the materials around it. A classical image charge describes this polarization. Near the GaN interface the image term is
-
-$$
-U_{im}(x) = -\frac{q^2}{16\pi\varepsilon_0\varepsilon_i\,|x|}\,K_S,\qquad K_S = \frac{\varepsilon_{s,i} - \varepsilon_i}{\varepsilon_{s,i} + \varepsilon_i}.
-$$
-
-$\varepsilon_i$ is the oxide permittivity that applies to a moving electron. $\varepsilon_{s,i}$ is the matching GaN value. Near the metal gate, the same form applies with $K_G = 1$. With two interfaces, the images repeat, and the full potential is an infinite series.
-
-The image term rounds the top of the triangular barrier and lowers it. For one interface and a uniform field, the lowering is
-
-$$
-\Delta\phi = \sqrt{\frac{K_S\, q^3 F_{ox}}{4\pi\varepsilon_0\varepsilon_i}} .
-$$
-
-The size depends strongly on the choice of permittivity.
-
-| Permittivities | $K_S$ | $\Delta\phi$ at 4 MV/cm | $\Delta\phi$ at 8 MV/cm |
+| Dispersion | In-plane momentum | $J$ (A/cm²) | Relative to the default |
 |---|---|---|---|
-| Optical ($\varepsilon_i = 3.1$, $\varepsilon_{s,i} = 5.35$) | 0.27 | 0.22 eV | 0.31 eV |
-| Static ($\varepsilon_i = 9.0$, $\varepsilon_{s,i} = 9.5$) | 0.03 | 0.04 eV | 0.06 eV |
+| Franz | Conserved (default) | $1.97\times10^{-3}$ | 1 |
+| Franz | Not conserved | $1.26\times10^{-3}$ | 0.64 |
+| Parabolic | Conserved | $3.54\times10^{-4}$ | 0.18 |
+| Parabolic | Not conserved | $1.87\times10^{-4}$ | 0.095 |
 
-These are the open questions.
+### 6.3 Background on the Franz dispersion
 
-1. **Which permittivity applies.** The usual argument compares the tunneling time with the period of the lattice vibrations. A fast electron sees the optical value. A slow electron sees the static value. Under the barrier, the tunneling time is short, so many authors use the optical value. Some use an intermediate value.
-2. **The divergence at $x = 0$.** The classical image potential is infinite at the interface. A model must cut it off or treat it quantum mechanically. The result of the cut-off depends on the choice of cut-off length.
-3. **The image in GaN.** An electron in GaN is near a material with a lower permittivity. Its image term is repulsive. This term pushes the subband wavefunctions away from the interface and raises $E_i$. A consistent model includes the image term on both sides.
-4. **Interaction with fitted parameters.** A fit of $\Delta E_C$ and $m_{ox}$ without image force partly absorbs the image lowering. Values from such fits are not transferable to a model with image force.
-
-In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$ in the WKB integral. It can also add the GaN-side term to $U(x)$ in the Schrödinger equation.
-
-### 11.2 Franz two-band dispersion in Al₂O₃
-
-The WKB integral needs $\kappa(E)$, the imaginary wavevector of an electron in the oxide band gap. The parabolic form of Section 6.2 assumes that the conduction band stays parabolic into the gap. In a real insulator the imaginary branch connects the conduction band to the valence band. Franz (1956) gives a two-band form.
-
-$$
-\kappa^2(u) = \frac{2m_{ox}}{\hbar^2}\,u\left(1 - \frac{u}{E_g^{ox}}\right),\qquad u = U_{ox}(x) - E_z .
-$$
-
-$\kappa$ is largest at mid-gap and goes to zero at both band edges. Near the conduction-band edge, the two forms agree. Deeper in the gap, the Franz $\kappa$ is smaller. The transmission is therefore larger.
+The WKB integral needs $\kappa(E)$, the imaginary wavevector of an electron in the oxide band gap. The parabolic form assumes that the conduction band stays parabolic into the gap. In a real insulator the imaginary branch connects the conduction band to the valence band. The Franz form is the two-band model with one mass for both bands. $\kappa$ is largest at mid-gap and goes to zero at both band edges. Near the conduction-band edge the parabolic and Franz forms agree. Deeper in the gap the Franz $\kappa$ is smaller, so the transmission is larger.
 
 For a triangular barrier, the ratio of the Franz exponent to the parabolic exponent is as follows.
 
@@ -602,15 +376,241 @@ For a triangular barrier, the ratio of the Franz exponent to the parabolic expon
 | 1.5 eV | 0.926 | 0.930 | 0.933 |
 | 2.1 eV | 0.895 | 0.900 | 0.905 |
 
-In the Fowler–Nordheim range the exponent $B/F_{ox}$ is 15–30. A reduction of 7–10 % therefore increases $J$ by a factor of approximately 3 to 20.
+In the Fowler–Nordheim range the exponent is 15–30. A reduction of 7–10 % therefore increases $J$ by a factor of 3 to 20.
 
-These are the open questions.
+These questions are open for later discussion.
 
 1. **The meaning of $m_{ox}$.** In the Franz form, $m_{ox}$ is the mass at the conduction-band edge. A parabolic fit gives a different "effective" $m_{ox}$. Masses from the two models cannot be exchanged.
-2. **The valence-band mass.** The symmetric form above uses one mass. A general two-band form uses separate conduction-band and valence-band masses. Data for amorphous ALD Al₂O₃ are limited.
-3. **Shape of the FN plot.** The Franz form changes how $T$ depends on energy. The curvature of the FN plot then changes, and this curvature adds to the curvature from Section 7.2.
+2. **The valence-band mass.** The symmetric form uses one mass. A general two-band form uses separate conduction-band and valence-band masses. Data for amorphous ALD Al₂O₃ are limited.
+3. **The shape of the FN plot.** The Franz form changes how $T$ depends on energy, and with it the curvature of the FN plot.
+4. **The penetration region.** The Schrödinger equation in the oxide uses the parabolic mass. A consistent treatment of the penetration region with the Franz form is a separate question. The penetration region holds 1–2 % of the electrons, so the effect on $E_i$ is small.
 
-In the framework, the Franz form changes only $\kappa$ in Section 6.2. It does not change the electrostatics. The Schrödinger equation in the oxide uses the parabolic mass. A consistent treatment of the penetration region with the Franz form is a separate question for Stage 2.
+### 6.4 Current from quantized states
+
+In accumulation, the electrons at the interface occupy the subbands of Section 5. Each subband electron strikes the oxide barrier at a rate $\nu_i$. At each strike it passes with probability $T$. The net current from subband $i$ is
+
+$$
+J_i = q\,\nu_i\,\frac{m_d}{\pi\hbar^2}\int_0^\infty T(E_i, E_\parallel)\left[f(E_i + E_\parallel - E_F) - f(E_i + E_\parallel - E_{F,G})\right]dE_\parallel ,
+\qquad J = \sum_i J_i ,
+$$
+
+where $f$ is the Fermi function and $E_{F,G} = -qV_G$. The second term is the reverse flow from the gate. In the Fowler–Nordheim range it is negligible. The model keeps it so that $J = 0$ when the two Fermi levels are equal. The integral uses 320 points from 0 to $(E_F - E_i)^+ + 40\,kT$.
+
+The formula is an expression of the quasi-bound-state picture. The escape rate $\nu_i T$ equals $\Gamma_i/\hbar$, where $\Gamma_i$ is the level width. The closed boundary at $x_B$ shifts $E_i$ by an amount of the order of $\Gamma_i$. In the Fowler–Nordheim range $\Gamma_i \ll kT$, so the closed-box energies and the occupation of Section 5.3 are valid. The approach is that of Lo, Buchanan, Taur et al. (1999) for inversion layers in Si.
+
+### 6.5 Impact frequency
+
+The model uses the semiclassical impact frequency. It is the inverse of the classical round-trip time between the interface and the turning point $x_t$ in GaN.
+
+$$
+\nu_i = \left[\,2\int_0^{x_{t,i}} \sqrt{\frac{m_z}{2\left[E_i - U(x)\right]}}\;dx\right]^{-1},\qquad U(x_{t,i}) = E_i .
+$$
+
+For a box-quantized continuum state, the turning point is the Neumann wall, $x_t = L$. In each mesh cell $U$ is linear, so the cell integral is exact, including the cell with the turning point. For the ground subband at 2–4 MV/cm, $\nu_0 = 6\times10^{13}$ – $9\times10^{13}\ \mathrm{s^{-1}}$.
+
+### 6.6 Continuum states and the classical reference
+
+For box-quantized continuum states, $\nu_i \approx v_i/2L$ and the state spacing is $\Delta E \approx \pi\hbar v_i/L$. The sum in Section 6.4 then approaches the Tsu–Esaki integral.
+
+$$
+J_{3D} = \frac{q\, m_d}{2\pi^2\hbar^3}\int dE_z\int_0^\infty dE_\parallel\, T(E_z, E_\parallel)\left[f(E_z + E_\parallel - E_F) - f(E_z + E_\parallel - E_{F,G})\right].
+$$
+
+Thus one formula covers bound and continuum states.
+
+The classical reference current uses $J_{3D}$ with the classical Fermi–Dirac potential. Its lower limit of integration is $E_z = U(0^+)$ and its upper limit is $E_F + 40\,kT$. This is the classical semiconductor-emitter model.
+
+---
+
+## 7. How quantum confinement changes the Fowler–Nordheim calculation
+
+Figure 1 shows the result. The table gives the solver values at three oxide fields.
+
+| $F_{ox}$ (MV/cm) | 2 | 3 | 4 |
+|---|---|---|---|
+| Sheet density $N_s$ (cm⁻²) | $9.9\times10^{12}$ | $1.5\times10^{13}$ | $2.0\times10^{13}$ |
+| $\psi_S$, quantized (V) | 0.552 | 0.686 | 0.806 |
+| $\psi_S$, classical (V) | 0.455 | 0.579 | 0.695 |
+| $E_F - E_C(0)$, quantized (eV) | 0.41 | 0.55 | 0.67 |
+| $E_F - E_C(0)$, classical (eV) | 0.32 | 0.44 | 0.55 |
+| $E_0 - E_C(0)$ (eV) | 0.31 | 0.39 | 0.46 |
+| Share of electrons in the ground subband | 0.86 | 0.86 | 0.85 |
+| Share of $J$ from the ground subband | 0.20 | 0.52 | 0.63 |
+| Barrier at $E_F$, $\Delta E_C - [E_F - E_C(0)]$, quantized (eV) | 1.69 | 1.55 | 1.44 |
+| $J$, quantized (A/cm²) | $4.9\times10^{-11}$ | $5.8\times10^{-4}$ | 2.5 |
+| $J$, classical (A/cm²) | $1.9\times10^{-12}$ | $4.9\times10^{-5}$ | 0.35 |
+| $J_{FN}$ with $\phi_B = \Delta E_C$ (A/cm²) | $1.7\times10^{-20}$ | $3.0\times10^{-11}$ | $1.5\times10^{-6}$ |
+
+The list below explains each effect and its direction.
+
+**7.1 The energy of the tunneling electrons.** In accumulation the GaN surface is degenerate. The Fermi level is 0.4–0.7 eV above the interface band edge. The electrons near $E_F$ therefore see a barrier of 1.4–1.7 eV, not 2.1 eV. This is the reason that both models are 5 to 10 orders of magnitude above $J_{FN}$ with $\phi_B = \Delta E_C$. This effect is present in the classical model also. It comes from the low density of states of GaN.
+
+**7.2 Confinement raises the electron energies further.** In the quantum model there are no states below the ground subband, which is 0.31–0.46 eV above $E_C(0)$. The 2D density of states then fixes $E_F - E_0$. For one subband, $E_F - E_0 = \pi\hbar^2 N_s/m_d$. At the same $N_s$, $E_F - E_C(0)$ is 0.09–0.12 eV larger than in the classical model. The barrier at $E_F$ is lower by this amount. This is the main reason that the quantized current is 7–26 times the classical current at the same $F_{ox}$.
+
+**7.3 The effective barrier changes with field.** Each subband sees its own barrier. As $F_{ox}$ increases, $N_s$ increases, and the occupied energies move up relative to $U_{ox}(0^-)$. The barrier at $E_F$ decreases from 1.69 eV to 1.44 eV between 2 and 4 MV/cm. A plot of $\ln(J/F_{ox}^2)$ against $1/F_{ox}$ is therefore curved. A barrier that is extracted from its slope is smaller than $\Delta E_C$. A planned output of the simulator will report the extracted barrier, so that we can compare it with reported values on the same basis.
+
+**7.4 The supply rate.** A 3D emitter supplies electrons through the incident flux of a continuum. A confined electron strikes the barrier at the discrete rate $\nu_i$, which depends on the well shape. The current is a sum of $J_i$ over the subbands. At low field the higher subbands and the continuum carry most of the current. At 4 MV/cm the ground subband carries 63 %.
+
+**7.5 The oxide field at a given gate voltage.** The quantum model needs 0.10–0.11 V more band bending than the classical model for the same $N_s$. At a given $V_G$, energy conservation then gives a smaller $|Q_S|$ and a smaller $F_{ox}$. This effect reduces $J$ at a given $V_G$. It does not change $J$ at a given $F_{ox}$.
+
+**7.6 The nominal field.** Measured data are often plotted against $(V_G - V_{FB})/t_{ox}$. Section 4.2 shows that this nominal field is larger than $F_{ox}$ by $(\psi_S - \psi_{S,FB})/t_{ox}$. At 3 MV/cm this difference is 0.12 MV/cm. The quantized curve rises 3.6 decades per MV/cm between 3 and 4 MV/cm. Thus the nominal field moves the curve by approximately 0.45 decade, which is a factor of 2.8.
+
+**7.7 Penetration of the wavefunction into the oxide.** The finite barrier lets $\xi_i$ enter the oxide. The subband energies are then lower than for a hard wall. 0.8–1.6 % of the electrons are in the oxide at 2–4 MV/cm.
+
+**7.8 The in-plane momentum.** With $m_d < m_{ox}$, conservation of $k_\parallel$ lowers the barrier for electrons with in-plane energy by $E_\parallel(1 - m_d/m_{ox}) = 0.43\,E_\parallel$. This raises $J$ by a factor of 1.6 (Section 6.2).
+
+**7.9 What does not change.** GaN has a single isotropic Γ valley. There is no valley splitting and no choice between valley masses, as in Si.
+
+**Caution.** $E_F - E_C(0)$ reaches 0.67 eV at 4 MV/cm. At these energies the non-parabolicity of the GaN conduction band is not negligible. A non-parabolic band has a larger density of states, which lowers $E_F - E_C(0)$ at a given $N_s$. It is the first candidate for a Stage 1 refinement.
+
+---
+
+## 8. Series resistance
+
+### 8.1 Model
+
+The voltage across the MOS stack is the applied voltage less the drop in the series path. In a vertical device the current crosses the gate area and flows down to the back contact, so the drop is a product of $J$ and a specific resistance.
+
+$$
+V_G = V_{app} - J\,r_S, \qquad
+r_S = \rho_{epi}\,t_{epi} + \rho_{sub}\,t_{sub} + \rho_c, \qquad
+\rho_{epi} = \frac{1}{qN_D\mu_n} = 0.62\ \Omega\,\mathrm{cm}.
+$$
+
+With the values in Section 3.2, $r_S = 6.2\times10^{-4} + 7.0\times10^{-4} + 1\times10^{-4} = 1.4\times10^{-3}$ Ω·cm². The current spreads out below the gate edge, so $\rho\,t$ is an upper limit for each layer.
+
+Because $\psi_S$ is the sweep variable, $V_{app}$ follows directly from each point.
+
+$$
+V_{app}(\psi_S) = V_G(\psi_S) + J(\psi_S)\,r_S .
+$$
+
+No iteration is necessary.
+
+### 8.2 Size of the effect
+
+The drop $J r_S$ reaches 10 mV at 7 A/cm² and 0.1 V at 70 A/cm². Between 3 and 4 MV/cm, one decade of current needs 0.28 MV/cm, which is 1.5 V across 55 nm. Thus $R_S$ is negligible below approximately 10 A/cm².
+
+If the substrate were 350 µm of $10^{16}\ \mathrm{cm^{-3}}$ GaN, $r_S$ would be $2.2\times10^{-2}$ Ω·cm², and the 10 mV point would move to 0.46 A/cm².
+
+$R_S$ does not change $J$ against the computed $F_{ox}$. It changes $J$ against $V_{app}$ and against any field that is calculated from $V_{app}$.
+
+### 8.3 Displacement current in a voltage ramp
+
+A ramped $J$–$V$ measurement also contains the displacement current $C\,dV/dt$. It sets a floor on the measured current. For $C_{ox} = 145$ nF/cm² and a ramp of 1 V/s, the floor is $1.4\times10^{-7}$ A/cm².
+
+---
+
+## 9. Bias sweep, outputs and figures
+
+### 9.1 Procedure
+
+`mosleak.sweep` does these steps.
+
+1. Calculate $\zeta$ from bulk neutrality with Fermi–Dirac statistics and donor ionization.
+2. Step $\psi_S$ from −0.05 V in steps of 0.01 V. Use the previous solution as the start.
+3. At each $\psi_S$, do the self-consistent solve of Section 5 and calculate $V_G$, $F_{ox}$ and $J$.
+4. Stop when $F_{ox} > 9$ MV/cm or $J > 10^3$ A/cm².
+5. Find $\psi_{S,FB}$ from $Q_S(\psi_S) = 0$ with a root solver. Calculate $V_{FB}$.
+6. Calculate $V_{app} = V_G + J r_S$ and the nominal field $(V_G - V_{FB})/t_{ox}$.
+
+The same procedure with `quantum=False` gives the classical reference. A full quantum sweep takes approximately 3 min.
+
+### 9.2 Figures
+
+The figures are for publication. These rules apply to all of them.
+
+- Single-column width (3.37 in), 8 pt sans-serif text, vector PDF and SVG, and PNG at 600 dpi.
+- Each curve has its own line style as well as its own color, so it can be identified in grayscale and with color-vision deficiency.
+- Labels name physical quantities with units. A legend identifies the curves in plain words. There are no annotations that need the context of this document.
+- Each figure has a caption file with the parameters, and a CSV file with the plotted data.
+
+| Figure | Script | Content |
+|---|---|---|
+| 1 | `scripts/fig01_JE.py` | $J$ against $F_{ox}$ for the quantized and the classical accumulation layer, and the Lenzlinger–Snow formula with $\phi_B = \Delta E_C$ |
+
+Candidates for later figures are listed below.
+
+- Band diagram with $U(x)$, $U_{ox}(x)$, $E_F$, the subband energies and $|\xi_i|^2$ at one oxide field.
+- The FN plot, $\ln(J/F_{ox}^2)$ against $1/F_{ox}$, with the extracted barrier.
+- $J$ against $V_{app}$, with the effect of the nominal field and of $R_S$.
+- Share of $J$ from each subband against $F_{ox}$.
+- Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
+
+---
+
+## 10. Validation
+
+`python3 -m pytest -q tests` runs the implemented checks.
+
+| Check | Pass condition | Status |
+|---|---|---|
+| Fermi–Dirac integral | Non-degenerate limit and second-order Sommerfeld limit to $10^{-6}$ | Passes |
+| Hard-wall well in constant field | $E_0$ – $E_2$ agree with the Airy-function zeros to 0.1 %. This is a numerical test only. The simulator does not use this approximation. | Passes |
+| WKB integral | For a triangular parabolic barrier, the exponent equals $B/F_{ox}$ to $10^{-6}$ | Passes |
+| Franz limits | $E_g^{ox} \to \infty$ gives the parabolic result. The exponent ratio at $\phi = 2.1$ eV, $E_g^{ox} = 6.7$ eV is 0.900. | Passes |
+| Lenzlinger–Snow limit | Free-electron emitter, 1D transmission, parabolic barrier, 20 K. The ratio to $J_{FN}$ is 0.994 at 2 MV/cm and decreases slowly with field, as the linearization in the formula predicts. | Passes |
+| Detailed balance | $J = 0$ when the two Fermi levels are equal | Passes |
+| Gauss's law | $\varepsilon_0\varepsilon_s F_s(0^+)$ equals $-(Q_S - Q_{ox})$ to 0.2 % | Passes |
+| Neutral bulk | $\psi$ and $n - N_D^+$ go to zero near $L$ | Passes |
+| Flat band | $0 < \psi_{S,FB} < 5$ mV | Passes |
+| Depletion | Quantum $Q_S$ agrees with classical $Q_S$ to 5 % at $\psi_S = -0.03$ V | Passes |
+| Mesh convergence | Half spacing changes $E_0$ by less than 0.1 meV and $J$ by less than 3 % | Passes (1.5 %) |
+| Escape rate | $\hbar\nu_iT$ against $\Gamma_i$ from a transfer-matrix quasi-bound state | Planned |
+| WKB prefactor | Transfer-matrix $T(E)$ against WKB $T(E)$ through the same barrier | Planned |
+| CHL consistency | $Q_S(\psi_S)$ against the CHL SP-FD tables with matching parameters | Planned |
+
+---
+
+## 11. Image-force barrier lowering (on hold)
+
+This effect is not in the equations. This section records the physics and the open questions for a later discussion.
+
+### 11.1 The image term
+
+An electron in the oxide polarizes the materials around it. A classical image charge describes this polarization. Near the GaN interface the image term is
+
+$$
+U_{im}(x) = -\frac{q^2}{16\pi\varepsilon_0\varepsilon_i\,|x|}\,K_S,\qquad K_S = \frac{\varepsilon_{s,i} - \varepsilon_i}{\varepsilon_{s,i} + \varepsilon_i}.
+$$
+
+$\varepsilon_i$ is the oxide permittivity that applies to the moving electron. $\varepsilon_{s,i}$ is the matching GaN value. The image term rounds the top of the barrier and lowers it. For one interface and a uniform field the lowering is
+
+$$
+\Delta\phi = \sqrt{\frac{K_S\, q^3 F_{ox}}{4\pi\varepsilon_0\varepsilon_i}} .
+$$
+
+| Permittivities | $K_S$ | $\Delta\phi$ at 4 MV/cm | $\Delta\phi$ at 8 MV/cm |
+|---|---|---|---|
+| Optical ($\varepsilon_i = 3.1$, $\varepsilon_{s,i} = 5.35$) | 0.27 | 0.22 eV | 0.31 eV |
+| Static ($\varepsilon_i = 9.0$, $\varepsilon_{s,i} = 9.5$) | 0.03 | 0.04 eV | 0.06 eV |
+
+The gate image does not matter for injection from the GaN. At 2–4 MV/cm the electron leaves the barrier 4–9 nm from the GaN interface, which is more than 45 nm from the gate.
+
+### 11.2 Why the optical permittivity is often used
+
+The polarization of a dielectric has two parts.
+
+1. The electron clouds of the atoms shift. This part responds in less than 1 fs. Alone, it gives the optical permittivity $\varepsilon_\infty$.
+2. The ions move. This part responds on the time scale of the polar lattice vibrations. It adds to the first part and gives the static permittivity.
+
+The image charge reaches its static value only if the ions have time to move while the electron is near a given position. The relevant comparison is between two times.
+
+- The traversal time of the barrier, $\tau = \int m_{ox}\,dx/\hbar\kappa$. For barriers of 1.5–2.1 eV at 4–8 MV/cm, $\tau$ is 3–7 fs.
+- The period of the longitudinal optical phonons. It is approximately 45 fs in GaN (92 meV) and approximately 40 fs in Al₂O₃ (approximately 100 meV).
+
+The electron crosses the barrier in approximately one tenth of a phonon period. The ions cannot follow it, so only the electronic polarization acts. This argument supports $\varepsilon_\infty$ for the electron under the barrier.
+
+The argument has limits. An electron that is bound in a GaN subband stays there for a long time, so its image interaction in GaN uses static values. The phonon spectrum of amorphous Al₂O₃ is broad. Some authors therefore use an intermediate permittivity, or a frequency-dependent image potential.
+
+### 11.3 Open questions
+
+1. Which permittivity applies, as above.
+2. The classical image potential is infinite at $x = 0$. A model must cut it off or treat it quantum mechanically, and the result depends on the cut-off.
+3. An electron in GaN is near a material with a lower permittivity. Its image term is repulsive and raises $E_i$. A consistent model includes the image term on both sides.
+4. A fit of $\Delta E_C$ and $m_{ox}$ without image force partly absorbs the image lowering. Values from such fits are not transferable to a model with image force.
+
+In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$. The WKB integral would then use the mesh instead of the linear substitution of Section 6.2.
 
 ---
 
@@ -619,33 +619,49 @@ In the framework, the Franz form changes only $\kappa$ in Section 6.2. It does n
 | Effect | Where it enters |
 |---|---|
 | Interface states $D_{it}(E)$ | A charge $Q_{it}(\psi_S)$ adds to $Q_{int}$ in Gauss's law (Section 4.1). The term $\Delta V_{IT} = -Q_{it}/C_{ox}$ adds to energy conservation, as in CHL. Interface states can also be tunneling sources. |
-| Border traps | Trapped charge in the oxide makes $F_{ox}$ non-uniform. The Poisson equation then extends into the oxide, which the mesh already covers. Trap-assisted tunneling adds a current path through trap levels. Charge capture and emission make the $J$–$V$ curve depend on time and sweep direction. |
+| Border traps | Trapped charge in the oxide makes $F_{ox}$ non-uniform. The Poisson equation then extends into the oxide. Trap-assisted tunneling adds a current path through trap levels. Charge capture and emission make the $J$–$V$ curve depend on time and sweep direction. |
 | GaOₓ interlayer | The oxide becomes a two-layer stack. Each layer has its own $\varepsilon$, $\Delta E_C$, $m$ and $E_g$. $U_{ox}(x)$ becomes piecewise linear, and the WKB integral runs over both layers. The BenDaniel–Duke mesh includes the interlayer. Defects in the interlayer add trap-assisted paths. |
 
 ---
 
 ## 13. Stage 1 assumptions
 
-1. The GaN is in thermal equilibrium with one Fermi level. The tunneling current is too small to disturb the subband occupation.
+1. The GaN is in thermal equilibrium with one Fermi level. The tunneling current is too small to disturb the subband occupation. At $10^3$ A/cm² the escape rate per electron is still more than three orders of magnitude below $\nu_0$.
 2. The oxide has no bulk charge, no traps and no interlayer.
-3. The net fixed interface charge is zero, including the polarization charge and its compensation.
+3. The net fixed interface charge is zero. The polarization charge is fully compensated.
 4. The GaN conduction band is parabolic with one isotropic Γ valley.
-5. Tunneling is elastic, and $T$ depends only on $E_z$. Section 6.6 gives the option to change this.
-6. The WKB approximation is valid. The transfer-matrix check tests this.
-7. No image force and no Franz dispersion are included.
-8. Holes are absent. Under negative bias the GaN is in deep depletion.
-9. Series resistance is a lumped constant.
-10. All material parameters are assumed values from Section 3.
+5. Tunneling is elastic and conserves $k_\parallel$.
+6. The WKB approximation is valid. The planned transfer-matrix check will test this.
+7. The Al₂O₃ dispersion is the symmetric Franz form. No image force is included.
+8. Holes are absent.
+9. The series resistance is a constant specific resistance of the vertical path.
+10. All material parameters are the typical literature values of Section 3.
 
 ---
 
-## 14. Open items for decision
+## 14. Open items
 
-1. The device geometry, vertical on n⁺ GaN or lateral with a ring contact. This sets the form of $R_S$.
-2. The oxide thickness and the gate metal of the first data set.
-3. The default for the in-plane motion in Section 6.6.
-4. Literature sources for each value in Section 3.1, beginning with $\Delta E_C$ and $m_{ox}$.
-5. The value of $Q_{int}$, preferably from a measured $V_{FB}$.
+1. The drift-layer thickness and the substrate of the vertical device. These set $r_S$.
+2. The Franz dispersion, for a later discussion (Section 6.3).
+3. Conservation of the in-plane momentum, for a later discussion (Section 7.8).
+4. Image force, on hold (Section 11).
+5. The non-parabolicity of the GaN conduction band (Section 7, caution).
+6. The value of $Q_{int}$ from a measured $V_{FB}$.
+7. Literature sources for each value in Section 3.1.
+
+---
+
+## 15. Code map
+
+| Module | Content | Sections |
+|---|---|---|
+| `mosleak/params.py` | Constants, parameters, derived values ($\zeta$, $N_C$, $C_{ox}$, $\Phi_{MS}$, $r_S$) | 3 |
+| `mosleak/fermi.py` | Fermi–Dirac integrals of order 1/2 and −1/2 | 5.3 |
+| `mosleak/sp.py` | Mesh, BenDaniel–Duke eigensolver, Poisson Newton solver, self-consistent loop | 4, 5 |
+| `mosleak/tunneling.py` | Franz and parabolic WKB exponent, impact frequency, subband and 3D currents, Lenzlinger–Snow formula | 6 |
+| `mosleak/sweep.py` | Bias sweep, flat band, $V_{app}$, nominal field | 8, 9 |
+| `scripts/fig01_JE.py` | Figure 1 | 9.2 |
+| `tests/test_validation.py` | Validation checks | 10 |
 
 ---
 
@@ -663,4 +679,5 @@ In the framework, the Franz form changes only $\kappa$ in Section 6.2. It does n
 10. I. Vurgaftman and J. R. Meyer, J. Appl. Phys. **94**, 3675 (2003).
 11. A. S. Barker and M. Ilegems, Phys. Rev. B **7**, 743 (1973).
 12. S. M. Sze and K. K. Ng, *Physics of Semiconductor Devices*, 3rd ed. (Wiley, 2007).
-13. B. D. Rummel, S. Dhar and R. J. Kaplar, J. Appl. Phys. **139**, 185708 (2026).
+13. M. Büttiker and R. Landauer, Phys. Rev. Lett. **49**, 1739 (1982).
+14. B. D. Rummel, S. Dhar and R. J. Kaplar, J. Appl. Phys. **139**, 185708 (2026).
