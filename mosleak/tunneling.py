@@ -79,7 +79,10 @@ def impact_frequency(E, x, U, m_z):
     open_ = np.cumprod(E > Ua, axis=1).astype(bool)        # cells before the first turning point
     cell = np.where(open_ & (da > 0), cell, 0.0)
     tau_half = np.sqrt(m_z * M0 / (2 * Q)) * cell.sum(axis=1)   # one-way transit time (s)
-    return 1.0 / (2.0 * tau_half)
+    # A state below U(0^+) (depletion) does not reach the oxide classically. Its path through the GaN
+    # depletion barrier is not modeled, so its impact frequency is set to zero.
+    with np.errstate(divide='ignore'):
+        return np.where(tau_half > 0, 1.0 / (2.0 * np.where(tau_half > 0, tau_half, 1.0)), 0.0)
 
 
 def _par_grid(E_low, kT, n=320, span=40.0):

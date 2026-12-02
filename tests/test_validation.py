@@ -105,3 +105,11 @@ def test_mesh_convergence():
     sa, sb = a.solve_sp(0.75), b.solve_sp(0.75)
     assert abs(sa['E'][0] - sb['E'][0]) < 1e-4
     assert a.current(sa)[0] == pytest.approx(b.current(sb)[0], rel=0.03)
+
+
+def test_impact_frequency_behind_depletion_barrier():
+    """A state below the interface band edge does not reach the oxide: its impact frequency is zero."""
+    x = np.linspace(0, 50e-9, 501)
+    U = 0.3 - 0.2 * x / x[-1]                         # depletion: U is largest at the interface
+    nu = tun.impact_frequency(np.array([0.25, 0.35]), x, U, 0.2)
+    assert nu[0] == 0.0 and np.isfinite(nu[1]) and nu[1] > 0

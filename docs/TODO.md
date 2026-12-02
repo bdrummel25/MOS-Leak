@@ -13,6 +13,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] $J$ against $V_{app}$, with the effect of the nominal field and of the series resistance.
 - [ ] Share of $J$ from each subband against $F_{ox}$.
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
+- [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR`. Not committed until the data owner agrees.
 
 ## 2. Framework document
 
@@ -27,7 +28,15 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Non-parabolicity of the GaN conduction band. $E_F - E_C(0)$ reaches 0.67 eV at 4 MV/cm.
 - [ ] Report the barrier that a fit of the FN plot gives.
 
-## 4. Later discussions
+## 4. Comparison with measurement (`docs/measurement_comparison.md`)
+
+- [ ] Decide steady-state or time-dependent treatment of oxide trapping.
+- [ ] Decide the border-trap description (energy and depth distribution, capture model, current or charge only).
+- [ ] Interface-trap density from the quasi-static C–V (CHL method).
+- [ ] Request sweep timing, repeated sub-breakdown sweeps, post-stress C–V, I–t and temperature data.
+- [ ] Decide what the measured $V_{FB}$ shift means: work functions or fixed interface charge (±0.17 MV/cm on the field axis).
+
+## 5. Later discussions
 
 - [ ] Franz two-band dispersion (framework Section 6.3).
 - [ ] Conservation of the in-plane momentum (framework Section 7.8).
@@ -36,7 +45,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 
 ---
 
-## 5. Assumptions to double-check
+## 6. Assumptions to double-check
 
 "Source" tells where the current value comes from. "User" means the device description in the project discussion. "Typical" means a typical literature value that has no citation yet. "Assumed" means a placeholder.
 
@@ -66,7 +75,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 | [ ] | $\Delta E_C$ | Al₂O₃/GaN conduction-band offset | 2.1 eV | 1.6 – 2.5 eV | Typical | Largest effect on $J$. Depends on the process and the method of measurement. |
 | [ ] | $m_{ox}$ | Electron mass in Al₂O₃ at the conduction-band edge | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | Typical | Most reports fit it with a parabolic dispersion. Such values are not the Franz mass. |
 | [ ] | $E_g^{ox}$ | Al₂O₃ band gap | 6.7 eV | 6.4 – 7.0 eV | Typical | Used in the Franz dispersion. |
-| [ ] | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 | 7.5 – 9.5 | Typical | Can be checked against the measured $C_{ox}$ and $t_{ox}$. |
+| [x] | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 (default); 8.02 for the measured devices | 7.5 – 9.5 | Fit to quasi-static C–V | 8.02 ± 0.07 with $t_{ox}$ = 55 nm (`docs/measurement_comparison.md`). |
 | [ ] | $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Typical | Image force only (on hold). |
 | [ ] | $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Typical | Figure 2 only. |
 | [ ] | $\chi_s$ | GaN electron affinity | 4.1 eV | 3.6 – 4.3 eV | Typical | Sets $V_{FB}$. |

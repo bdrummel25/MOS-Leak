@@ -1,0 +1,93 @@
+# Comparison with measured J–E data (2026-12-01 data set)
+
+This note compares the Stage 1 model with measured I–V data and organizes the discrepancies. It is a working document for discussion. It does not change the model.
+
+Figure 3 (`scripts/fig03_JE_measured.py`) shows the comparison. The raw data are not in the repository. The script reads them from the folder in the environment variable `MEAS_DIR`.
+
+---
+
+## 1. Data and conversion to oxide field
+
+| Item | Value |
+|---|---|
+| Devices | Six I–V sweeps on five Ni / ALD Al₂O₃ / n-GaN capacitors (R2C2 twice, R3C1_D8, R3C1_D9, R4C1_D0, R4C1_D1). The two R2C2 sweeps are almost identical, so the second sweep was probably on a fresh dot with the same label. |
+| Gate diameter | 275 µm, area $5.94\times10^{-4}$ cm² |
+| I–V sweep | B1500A staircase, 0 to 50 V, steps of 0.1 or 0.25 V, no hold or delay time, compliance 1 or 8 mA |
+| Noise level | 3 pA ($5\times10^{-9}$ A/cm²). The current is read after each step, so the displacement current $C\,dV/dt$ does not set the floor. |
+| Quasi-static C–V | −10 V to +10 V and back, 20 sweeps on R1C3, R2C2, R3C1 and R4C2 |
+| $V_{FB}$ | 1.86 V (given). The model value with the default work functions is 0.91 V. |
+| $\varepsilon_{ox}$ | 8.02 ± 0.07 for $t_{ox}$ = 55 nm. The fit uses the accumulation capacitance from +6 to +10 V with the Schrödinger–Poisson series capacitance of the GaN. The fit error is 0.25 % rms. At +10 V the measured capacitance is 0.973 $C_{ox}$. |
+| Series resistance | $r_S/A$ = 2.7 Ω. The drop is below 30 mV at all currents before breakdown, so it is negligible. |
+
+The data and the model use the same conversion from $V_G$ to $F_{ox}$ (framework Section 4.2), with no fixed interface charge. The shift of $V_{FB}$ from 0.91 V to 1.86 V is assigned to the work-function difference. If a fixed negative interface charge of $7.6\times10^{11}$ cm⁻² causes the shift instead, every field in this note increases by 0.17 MV/cm.
+
+---
+
+## 2. Observations
+
+The measured curves fall into four regions. The six devices agree closely in regions I to III.
+
+| Region | $F_{ox}$ (MV/cm) | Measured $J$ (A/cm²) | Measured slope (decades per MV/cm) | Model slope | Observation |
+|---|---|---|---|---|---|
+| I | 2.0 – 2.6 | $5\times10^{-8}$ – $2\times10^{-6}$ | 1.7 – 3.2 | 7.8 | Measured current is above the model. Slope is much smaller. |
+| II | 2.6 – 3.2 | $2\times10^{-6}$ – $3\times10^{-4}$ | 3.4 – 3.9 | 5.3 | Measured and model currents agree within a factor of 2 to 3, with no fit. |
+| III | 3.3 – 5.2 | $10^{-3}$ – $2\times10^{-2}$ | 0.6 – 0.9 | 3 – 5 | Current nearly saturates. Small steps and drops in $J$ appear. At 4.4 MV/cm the model is 3 orders of magnitude higher. |
+| IV | 5.2 – 8.0 | $2\times10^{-2}$ – 10 | 1.1 – 1.3 | | Steady rise up to hard breakdown. |
+
+**Breakdown.** Hard breakdown occurs at 5.25, 6.16, 6.25, 6.34, 7.38 and 7.96 MV/cm. After breakdown the devices conduct through 2.2–3 kΩ.
+
+**Field deficit in region III.** At each measured current, the model gives the same current at a lower field. The difference is 0.68–0.73 MV/cm at 4.0 MV/cm and 0.97–1.03 MV/cm at 4.4 MV/cm, for all six devices.
+
+**C–V hysteresis.** In every quasi-static C–V sweep, the down sweep from +10 V is shifted to positive voltage. At $C = 0.5\,C_{max}$ the shift is +0.5 to +1.2 V. This shift corresponds to $4$ – $10\times10^{11}$ cm⁻² of negative charge at the interface. The second sweep on each device has a smaller shift (0.6–0.8 V instead of 0.9–1.2 V), and its up sweep starts 0.4–0.6 V more positive. Thus part of the charge stays trapped after the sweep to −10 V. At +10 V the oxide field is approximately 1.2 MV/cm, and no tunneling current is measurable. The electrons that are trapped in the C–V sweep therefore come from the GaN accumulation layer by direct exchange, not from Fowler–Nordheim injection.
+
+---
+
+## 3. Candidate explanations
+
+The model has no traps and no oxide charge. Each candidate below breaks one of these assumptions. The list gives what each one does, the region that it can explain, where it enters the framework, and a measurement that tests it.
+
+### 3.1 Negative charge trapped in the oxide bulk (from injected electrons)
+
+- **Effect.** Electrons that tunnel into the Al₂O₃ conduction band can be captured by bulk traps. The trapped negative charge reduces the field at the GaN interface for a given $V_G$. The current then increases more slowly than the model, or saturates.
+- **Size.** The region III deficit of 1.0 MV/cm needs $4.2\times10^{12}$ cm⁻² if the charge is at the interface, and $8.4\times10^{12}$ cm⁻² if its centroid is at mid-oxide. The charge that is needed increases with the injected fluence, as first-order capture predicts.
+- **Regions.** III, and the steps and drops in $J$.
+- **Framework.** Poisson's equation extends into the oxide with a trapped charge density $\rho_t(x)$. $U_{ox}(x)$ becomes non-linear, and the WKB integral uses the mesh. The trapped charge depends on the history: $dn_t/dt = (J/q)\,\sigma\,(N_t - n_t)$. The model then needs the time of each measured point, not only its voltage.
+- **Test.** Two sweeps on the same device without breakdown, for example to 30 V. A lower current on the second sweep shows trapping. A C–V measurement after the I–V stress gives the trapped charge. Constant-voltage I–t measurements give the capture kinetics.
+
+### 3.2 Border traps (near-interface oxide traps)
+
+- **Effect.** Traps within approximately 1–3 nm of the interface exchange electrons with the GaN accumulation layer by direct tunneling. In accumulation, $E_F$ is far above their levels, and they fill. Their negative charge sits close to the interface, where it has the largest effect on the interface field (Section 3.1).
+- **Evidence.** The C–V hysteresis traps 4–10×10¹¹ cm⁻² at fields where no tunneling current flows. This is the behavior of border traps.
+- **Size.** $10^{12}$ cm⁻² at the interface reduces the interface field by 0.23 MV/cm. The C–V hysteresis alone accounts for 0.1–0.2 MV/cm.
+- **Regions.** A part of III. Border traps can also give a trap-assisted path for current, which adds to region I.
+- **Framework.** A trap density $N_{bt}(E, x)$ in the oxide penetration region. The occupation follows the GaN Fermi level with a tunneling time constant $\tau(x) = \tau_0\exp(2\kappa x)$. The charge enters Poisson's equation in the oxide. A trap-assisted current needs a two-step tunneling rate (GaN to trap to oxide conduction band or gate).
+- **Test.** Frequency dispersion of C–V in accumulation. Hysteresis against the maximum C–V voltage and the sweep rate.
+
+### 3.3 Interface traps
+
+- **Effect.** Interface states take charge that would otherwise be free electrons in the accumulation layer. At a given $F_{ox}$, the free sheet density $N_s$ is then smaller, $E_F$ is lower and $J$ is lower. Interface states also change the conversion from $V_G$ to $F_{ox}$ through the term $\Delta V_{IT}$ in energy conservation.
+- **Note.** In strong accumulation, $E_F$ is 0.4–0.7 eV above the interface conduction-band edge. Only interface states at those energies matter here, including states that are resonant with the conduction band.
+- **Regions.** All regions, through the field conversion. Interface states cannot explain the saturation in region III by themselves, because they fill early in accumulation.
+- **Framework.** $Q_{it}(\psi_S)$ in Gauss's law and energy conservation (framework Section 12). The quasi-static C–V gives $D_{it}$ with the CHL method.
+- **Test.** CHL or High-Low analysis of the C–V data.
+
+### 3.4 Other causes that are not trapping
+
+| Cause | Effect | Region | Test |
+|---|---|---|---|
+| Trap-assisted tunneling or Poole–Frenkel conduction through bulk traps | Extra current with a small slope | I, IV | Temperature dependence. Fowler–Nordheim current depends weakly on temperature, and these mechanisms depend strongly on it. |
+| Transient current from charging of slow traps | Extra current at low field, which depends on the sweep timing | I | Sweep rate, or a hold time at each step |
+| Positive charge from impact ionization or anode hole injection | Current increases faster near breakdown | IV | Post-stress C–V shift in the negative direction |
+| $\Delta E_C$ and $m_{ox}$ | Shift and slope of the model curve | II | Fit in region II only, after trapping is controlled |
+| Assignment of the $V_{FB}$ shift | ±0.17 MV/cm on the field axis | All | Work-function and $V_{FB}$ data from a thickness series |
+| Image force | Lower barrier, higher model current | II | On hold (framework Section 11) |
+
+---
+
+## 4. Questions to settle before the model changes
+
+1. **Steady state or time-dependent.** Oxide trapping (Section 3.1) depends on the injected charge, so a steady-state J–E model cannot reproduce region III. A time-stepping model follows the sweep. It needs the time of each point. The data files contain voltage and current only.
+2. **What to fit.** Region II is the only region where the ideal model applies. A fit of $\Delta E_C$ and $m_{ox}$ there is possible. It will absorb any trapped charge that is present at those fields.
+3. **Border-trap description.** The choices are the energy and depth distribution of $N_{bt}$, the capture model (elastic tunneling, or multiphonon capture as in the CHL work), and whether the traps carry current or only charge.
+4. **Order of work.** One proposed order: (a) interface and border-trap charge in the electrostatics, (b) oxide trapping with time stepping, (c) trap-assisted current.
+5. **Additional measurements.** Repeated sub-breakdown I–V sweeps on one device, C–V after I–V stress, constant-voltage I–t, sweep-rate dependence, and temperature dependence.
