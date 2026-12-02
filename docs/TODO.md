@@ -13,7 +13,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] $J$ against $V_{app}$, with the effect of the nominal field and of the series resistance.
 - [ ] Share of $J$ from each subband against $F_{ox}$.
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
-- [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR`. Not committed until the data owner agrees.
+- [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
 
 ## 2. Framework document
 
