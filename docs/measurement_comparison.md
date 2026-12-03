@@ -251,6 +251,30 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 **Effect on the analysis.** The method of Figures 4 and 5 assumes that the field deficit is stored charge. This result shows that only part of it stays for tens of seconds. The deficit at a point of a fast sweep is the charge present at that moment. It is not the charge that the oxide keeps. Figure 5 is the limit with no charge loss and no new charge. It sets an upper limit on the shift.
 
+### 4.2 Ramp-rate series, 0 to 20 V (Figure 7)
+
+`scripts/fig07_ramp_rate.py` plots four sweeps on one capacitor in the order measured. The script reads the raw files from `RATE_DIR`. The printed numbers are in `figures/data/fig07_ramp_rate.txt`.
+
+**Conditions.** All sweeps go from 0 to 20 V in 50 mV steps. They use a fixed 100 nA current range, the high-speed ADC with an integration time of one power-line cycle, and a 100 nA compliance. The delay per step is 0 s (sweeps 1 and 2), 0.1 s (sweep 3) and 0.5 s (sweep 4). The two sweeps without delay started 16 s apart, so the step period without delay is at most 40 ms. The ramp rates are therefore lower limits of 1.25, 0.36 and 0.093 V/s.
+
+| Sweep | Delay (s) | Ramp rate (V/s) | Shift from sweep 1 at $10^{-10}$ A (MV/cm) | Shift at $3\times10^{-9}$ A (MV/cm) | Onset slope at 2.8 MV/cm (decades per MV/cm) | Injected charge (cm⁻²) | Noise (pA) |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | ≥ 1.25 | 0 | 0 | 4.1 | $2.0\times10^{14}$ | 5.9 |
+| 2 | 0 | ≥ 1.25 | +0.10 | +0.06 | 4.8 | $1.5\times10^{14}$ | 7.1 |
+| 3 | 0.1 | ≥ 0.36 | +0.15 | +0.13 | 4.7 | $2.6\times10^{14}$ | 3.5 |
+| 4 | 0.5 | ≥ 0.093 | +0.21 | +0.22 | 4.9 | $4.7\times10^{14}$ | 3.6 |
+
+The calculated line has a slope of 5.7 decades per MV/cm at 2.6–2.8 MV/cm and 4.5 at 3.0–3.2 MV/cm.
+
+**Observations.**
+
+1. *The onset slope does not depend on the ramp rate.* Over a factor of 13 in ramp rate, the slope near 2.8 MV/cm is 4.1–4.9 decades per MV/cm, with no trend. The slope decreases with field in the same way in all four sweeps. The lower slope at the onset is therefore not caused by charge that builds up over the time of the sweep. Section 2 of the onset discussion lists the explanations that remain. These are traps that reach a steady state in less than one step (less than 40 ms), a field-independent attenuation from an interlayer, two-step tunneling through traps, or a flat-band error. A temperature series can separate them.
+2. *Each sweep leaves charge for the next sweep.* The repeat at the same rate (sweep 2) is shifted by 0.10 MV/cm at the onset. This shift corresponds to approximately $4\times10^{11}$ cm⁻², or about 0.2 % of the injected electrons. In sweep 2 the shift decreases toward higher current, as in Figure 6, so part of the charge fills again during the sweep.
+3. *The ramp-rate effect is mixed with the sweep history.* The sweeps ran from fast to slow, and each sweep adds charge. The onset shift of sweeps 3 and 4 (0.15 and 0.21 MV/cm) agrees with the cumulative charge from the earlier sweeps. In sweeps 3 and 4 the shift does not decrease toward higher current, unlike in sweep 2. This difference is the only sign of a ramp-rate effect within one sweep. Its size is approximately 0.05 MV/cm at $3\times10^{-9}$ A.
+4. *Noise and offset.* With the fixed 100 nA range, the noise is 5.9–7.1 pA without delay and 3.5–3.6 pA with delay. The offset is −2.6, −3.8, −6.0 and −7.7 pA. It increases in magnitude from sweep to sweep and does not decay within the 0–9 V window of a sweep. It stays below the 30 pA analysis level.
+
+**Next steps.** A ramp-rate series on one device needs an order that separates the rate from the sweep history. A suggested order is fast, slow, fast, slower, fast, with the same wait before each sweep. The fast sweeps then measure the cumulative shift, and each slow sweep is compared with the mean of the fast sweeps before and after it. A sweep to 25 V (4.1 MV/cm) reaches the plateau region, where trapping is strongest. Such a sweep needs a different current range, because the current passes 100 nA near 21 V. It also injects approximately 30 times more charge than a sweep to 20 V. Thus the plateau study needs its own series, preferably with one fresh device for each sweep sequence.
+
 ---
 
 ## 5. Questions to settle before the model changes
