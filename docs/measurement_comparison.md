@@ -94,14 +94,25 @@ $n_t$ is the density of trapped electrons and $\mu$ is their mobility in the oxi
 
 Fowler–Nordheim current is limited by injection at the GaN interface. Poole–Frenkel current is limited by transport through the oxide bulk. Poole–Frenkel conduction needs traps, so it is a defect mechanism, and it is not part of the ideal model.
 
-**Slope test.** If the current is Poole–Frenkel conduction, $\ln(J/F)$ is linear in $\sqrt{F}$. The slope $s$ gives the permittivity, $\varepsilon_r = (q/\pi\varepsilon_0)\,(q/kTs)^2$. The test uses the oxide field from Section 1 at 300 K.
+**Slope test.** If the current is Poole–Frenkel conduction, $\ln(J/F)$ is linear in $\sqrt{F}$. The slope $s$ gives the permittivity, $\varepsilon_r = (q/\pi\varepsilon_0)\,(q/kTs)^2$. The test uses the oxide field from Section 1 at 300 K. The values in the table come from single sweeps with all points above zero current, as a first check by region.
 
 | Region | $F_{ox}$ (MV/cm) | $\varepsilon_r$ from the slope | Reading |
 |---|---|---|---|
-| I | 2.0 – 2.6 | 2.1 – 3.2 (five devices), 8.6 (one device) | Agrees with the optical value, so it agrees with Poole–Frenkel conduction. |
+| I | 2.0 – 2.6 | 2.1 – 3.2 (five sweeps), 8.6 (one sweep) | Agrees with the optical value, so it agrees with Poole–Frenkel conduction. The fit below refines this value. |
 | II | 2.6 – 3.2 | 1.0 – 1.3 | Not physical. The slope is too steep for Poole–Frenkel conduction, which agrees with tunneling. |
 | III | 3.8 – 5.0 | 14 – 33 | Not physical. This is the trapping plateau. |
 | IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. |
+
+**Fit in region I (Figure 4).** `scripts/fig04_poole_frenkel.py` fits $\ln(J/F) = a + b\sqrt{F}$ from 2.0 to 2.6 MV/cm. It uses only points above 10 times the noise level (30 pA). The fit has one slope $b$ for all sweeps and one intercept $a$ for each sweep, so the offsets between devices do not bias the slope. One sweep (the first R2C2 sweep) has only 5 points above the noise in this range and is not used.
+
+| Fit | $\varepsilon_r$ |
+|---|---|
+| Common slope, five sweeps | 3.5 |
+| Single sweeps R3C1_D9, R4C1_D0, R4C1_D1 | 3.1, 3.0, 3.1 |
+| Single sweep R3C1_D8 | 1.6 |
+| Single sweep R2C2 (second sweep) | 8.9 |
+
+The common value of 3.5 is close to the optical permittivity of Al₂O₃. Figure 4(a) shows the fit with the Fowler–Nordheim model. Above 2.6 MV/cm the measured current rises faster than the extended Poole–Frenkel line and follows the Fowler–Nordheim model. Figure 4(b) shows that the data in the fit range curve slightly upward toward this change of mechanism. At one temperature the intercept $a$ cannot separate the trap depth from the density and mobility of the trapped electrons.
 
 Schottky emission over the GaN/Al₂O₃ barrier does not fit region I. For the same slope it gives $\varepsilon_r \approx 0.7$, and the barrier at $E_F$ is 1.4–1.7 eV high.
 
