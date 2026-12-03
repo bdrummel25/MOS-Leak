@@ -83,9 +83,11 @@ def plot(central, band, d, pf):
 
     # ------------------------------------------------------------ (a)
     pa.axvspan(*PF_RANGE, color=gray, lw=0, zorder=0, label='Poole–Frenkel fit range')
-    Fg = np.linspace(1.5, 7.0, 400)
-    lo = np.interp(Fg, *band['low'], left=np.nan, right=np.nan)
-    hi = np.interp(Fg, *band['high'], left=np.nan, right=np.nan)
+    # The band runs to 6.5 MV/cm. The high-current edge is computed only up to its last point above the axis top
+    # (10^2 A/cm^2), so beyond that point it is set above the axis.
+    Fg = np.linspace(1.5, 6.5, 500)
+    lo = np.exp(np.interp(Fg, band['low'][0], np.log(band['low'][1]), left=np.nan, right=np.nan))
+    hi = np.exp(np.interp(Fg, band['high'][0], np.log(band['high'][1]), left=np.nan, right=np.log(1e4)))
     pa.fill_between(Fg, lo, hi, color=blue, alpha=0.18, lw=0, zorder=1,
                     label=r'Fowler–Nordheim, $\Delta E_C$ ± 0.1 eV, $m_{\mathrm{ox}}$ ± 0.05 $m_0$')
     pa.semilogy(*central, color=blue, lw=1.6, zorder=3, label='Fowler–Nordheim, calculated (not fitted)')
