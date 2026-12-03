@@ -192,10 +192,11 @@ Thus Poole–Frenkel conduction adds to tunneling in case 1, opposes the trappin
 A first sweep stops below breakdown, at 5 MV/cm. A second sweep then runs to breakdown. If the plateau comes from trapped charge that stays in the oxide, the second sweep shows a memory of the first. `scripts/fig05_two_sweeps.py` builds the expected result from the measured sweep R3C1_D9 and the calculated Fowler–Nordheim line.
 
 - At 5 MV/cm the field deficit is 1.53 MV/cm. This deficit corresponds to $6.8\times10^{12}$ cm⁻² of negative charge at the interface, and to 8.4 V of gate voltage.
-- Below 5 MV/cm the second sweep follows the calculated line shifted by 1.53 MV/cm. It has the steep slope of tunneling (3–4 decades per MV/cm), not the plateau of the first sweep. This slope test does not depend on $\Delta E_C$ or $m_{ox}$.
+- Below 5 MV/cm the stored charge lowers the interface field by 1.53 MV/cm at every point. The tunneling current shifts by this amount. The Poole–Frenkel current also shifts, because its path starts with tunneling from the GaN into near-interface traps, so its electron supply and field follow the interface field. The second sweep is therefore the low-field part of the first sweep, Poole–Frenkel and then tunneling, moved to higher field by 1.53 MV/cm. Above the shifted Poole–Frenkel region it has the steep slope of tunneling (3–4 decades per MV/cm), not the plateau of the first sweep. This slope test does not depend on $\Delta E_C$ or $m_{ox}$.
+- The Poole–Frenkel fit cannot stay unchanged on the $F_{axis}$ scale. Extended to 5 MV/cm it gives approximately $5\times10^{-2}$ A/cm², which is more than the measured $2.3\times10^{-2}$ A/cm². A parallel path cannot carry more than the total current, so this check supports the shift of the Poole–Frenkel current with the interface field.
 - Above 5 MV/cm trapping resumes, and the second sweep joins the first-sweep curve.
 
-The assumptions are as follows. No trapped charge escapes between the sweeps. The second sweep adds little new charge below 5 MV/cm. The breakdown field does not change. Poole–Frenkel and trap-assisted currents are not included, so the figure does not predict the second sweep below approximately $10^{-8}$ A/cm².
+The assumptions are as follows. No trapped charge escapes between the sweeps. The second sweep adds little new charge below 5 MV/cm. The breakdown field does not change. The Poole–Frenkel current comes from the region-I fit of the first sweep, shifted with the interface field.
 
 Other outcomes have these meanings.
 
