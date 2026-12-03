@@ -1,7 +1,10 @@
 """Figure 6: two measured back-to-back I-V sweeps on one capacitor (D1_R2C2), compared with the Figure 5 method.
 
 First sweep: 0 to 35 V. Second sweep: 0 to 50 V, which reached the 1 mA compliance and then hard breakdown. The two
-sweeps started 28 s apart (time stamps in the instrument files). Both use 50 mV steps with no hold or delay time.
+second sweep started approximately 4 s after the end of the first sweep. The start times in the instrument files are
+28 s apart, so the first sweep took approximately 24 s (mean ramp rate approximately 1.5 V/s). Both sweeps use 50 mV
+steps with no hold or delay time. The instrument current offset of each sweep (median current over 0-9 V) is
+subtracted before any other step.
 
 Plotted against F_axis, the oxide field calculated from V_G with no oxide charge (V_FB = 1.86 V, eps_ox = 8.02), as in
 Figures 3 to 5. The dashed line is the second sweep that the Figure 5 method expects from the first sweep: all of the
@@ -10,7 +13,7 @@ shows no Poole-Frenkel current above the noise floor, so the expected curve uses
 
 The script also prints:
   - the measured field shift between the sweeps at fixed current,
-  - the mean current below 15 V in each sweep (a test for charge that leaves the oxide during the second sweep),
+  - the instrument offset of each sweep and the mean current below 15 V after its removal,
   - the current at which the instrument changes its current range in each sweep.
 
 Needs figures/data/fig03_model.csv and TWO_SWEEP_DIR, the folder with the two instrument files.
@@ -44,7 +47,8 @@ def read(path):
     V, I = d[:, 0], d[:, 1]
     drop = np.nonzero(np.diff(V) < -1.0)[0]               # the voltage collapses at hard breakdown
     k = drop[0] + 1 if drop.size else len(V)
-    return V[:k], I[:k], bool(drop.size)
+    I, off = f3.remove_offset(V[:k], I[:k])
+    return V[:k], I, bool(drop.size), off
 
 
 def range_change(V):
@@ -58,10 +62,11 @@ def load(folder, m):
     out = {}
     for key, pat in FILES.items():
         path = glob.glob(os.path.join(folder, pat))[0]
-        V, I, broke = read(path)
+        V, I, broke, off = read(path)
         keep = (I > 10 * f3.NOISE_A) & (V > f3.V_FB)
         out[key] = dict(V_all=V, I_all=I, broke=broke, V=V[keep], I=I[keep], F=f3.to_field(V[keep], m) / 1e8,
-                        J=I[keep] / f3.AREA, k_range=range_change(V), file=os.path.basename(path))
+                        J=I[keep] / f3.AREA, k_range=range_change(V), file=os.path.basename(path),
+                        offset=off)
     return out
 
 
@@ -137,10 +142,12 @@ def report(s1, s2, pr):
                      f'{(b - a) * 1e6 * eps:.2e} cm^-2')
     for name, s in (('first', s1), ('second', s2)):
         k = s['k_range']
+        lines.append(f"{name} sweep: instrument offset {s['offset'] * 1e12:+.2f} pA (median over "
+                     f"{f3.OFFSET_V[0]:.0f}-{f3.OFFSET_V[1]:.0f} V), subtracted")
         lines.append(f"{name} sweep: current-range change at {s['V_all'][k]:.2f} V, I {s['I_all'][k]:.2e} A, "
                      f"F_axis {f3.to_field(s['V_all'][k], f3_m) / 1e8:.3f} MV/cm")
         for lo, hi, mu, se in low_bias_current(s):
-            lines.append(f'  {lo:4.1f}-{hi:4.1f} V: mean current {mu:+.2f} +/- {se:.2f} pA')
+            lines.append(f'  {lo:4.1f}-{hi:4.1f} V: mean current after offset {mu:+.2f} +/- {se:.2f} pA')
     ok = s2['I_all'] >= 0.99 * COMPLIANCE_A
     lines.append(f"second sweep: compliance from {s2['V_all'][np.nonzero(ok)[0][0]]:.2f} V; "
                  f"last point before collapse {s2['V_all'][-1]:.2f} V ({s2['F'][-1]:.3f} MV/cm)")
@@ -156,9 +163,10 @@ def write_caption(s1, s2, pr):
     N = (b - a) * 1e6 * f4.EPS0 * f3.EPS_OX / f4.Q
     txt = f"""**Figure 6.** Two back-to-back I–V sweeps on one Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001) capacitor ({DEVICE},
 275 µm diameter, 300 K, accumulation). The first sweep (black) goes to {s1['V'][-1]:.0f} V. The second sweep (orange)
-starts less than 28 s after the start of the first sweep and goes to breakdown. It reaches the 1 mA current limit of the
+starts approximately 4 s after the end of the first sweep and goes to breakdown. It reaches the 1 mA current limit of the
 instrument at 39.3 V (flat part at the top) and breaks down at 40.2 V (cross). $F_{{axis}}$ is the oxide field
-calculated from the gate voltage with no charge in the oxide ($V_{{FB}}$ = 1.86 V, $\\varepsilon_{{ox}}$ = {f3.EPS_OX}).
+calculated from the gate voltage with no charge in the oxide ($V_{{FB}}$ = 1.86 V, $\\varepsilon_{{ox}}$ = {f3.EPS_OX}). The
+current offset of the instrument, measured as the median current over 0–9 V, is subtracted from each sweep.
 Blue line: Fowler–Nordheim current calculated with the Stage 1 model ($\\Delta E_C$ = 2.1 eV, $m_{{ox}}$ = 0.35 $m_0$),
 not fitted. Dashed line: second sweep expected if all of the field deficit at the end of the first sweep stays in the
 oxide as fixed charge and no new charge forms below that field. The expected shift is {pr['dF']:.2f} MV/cm

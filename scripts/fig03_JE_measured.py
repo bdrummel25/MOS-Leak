@@ -32,6 +32,7 @@ AREA = np.pi * (DIAMETER_UM * 1e-4 / 2) ** 2          # cm^2
 V_FB = 1.86                                            # V, measured
 EPS_OX = 8.02                                          # fit to quasi-static C-V accumulation, t_ox = 55 nm
 NOISE_A = 3e-12                                        # A, standard deviation of I below 5 V
+OFFSET_V = (0.0, 9.0)                                  # V, window for the instrument current offset (F_axis < 1.3 MV/cm)
 CACHE = os.path.join(ps.OUT, 'data', 'fig03_model.csv')
 
 
@@ -65,6 +66,14 @@ def model(p, dev):
     return dict(psi_S=psi, V_G=VG, F_ox=-Qs / (EPS0 * p.eps_ox), J=J, Qs=Qs)
 
 
+def remove_offset(V, I):
+    """Subtract the instrument current offset: the median current for OFFSET_V[0] <= V <= OFFSET_V[1]. In this window
+    the calculated tunneling current is below 1e-20 A, so the measured mean must be zero. Returns I - offset, offset."""
+    s = (V >= OFFSET_V[0]) & (V <= OFFSET_V[1])
+    off = float(np.median(I[s])) if s.any() else 0.0
+    return I - off, off
+
+
 def load_iv(meas_dir):
     out = []
     for f in sorted(glob.glob(os.path.join(meas_dir, 'I_V Sweep_*.txt'))):
@@ -73,8 +82,10 @@ def load_iv(meas_dir):
         V, I = d[:, 0], d[:, 1]
         drop = np.nonzero(np.diff(V) < -1.0)[0]           # the voltage collapses at hard breakdown
         k = drop[0] + 1 if drop.size else len(V)
+        V, I = V[:k], I[:k]
+        I, off = remove_offset(V, I)
         name = os.path.basename(f)[len('I_V Sweep_'):].split('_12_1')[0]
-        out.append(dict(name=name, file=os.path.basename(f), V=V[:k], I=I[:k], V_bd=V[k - 1], I_bd=I[k - 1]))
+        out.append(dict(name=name, file=os.path.basename(f), V=V, I=I, V_bd=V[-1], I_bd=I[-1], offset=off))
     return out
 
 

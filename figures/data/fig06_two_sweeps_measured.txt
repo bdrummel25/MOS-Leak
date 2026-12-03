@@ -8,16 +8,18 @@ Measured shift at fixed current:
   I 1e-06 A (J 1.68e-03 A/cm2): F1 3.872, F2 4.866, shift 0.994 MV/cm, 4.40e+12 cm^-2
   I 1e-05 A (J 1.68e-02 A/cm2): F1 5.072, F2 5.578, shift 0.506 MV/cm, 2.24e+12 cm^-2
   I 3e-05 A (J 5.05e-02 A/cm2): F1 5.560, F2 5.730, shift 0.171 MV/cm, 7.56e+11 cm^-2
+first sweep: instrument offset +0.80 pA (median over 0-9 V), subtracted
 first sweep: current-range change at 20.99 V, I 1.16e-07 A, F_axis 3.355 MV/cm
-   0.0- 3.0 V: mean current +1.15 +/- 0.38 pA
-   3.0- 6.0 V: mean current +0.90 +/- 0.45 pA
-   6.0- 9.0 V: mean current +1.03 +/- 0.53 pA
-   9.0-12.0 V: mean current +0.63 +/- 0.48 pA
-  12.0-15.0 V: mean current +2.10 +/- 0.53 pA
+   0.0- 3.0 V: mean current after offset +0.35 +/- 0.38 pA
+   3.0- 6.0 V: mean current after offset +0.10 +/- 0.45 pA
+   6.0- 9.0 V: mean current after offset +0.23 +/- 0.53 pA
+   9.0-12.0 V: mean current after offset -0.17 +/- 0.48 pA
+  12.0-15.0 V: mean current after offset +1.30 +/- 0.53 pA
+second sweep: instrument offset -2.20 pA (median over 0-9 V), subtracted
 second sweep: current-range change at 26.76 V, I 1.15e-07 A, F_axis 4.383 MV/cm
-   0.0- 3.0 V: mean current -3.27 +/- 0.15 pA
-   3.0- 6.0 V: mean current -2.18 +/- 0.14 pA
-   6.0- 9.0 V: mean current -1.18 +/- 0.14 pA
-   9.0-12.0 V: mean current +4.05 +/- 0.51 pA
-  12.0-15.0 V: mean current +2.83 +/- 0.53 pA
+   0.0- 3.0 V: mean current after offset -1.08 +/- 0.15 pA
+   3.0- 6.0 V: mean current after offset +0.01 +/- 0.14 pA
+   6.0- 9.0 V: mean current after offset +1.02 +/- 0.14 pA
+   9.0-12.0 V: mean current after offset +6.25 +/- 0.51 pA
+  12.0-15.0 V: mean current after offset +5.03 +/- 0.53 pA
 second sweep: compliance from 39.27 V; last point before collapse 40.19 V (6.783 MV/cm)
