@@ -12,7 +12,7 @@ Figure 3 (`scripts/fig03_JE_measured.py`) shows the comparison. The raw data are
 |---|---|
 | Devices | Six I–V sweeps on five Ni / ALD Al₂O₃ / n-GaN capacitors (R2C2 twice, R3C1_D8, R3C1_D9, R4C1_D0, R4C1_D1). The two R2C2 sweeps are almost identical, so the second sweep was probably on a fresh dot with the same label. |
 | Gate diameter | 275 µm, area $5.94\times10^{-4}$ cm² |
-| I–V sweep | B1500A staircase, 0 to 50 V, steps of 0.1 or 0.25 V, no hold or delay time, compliance 1 or 8 mA |
+| I–V sweep | B1500A staircase, 0 to 50 V, steps of 0.1 or 0.25 V, no hold or delay time, compliance 1 or 8 mA. The files have no time data. The ramp rate was approximately 10 V/s (estimate from the operator). The timestamps give a lower limit of 1.3 V/s. |
 | Noise level | 3 pA ($5\times10^{-9}$ A/cm²). The current is read after each step, so the displacement current $C\,dV/dt$ does not set the floor. |
 | Quasi-static C–V | −10 V to +10 V and back, 20 sweeps on R1C3, R2C2, R3C1 and R4C2 |
 | $V_{FB}$ | 1.86 V (given). The model value with the default work functions is 0.91 V. |
@@ -75,12 +75,52 @@ The model has no traps and no oxide charge. Each candidate below breaks one of t
 
 | Cause | Effect | Region | Test |
 |---|---|---|---|
-| Trap-assisted tunneling or Poole–Frenkel conduction through bulk traps | Extra current with a small slope | I, IV | Temperature dependence. Fowler–Nordheim current depends weakly on temperature, and these mechanisms depend strongly on it. |
-| Transient current from charging of slow traps | Extra current at low field, which depends on the sweep timing | I | Sweep rate, or a hold time at each step |
+| Trap-assisted tunneling or Poole–Frenkel conduction through bulk traps | Extra current with a small slope | I, IV | Temperature dependence. Fowler–Nordheim current depends weakly on temperature, and these mechanisms depend strongly on it. See Section 3.5. |
+| Transient current from charging of slow traps | Extra current that depends on the sweep timing | Offset in accumulation | The external circuit sees only the fraction $d/t_{ox}$ of the charge that moves into a trap at depth $d$. For border traps at an estimated ramp rate of 10 V/s, this current is 2–3 pA. It explains the 2–4 pA offset between 3 and 12 V, but it is 20–1000 times too small for region I. |
 | Positive charge from impact ionization or anode hole injection | Current increases faster near breakdown | IV | Post-stress C–V shift in the negative direction |
 | $\Delta E_C$ and $m_{ox}$ | Shift and slope of the model curve | II | Fit in region II only, after trapping is controlled |
 | Assignment of the $V_{FB}$ shift | ±0.17 MV/cm on the field axis | All | Work-function and $V_{FB}$ data from a thickness series |
 | Image force | Lower barrier, higher model current | II | On hold (framework Section 11) |
+
+### 3.5 Poole–Frenkel conduction
+
+**Mechanism.** An electron in a bulk oxide trap escapes into the Al₂O₃ conduction band by thermal emission. The trap is charged when it is empty, so it holds the electron with a Coulomb potential. The field lowers this barrier.
+
+$$
+J_{PF} = q\,n_t\,\mu\,F\,\exp\!\left[-\frac{q}{kT}\left(\phi_t - \sqrt{\frac{qF}{\pi\varepsilon_0\varepsilon_r}}\right)\right]
+$$
+
+$n_t$ is the density of trapped electrons and $\mu$ is their mobility in the oxide. $\phi_t$ is the trap depth below the Al₂O₃ conduction band. $\varepsilon_r$ is the permittivity that the escaping electron sees. Emission is fast compared with ionic motion, so $\varepsilon_r$ should be the optical value, approximately 3 for Al₂O₃ (framework Section 11.2).
+
+Fowler–Nordheim current is limited by injection at the GaN interface. Poole–Frenkel current is limited by transport through the oxide bulk. Poole–Frenkel conduction needs traps, so it is a defect mechanism, and it is not part of the ideal model.
+
+**Slope test.** If the current is Poole–Frenkel conduction, $\ln(J/F)$ is linear in $\sqrt{F}$. The slope $s$ gives the permittivity, $\varepsilon_r = (q/\pi\varepsilon_0)\,(q/kTs)^2$. The test uses the oxide field from Section 1 at 300 K.
+
+| Region | $F_{ox}$ (MV/cm) | $\varepsilon_r$ from the slope | Reading |
+|---|---|---|---|
+| I | 2.0 – 2.6 | 2.1 – 3.2 (five devices), 8.6 (one device) | Agrees with the optical value, so it agrees with Poole–Frenkel conduction. |
+| II | 2.6 – 3.2 | 1.0 – 1.3 | Not physical. The slope is too steep for Poole–Frenkel conduction, which agrees with tunneling. |
+| III | 3.8 – 5.0 | 14 – 33 | Not physical. This is the trapping plateau. |
+| IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. |
+
+Schottky emission over the GaN/Al₂O₃ barrier does not fit region I. For the same slope it gives $\varepsilon_r \approx 0.7$, and the barrier at $E_F$ is 1.4–1.7 eV high.
+
+A slope test at one temperature can rule Poole–Frenkel conduction out, but it cannot prove it. Proof needs the temperature dependence. The activation energy of a Poole–Frenkel current falls linearly with $\sqrt{F}$, and that slope gives $\varepsilon_r$ a second time. A Fowler–Nordheim current depends weakly on temperature.
+
+**Size.** With $\varepsilon_r = 3$, the barrier lowering is 0.62 eV at 2 MV/cm, 0.88 eV at 4 MV/cm and 1.07 eV at 6 MV/cm. Emission is significant on the time scale of a 10 V/s ramp when $\phi_t$ is roughly 1.0–1.4 eV at 2 MV/cm. This range is an order-of-magnitude estimate with a typical attempt frequency, not a fit.
+
+**Role in the picture.** Poole–Frenkel emission is the escape step in two defect processes.
+
+1. *Region I: a two-step leakage path.* An electron tunnels from the GaN into a border trap or a GaOₓ trap (Section 3.2). It then escapes into the Al₂O₃ conduction band by Poole–Frenkel emission. This path has a smaller field dependence than Fowler–Nordheim tunneling, which agrees with the excess current and the small slope in region I.
+2. *Regions III and IV: the balance of trapped charge.* Bulk traps capture electrons from the Fowler–Nordheim current at the rate $\sigma J/q$ (Section 3.1). They release them by Poole–Frenkel emission at the rate $e_{PF}(F)$, which rises steeply with $\sqrt{F}$. The filled fraction in steady state is
+$$
+\frac{n_t}{N_t} = \frac{\sigma J/q}{\sigma J/q + e_{PF}(F)} .
+$$
+On the plateau (region III), capture is faster than emission. Trapped charge builds up, and the interface field stops rising. At higher field (region IV), emission catches up and the traps start to empty. The field deficit then shrinks, and the current rises again. This sequence would explain the S-shape of the measured curves. It is a hypothesis, and it needs the ramp-rate and temperature data as a test.
+
+**Framework.** Poole–Frenkel conduction belongs to Stage 3 with the other trap effects. It enters as the emission rate in the bulk-trap occupation and as the second step of the trap-assisted current. The ideal Fowler–Nordheim model does not change.
+
+**Test.** I–V at several temperatures, for example 300–450 K, with the ramp rate held constant. Compare $\ln(J/F)$ against $\sqrt{F}$ and the activation energy against $\sqrt{F}$ in regions I and IV.
 
 ---
 
