@@ -19,6 +19,8 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 7. Ramp-rate series on one device, 0 to 20 V, fast to slow (`scripts/fig07_ramp_rate.py`). Needs `RATE_DIR`.
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
 - [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/fig09_onset_aligned.py`).
+- [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
+- [ ] Current transients at fixed voltage with millisecond sampling, to test traps faster than one step (Section 4.3).
 - [ ] Measure the offset with the probe lifted, before and after a sweep series (`docs/measurement_comparison.md` Section 4.2).
 - [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
 

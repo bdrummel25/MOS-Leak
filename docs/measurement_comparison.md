@@ -308,6 +308,31 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 **Next step.** Sweeps to 25 V (4.1 MV/cm) reach the plateau region, where trapping is strongest. The current passes 100 nA near 21 V, so these sweeps need limited auto ranging with a 10 nA lowest range, PLC integration and a stop at compliance. Each sweep injects approximately 30 times more charge than a sweep to 20 V. A fresh device with the bracketed order and the same waits is the best design. The 20 V preconditioning in this section gives a reference: start the 25 V series after two fast 20 V sweeps, so that the first-sweep filling is complete.
 
+### 4.3 Faster sweeps with larger steps (Figure 10)
+
+`scripts/fig10_step_size.py` compares the sweeps of Figure 8 with four later sweeps on D5_R3C2 without delay. These sweeps used 100, 200 and 500 mV steps and then one more 50 mV step. They were measured approximately 12 min after the Figure 8 series. The script reads the raw files from `RATE_DIR` and `STEP_DIR`. The printed numbers are in `figures/data/fig10_step_size.txt`.
+
+**Method.** The ramp rates assume a step period of at most 32 ms for every step size, as measured with 50 mV steps. The time stamps of the later sweeps include waits, so they do not test this assumption. The 500 mV sweep has only four points between $3\times10^{-11}$ and $3\times10^{-10}$ A. Each sweep is therefore shifted so that it passes through the first sweep of Figure 8 at $3\times10^{-10}$ A. The slope measure is the field span from $3\times10^{-10}$ to $2.5\times10^{-9}$ A, which every sweep reaches. The slope ratio is the calculated span (0.141 MV/cm) divided by the measured span.
+
+| Sweep | Step (mV) | Delay (s) | Ramp rate (V/s) | Time from $3\times10^{-10}$ to $2.5\times10^{-9}$ A (s) | Span (MV/cm) | Slope ratio |
+|---|---|---|---|---|---|---|
+| Figure 8, sweep 5 | 50 | 0.5 | ≈ 0.09 | ≈ 15 | 0.254 | 0.56 |
+| Figure 8, sweep 3 | 50 | 0.1 | ≈ 0.38 | ≈ 3.2 | 0.222 | 0.64 |
+| Figure 8, sweeps 2, 4, 6 and the last sweep | 50 | 0 | ≈ 1.5 | ≈ 0.7 | 0.191–0.203 | 0.69–0.74 |
+| After the series | 100 | 0 | ≈ 3.1 | ≈ 0.35 | 0.198 | 0.71 |
+| After the series | 200 | 0 | ≈ 6.2 | ≈ 0.16 | 0.187 | 0.76 |
+| After the series | 500 | 0 | ≈ 15 | ≈ 0.07 | 0.188 | 0.75 |
+| Figure 8, sweep 1 (fresh) | 50 | 0 | ≈ 1.5 | ≈ 0.8 | 0.244 | 0.58 |
+
+**Observations.**
+
+1. *The slope ratio stops rising above approximately 1.5 V/s.* From 0.09 to 1.5 V/s (1.2 decades) the ratio rises by 0.16, which is 0.13 per decade. From 1.5 to 15 V/s (1 decade) it rises by approximately 0.03. That change is close to the spread of the four 50 mV fast sweeps (±0.02). Below 1.5 V/s, the shifted curves separate above approximately $10^{-6}$ A/cm². Above 1.5 V/s they lie on one curve within the noise.
+2. *Traps that respond in approximately 0.07–0.7 s contribute little.* Traps that respond in approximately 1–15 s contribute most of the rate-dependent charge in this current range.
+3. *A larger step cannot test traps faster than one step period.* Each step lasts approximately 32 ms, so traps that respond in less than approximately 30 ms reach their steady state at every step, whatever the step size. The remaining slope ratio of approximately 0.75 therefore comes either from such fast traps or from a cause that is not trapping. These data cannot separate the two. A test of the fast traps needs a shorter integration time or current transients at fixed voltage with millisecond sampling. A temperature series tests the causes that are not trapping.
+4. *Displacement current does not enter the measurement.* With 200 and 500 mV steps the mean current from 0 to 4.3 V is −2.6 and −2.8 pA after the offset subtraction. A displacement current would be positive and would grow with the step size.
+5. *Recovery after 12 min.* The shift of the 100 mV sweep is 0.209 MV/cm, compared with 0.273 MV/cm for the last sweep of Figure 8, 12 min earlier. Approximately one quarter of the stored charge, $2.8\times10^{11}$ cm⁻², left the oxide in 12 min without bias. The 200 and 500 mV sweeps that followed have the same shift within 0.02 MV/cm. The last 50 mV sweep, approximately 2 min later, has a shift of 0.243 MV/cm.
+6. *Small currents below the analysis level.* Several sweeps have a positive current of 10–18 pA between 4.4 and 5.2 V, and the 200 and 500 mV sweeps have approximately +10 pA between 5.3 and 9 V. Their origin is not known. They are below the 30 pA analysis level and do not change the results.
+
 ---
 
 ## 5. Questions to settle before the model changes
