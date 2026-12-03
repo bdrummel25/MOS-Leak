@@ -1,0 +1,17 @@
+I-V sweeps (offset subtracted; F_axis with V_FB 1.86 V, eps_ox 8.02)
+run, description, ramp (V/s), offset (pA), noise (pA), end, then V / F_axis / deficit at 1e-10..1e-6 A
+0a: Probe lifted; 2.247 V/s; offset -5.8; noise 1.2; stopped at 10.00 V, 2.00e-13 A
+1: First sweep, device A; 2.247 V/s; offset -2.7; noise 5.6; stopped at 30.00 V, 3.12e-06 A
+    1e-10 A: 16.20 V / 2.50 / +0.04; 1e-09 A: 17.55 V / 2.74 / +0.13; 1e-08 A: 19.05 V / 3.01 / +0.23; 1e-07 A: 21.30 V / 3.41 / +0.44; 1e-06 A: 26.20 V / 4.28 / +1.10
+2: Second sweep, device A; 2.247 V/s; offset -8.4; noise 7.0; stopped at 30.00 V, 2.32e-06 A
+    1e-10 A: 22.75 V / 3.67 / +1.20; 1e-09 A: 23.85 V / 3.86 / +1.25; 1e-08 A: 25.15 V / 4.10 / +1.31; 1e-07 A: 26.70 V / 4.37 / +1.40; 1e-06 A: 28.85 V / 4.76 / +1.57
+3: First sweep, device B; 2.247 V/s; offset -2.0; noise 5.7; stopped at 30.00 V, 3.16e-06 A
+    1e-10 A: 16.20 V / 2.50 / +0.04; 1e-09 A: 17.55 V / 2.74 / +0.13; 1e-08 A: 19.00 V / 3.00 / +0.22; 1e-07 A: 21.25 V / 3.40 / +0.43; 1e-06 A: 26.15 V / 4.27 / +1.09
+4: First sweep, device C, slow; 0.096 V/s; offset -5.7; noise 3.8; stopped at 30.00 V, 5.30e-07 A
+    1e-10 A: 16.75 V / 2.60 / +0.13; 1e-09 A: 18.20 V / 2.86 / +0.24; 1e-08 A: 20.50 V / 3.27 / +0.48; 1e-07 A: 25.10 V / 4.09 / +1.12; 1e-06 A: nan V / nan / +nan
+7a: First sweep, device D; 2.248 V/s; offset -3.3; noise 5.9; stopped at 32.80 V, 9.99e-06 A
+    1e-10 A: 15.90 V / 2.45 / -0.02; 1e-09 A: 17.40 V / 2.71 / +0.10; 1e-08 A: 18.95 V / 2.99 / +0.21; 1e-07 A: 21.20 V / 3.39 / +0.42; 1e-06 A: 26.10 V / 4.27 / +1.08
+7b: First sweep, device E; 2.248 V/s; offset -2.6; noise 5.1; hard breakdown after 31.15 V
+    1e-10 A: 13.45 V / 2.01 / -0.45; 1e-09 A: 15.35 V / 2.35 / -0.27; 1e-08 A: 17.75 V / 2.78 / -0.01; 1e-07 A: 20.45 V / 3.26 / +0.29; 1e-06 A: 25.60 V / 4.18 / +0.99
+Constant current 100 nA (1.68e-04 A/cm2): trap-free F_int 2.971 MV/cm, V_0 18.84 V; ramp capacitance 75 pF; V_G at 0.02 s: 20.30 V, 0.1 s: 21.48 V, 1 s: 23.17 V, 10 s: 25.90 V, 79.6 s: 29.26 V
+Constant voltage 25 V (F_axis 4.07 MV/cm): trap-free J 1.69 A/cm2; J at 0.001 s: 1.20e-02, 0.01 s: 3.82e-03, 0.1 s: 9.37e-04, 1 s: 2.10e-04, 10 s: 4.44e-05, 100 s: 7.11e-06
