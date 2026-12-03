@@ -209,6 +209,47 @@ Other outcomes have these meanings.
 
 The measured breakdown fields are 5.25–7.96 MV/cm, so a first sweep to 6 MV/cm destroys some devices. Stress levels of 4, 4.5 and 5 MV/cm on fresh devices give the trapped charge against the injected charge with few failures. A suggested sequence for each device is C–V, I–V to the stress level, C–V, a fixed wait, I–V past the stress level, and C–V. The time of each I–V point should be recorded. A C–V after the stress gives the flat-band shift from the same charge. For injection from the GaN, the I–V shift and the C–V shift weight the charge position in the same way, so they should agree. The depth of the charge needs injection from the gate, which deep depletion of the GaN prevents.
 
+### 4.1 Measured result on D1_R2C2 (Figure 6)
+
+`scripts/fig06_two_sweeps_measured.py` plots two measured sweeps on one capacitor. The raw files stay out of the repository. The script reads them from `TWO_SWEEP_DIR`. The field conversion is the same as in Figures 3–5 ($V_{FB}$ = 1.86 V, $\varepsilon_{ox}$ = 8.02). The printed numbers are in `figures/data/fig06_two_sweeps_measured.txt`.
+
+**Conditions.** The first sweep goes from 0 to 35 V. The second sweep goes from 0 to 50 V. Both use 50 mV steps with no hold time and no delay time. The two sweeps started 28 s apart, so the wait between them was less than 28 s. The second sweep reached the 1 mA current limit at 39.3 V ($F_{axis}$ = 6.62 MV/cm). Hard breakdown followed at 40.2 V while the instrument held the current limit.
+
+| Quantity | Value |
+|---|---|
+| End of first sweep | 35.0 V, $F_{axis}$ = 5.85 MV/cm, $J$ = 0.15 A/cm² |
+| Shift expected with the Figure 5 method | 2.14 MV/cm, $9.5\times10^{12}$ cm⁻² |
+| Measured shift, $J$ = $1.7\times10^{-7}$ to $1.7\times10^{-4}$ A/cm² | 1.08 to 1.03 MV/cm, $(4.8$ to $4.6)\times10^{12}$ cm⁻² |
+| Measured shift, $J$ = $1.7\times10^{-3}$ A/cm² | 0.99 MV/cm |
+| Measured shift, $J$ = $1.7\times10^{-2}$ A/cm² | 0.51 MV/cm |
+| Measured shift, $J$ = $5\times10^{-2}$ A/cm² | 0.17 MV/cm |
+| Local slope at onset, first and second sweep | 4.7 decades per MV/cm in both |
+
+**Observations.**
+
+1. The second sweep shows a memory of the first sweep. The shift is to higher field, so the stored charge is negative. The sign agrees with electron trapping.
+2. The shift is approximately half of the expected shift. At most half of the field deficit at the end of the first sweep stays in the oxide for the time between the sweeps (less than 28 s).
+3. The second sweep does not have the steep tunneling shape that Figure 5 expects. Up to approximately $10^{-4}$ A/cm² it is the first sweep moved by a nearly constant 1.03–1.08 MV/cm. It then has a plateau again, and it joins the first sweep near the end of the first sweep. Charge forms again in the second sweep below the earlier maximum field.
+4. This device has no Poole–Frenkel current above the noise floor. The first sweep starts on the calculated Fowler–Nordheim line at $6\times10^{-8}$ A/cm² (2.43 MV/cm) and falls below it at once. A Poole–Frenkel fit over 2.3–2.8 MV/cm gives $\varepsilon_r$ = 0.8, which is not physical. Thus the expected curve in Figure 6 uses the tunneling current only.
+
+**Interpretation.** Observations 2 and 3 together indicate two parts of the trapped charge.
+
+- A slow part stays between the sweeps. It equals approximately $4.7\times10^{12}$ cm⁻² at the interface and causes the constant shift at low current.
+- A fast part empties between the sweeps and fills again during the second sweep. It equals approximately the other half of the deficit at the end of the first sweep. Because it fills again, the second sweep repeats the shape of the first sweep.
+
+Border traps near the GaN can be the fast part. Their charge can return to the GaN by tunneling in seconds, and it returns faster when the stored charge itself pushes electrons toward the GaN at low gate voltage. Deeper bulk traps can be the slow part. A wait-time series separates the two parts. The shift at low current against the wait time gives the decay of the slow part. The charge at the end of the first sweep minus the stored charge gives the fast part.
+
+**Current at low gate voltage.** Below 9 V the second sweep has a mean current of −3.3 pA (0–3 V), −2.2 pA (3–6 V) and −1.2 pA (6–9 V), each with a standard error of 0.15 pA. The first sweep has +0.6 to +1.2 pA in the same ranges. A negative current agrees with stored electrons that leave the oxide toward the GaN, and its decrease agrees with a decaying emission. With the measured shift, the net field at the interface changes sign at approximately $V_G$ = 1.86 V + 1.07 MV/cm × 55 nm ≈ 7.8 V. Above 9.0 V the mean current is positive again. This result is not conclusive. The current is near the noise floor. In addition, the sign and the noise level change abruptly at exactly 9.00 V, which points to a change of an instrument setting. A test with a fixed current range and a recorded time for each point can confirm or reject the emission current.
+
+**Instrument range change.** In all eight sweeps in the two data sets the measured voltage leaves the 50 mV set-point grid when the current reaches $(1.2$ to $1.6)\times10^{-7}$ A. This is a change to a higher current range. In both sweeps of D1_R2C2 the slope decreases shortly after this point (first sweep at 3.36 MV/cm, second sweep at 4.38 MV/cm). Two causes are possible.
+
+- Trapping depends on the injected charge, which is set by the current. Then the plateau starts at the same current in both sweeps for a physical reason.
+- The time per point increases in the higher range. Then the ramp is slower above the range change, more charge is injected per volt, and the plateau is partly a result of the measurement timing.
+
+A repeat with a fixed current range, or with a fixed delay per point that is longer than the integration time in every range, separates these two causes. The time of each point must be recorded.
+
+**Effect on the analysis.** The method of Figures 4 and 5 assumes that the field deficit is stored charge. This result shows that only part of it stays for tens of seconds. The deficit at a point of a fast sweep is the charge present at that moment. It is not the charge that the oxide keeps. Figure 5 is the limit with no charge loss and no new charge. It sets an upper limit on the shift.
+
 ---
 
 ## 5. Questions to settle before the model changes

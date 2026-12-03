@@ -47,20 +47,21 @@ def j_pf(pf, F):
     return Fv * np.exp(a + b * np.sqrt(Fv))
 
 
-def predict(central, d, pf):
-    """Second sweep: the low-field curve (tunneling plus Poole-Frenkel) shifted by dF below F_STRESS, measured curve
-    above. dF follows from J_FN(F_int) + J_PF(F_int) = J_meas(F_STRESS)."""
-    J_stress = np.exp(np.interp(F_STRESS, d['F'], np.log(d['J'])))
+def predict(central, d, pf, F_stress=F_STRESS):
+    """Second sweep: the low-field curve (tunneling plus Poole-Frenkel) shifted by dF below F_stress, measured curve
+    above. dF follows from J_FN(F_int) + J_PF(F_int) = J_meas(F_stress). pf=None leaves out the Poole-Frenkel term."""
+    J_stress = np.exp(np.interp(F_stress, d['F'], np.log(d['J'])))
     Fc, Jc = central
-    Fg = np.linspace(1.5, F_STRESS, 2000)
+    Fg = np.linspace(1.5, F_stress, 2000)
     j_fn = lambda F: np.exp(np.interp(F, Fc, np.log(Jc), left=-np.inf, right=np.nan))
-    total = j_fn(Fg) + j_pf(pf, Fg)
+    jp = (lambda F: j_pf(pf, F)) if pf is not None else (lambda F: 0.0 * F)
+    total = j_fn(Fg) + jp(Fg)
     F_int = np.interp(np.log(J_stress), np.log(total[np.isfinite(total)]), Fg[np.isfinite(total)])
-    dF = F_STRESS - F_int                                                # MV/cm
+    dF = F_stress - F_int                                                # MV/cm
     N = f4.EPS0 * f3.EPS_OX * dF * 1e6 / f4.Q                            # cm^-2
-    high = d['F'] > F_STRESS
+    high = d['F'] > F_stress
     F2 = np.concatenate([Fg, d['F'][high]])
-    J2 = np.concatenate([j_fn(Fg - dF) + j_pf(pf, Fg - dF), d['J'][high]])
+    J2 = np.concatenate([j_fn(Fg - dF) + jp(Fg - dF), d['J'][high]])
     return dict(F=F2, J=J2, dF=dF, N=N, J_stress=J_stress, F_int=F_int)
 
 

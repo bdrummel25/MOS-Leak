@@ -1,0 +1,23 @@
+D1_R2C2: first sweep ends at 34.99 V, F_axis 5.854 MV/cm, J 1.499e-01 A/cm2
+Figure 5 method: expected shift 2.144 MV/cm, 9.503e+12 cm^-2
+Measured shift at fixed current:
+  I 1e-10 A (J 1.68e-07 A/cm2): F1 2.546, F2 3.623, shift 1.077 MV/cm, 4.78e+12 cm^-2
+  I 1e-09 A (J 1.68e-06 A/cm2): F1 2.768, F2 3.828, shift 1.060 MV/cm, 4.70e+12 cm^-2
+  I 1e-08 A (J 1.68e-05 A/cm2): F1 3.035, F2 4.069, shift 1.034 MV/cm, 4.58e+12 cm^-2
+  I 1e-07 A (J 1.68e-04 A/cm2): F1 3.338, F2 4.363, shift 1.025 MV/cm, 4.55e+12 cm^-2
+  I 1e-06 A (J 1.68e-03 A/cm2): F1 3.872, F2 4.866, shift 0.994 MV/cm, 4.40e+12 cm^-2
+  I 1e-05 A (J 1.68e-02 A/cm2): F1 5.072, F2 5.578, shift 0.506 MV/cm, 2.24e+12 cm^-2
+  I 3e-05 A (J 5.05e-02 A/cm2): F1 5.560, F2 5.730, shift 0.171 MV/cm, 7.56e+11 cm^-2
+first sweep: current-range change at 20.99 V, I 1.16e-07 A, F_axis 3.355 MV/cm
+   0.0- 3.0 V: mean current +1.15 +/- 0.38 pA
+   3.0- 6.0 V: mean current +0.90 +/- 0.45 pA
+   6.0- 9.0 V: mean current +1.03 +/- 0.53 pA
+   9.0-12.0 V: mean current +0.63 +/- 0.48 pA
+  12.0-15.0 V: mean current +2.10 +/- 0.53 pA
+second sweep: current-range change at 26.76 V, I 1.15e-07 A, F_axis 4.383 MV/cm
+   0.0- 3.0 V: mean current -3.27 +/- 0.15 pA
+   3.0- 6.0 V: mean current -2.18 +/- 0.14 pA
+   6.0- 9.0 V: mean current -1.18 +/- 0.14 pA
+   9.0-12.0 V: mean current +4.05 +/- 0.51 pA
+  12.0-15.0 V: mean current +2.83 +/- 0.53 pA
+second sweep: compliance from 39.27 V; last point before collapse 40.19 V (6.783 MV/cm)

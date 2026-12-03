@@ -15,7 +15,8 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
 - [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
 - [~] Figure 4. Poole–Frenkel fit at low field and calculated Fowler–Nordheim line with a parameter band and field-deficit arrows, for one sweep (R3C1_D9) (`scripts/fig04_trapped_charge.py`). Needs `MEAS_DIR`, the Figure 3 model cache and `figures/data/fig04_fn_band.csv`.
-- [~] Figure 5. Expected result of two back-to-back sweeps, the first to 5 MV/cm (`scripts/fig05_two_sweeps.py`). Prediction from R3C1_D9, with the Poole–Frenkel and tunneling currents shifted by the stored charge.
+- [~] Figure 5. Expected result of two back-to-back sweeps, the first to 5 MV/cm (`scripts/fig05_two_sweeps.py`). Prediction from R3C1_D9, with the Poole–Frenkel and tunneling currents shifted by the stored charge. It is an upper limit (Figure 6).
+- [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
 
 ## 2. Framework document
 
@@ -36,6 +37,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Decide the border-trap description (energy and depth distribution, capture model, current or charge only).
 - [ ] Interface-trap density from the quasi-static C–V (CHL method).
 - [ ] Request sweep timing, repeated sub-breakdown sweeps (Figure 5 and `docs/measurement_comparison.md` Section 4), post-stress C–V, I–t and temperature data.
+- [ ] Repeat the two-sweep test with a fixed current range, a recorded time per point and a series of wait times (`docs/measurement_comparison.md` Section 4.1).
 - [ ] Decide what the measured $V_{FB}$ shift means: work functions or fixed interface charge (±0.17 MV/cm on the field axis).
 
 ## 5. Later discussions
