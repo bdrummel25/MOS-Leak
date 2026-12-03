@@ -333,6 +333,32 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 5. *Recovery after 12 min.* The shift of the 100 mV sweep is 0.209 MV/cm, compared with 0.273 MV/cm for the last sweep of Figure 8, 12 min earlier. Approximately one quarter of the stored charge, $2.8\times10^{11}$ cm⁻², left the oxide in 12 min without bias. The 200 and 500 mV sweeps that followed have the same shift within 0.02 MV/cm. The last 50 mV sweep, approximately 2 min later, has a shift of 0.243 MV/cm.
 6. *Small currents below the analysis level.* Several sweeps have a positive current of 10–18 pA between 4.4 and 5.2 V, and the 200 and 500 mV sweeps have approximately +10 pA between 5.3 and 9 V. Their origin is not known. They are below the 30 pA analysis level and do not change the results.
 
+### 4.4 Current transients at fixed voltage (Figure 11)
+
+`scripts/fig11_transients.py` analyzes I/V-t sampling runs on D5_R3C2 after the series of Figures 8–10. Each run steps the gate from 0 V to a fixed voltage and samples the current every 1 ms for 2 s. Settings: HP SMU, fixed 10 µA range and compliance, high-speed ADC with 10 samples per point, SMU filter off. The script reads the raw files from `SAMPLING_DIR`. The printed numbers are in `figures/data/fig11_transients.txt`. The order was 21 V, 21 V again, then 25 V.
+
+**Instrument behavior.** The first sample comes 5–6 ms after the start of a run, with a 1 ms interval and also with a 0.1 ms interval. The noise is 5–6 nA rms, and the current resolution is 0.5 nA. With this test, the earliest data are therefore at approximately 5 ms, and the smallest useful current is approximately 20 nA.
+
+| Time (s) | 21 V: J (A/cm²) | 21 V: field deficit (MV/cm) | 25 V: J (A/cm²) | 25 V: field deficit (MV/cm) |
+|---|---|---|---|---|
+| 0.006 | $2.0\times10^{-4}$ | 0.37 | $5.8\times10^{-3}$ | 0.75 |
+| 0.02 | $1.2\times10^{-4}$ | 0.41 | $2.7\times10^{-3}$ | 0.84 |
+| 0.1 | $6.6\times10^{-5}$ | 0.47 | $1.1\times10^{-3}$ | 0.93 |
+| 0.5 | $3.5\times10^{-5}$ | 0.52 | $4.0\times10^{-4}$ | 1.02 |
+| 2 | $1.7\times10^{-5}$ | 0.57 | $1.7\times10^{-4}$ | 1.10 |
+
+The field deficit is $F_{axis}$ minus the field at which the calculated Fowler–Nordheim line gives the measured current. One MV/cm corresponds to $4.4\times10^{12}$ cm⁻² of negative charge at the interface.
+
+**Observations.**
+
+1. *The current decays as a power of time with no early limit.* $J \propto t^{-0.4}$ at 21 V and $t^{-0.6}$ at 25 V, from 6 ms to 2 s. There is no flat part at early times. Trapping therefore continues below 6 ms, and the first sample is not free of trapping.
+2. *The trapped charge grows linearly with the logarithm of time.* The deficit grows by 0.08 MV/cm per decade of time at 21 V and by 0.14 MV/cm per decade at 25 V. This is the behavior of traps with a wide distribution of capture times. At 21 V, a straight extrapolation to 0.1 ms gives approximately 0.22 MV/cm. That is close to the charge already stored by the earlier sweeps (0.2–0.27 MV/cm, Section 4.3), so most of the newly trapped charge forms between about 0.1 ms and 2 s.
+3. *The charge stays after the run.* A repeat at 21 V gave a current at the noise floor (below approximately $3\times10^{-5}$ A/cm²) from the first sample. The charge trapped in 2 s did not leave during the wait at 0 V. Capture is fast because the current is large; emission at 0 V is slow.
+4. *Trapping depends on the field, not only on the injected charge.* At 21 V the deficit reaches 0.57 MV/cm after $3.8\times10^{14}$ cm⁻² of injected electrons. At 25 V it is already 0.75 MV/cm after $5.3\times10^{14}$ cm⁻². At a higher field, more traps take part or each trap captures faster.
+5. *Connection to the sweeps.* At 21 V the current at 6 ms ($2\times10^{-4}$ A/cm²) is roughly 5–10 times higher than a 50 mV sweep on this device would give at 21 V, extrapolated from 20 V. The sweep spends tens of seconds at lower voltages first, and the traps fill during that time. This supports the conclusion of Section 4.3: the remaining slope deficit of the fast sweeps comes from traps that fill faster than one sweep step.
+
+**Consequences for the test design.** Each transient leaves charge that stays for minutes or longer. Transients at several voltages on one device are therefore not independent. A clean J–E curve at a fixed early time needs one fresh device for each voltage, or one fresh device with transients in increasing voltage order and the stored charge from each run taken into account. Times below approximately 5 ms need the MCSMU.
+
 ---
 
 ## 5. Questions to settle before the model changes
