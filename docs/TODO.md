@@ -20,7 +20,6 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
 - [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/fig09_onset_aligned.py`).
 - [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
-- [ ] Confirm the history of the three Figure 11 devices (fresh or swept before).
 - [~] Figure 11. Current transients at 21 and 25 V, one device per run (`scripts/fig11_transients.py`). Needs `SAMPLING_DIR`.
 - [ ] Transients on fresh devices, one voltage per device, for a J–E curve at fixed early time (Section 4.4).
 - [x] Transients from 1 ms with the MCSMU, SIMULTANEOUS output sequence, base voltage and wait factors 0 (Section 4.4).
