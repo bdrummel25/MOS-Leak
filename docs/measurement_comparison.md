@@ -40,6 +40,24 @@ The measured curves fall into four regions. The six devices agree closely in reg
 
 **C–V hysteresis.** In every quasi-static C–V sweep, the down sweep from +10 V is shifted to positive voltage. At $C = 0.5\,C_{max}$ the shift is +0.5 to +1.2 V. This shift corresponds to $4$ – $10\times10^{11}$ cm⁻² of negative charge at the interface. The second sweep on each device has a smaller shift (0.6–0.8 V instead of 0.9–1.2 V), and its up sweep starts 0.4–0.6 V more positive. Thus part of the charge stays trapped after the sweep to −10 V. At +10 V the oxide field is approximately 1.2 MV/cm, and no tunneling current is measurable. The electrons that are trapped in the C–V sweep therefore come from the GaN accumulation layer by direct exchange, not from Fowler–Nordheim injection.
 
+
+**Why the data fall below the Fowler–Nordheim line.** The tunneling current, the Poole–Frenkel current and the noise are parallel contributions, so their currents add. Thus the measured current cannot be less than the tunneling current at the true field at the GaN interface, $F_{int}$. The field axis of Figures 3 and 4 is not $F_{int}$. It comes from $V_G$ with the assumption that the oxide holds no charge (Section 1). Call this value $F_{axis}$. If the oxide holds trapped electrons, the gate voltage also supports this charge. At the same $V_G$, the GaN then holds fewer electrons, and $F_{int} < F_{axis}$. The tunneling current depends on $F_{int}$, but the plot places each point at $F_{axis}$. The lower bound is therefore $J_{meas} \ge J_{FN}(F_{int})$, which can lie far below the plotted line $J_{FN}(F_{axis})$. Data below the line show that $F_{int} < F_{axis}$. The plateau needs a difference of 0.7–1.0 MV/cm, which is 3–4×10¹² cm⁻² of negative charge near the interface.
+
+The difference appears only at higher field because the trapped charge comes from injected electrons, and the injection rises exponentially with field. The table gives the injected charge for R4C1_D0 at the estimated ramp rate of 10 V/s.
+
+| $F_{axis}$ (MV/cm) | Injected electrons (cm⁻²) |
+|---|---|
+| 2.6 | 1×10¹² |
+| 3.0 | 2×10¹³ |
+| 3.3 | 2×10¹⁴ |
+| 4.0 | 5×10¹⁵ |
+| 4.4 | 2×10¹⁶ |
+
+Up to approximately 3 MV/cm, too few electrons have passed through the oxide to trap 10¹² cm⁻², even if all were captured. The border traps hold some charge from the start, but only 0.1–0.2 MV/cm worth. Thus $F_{int} \approx F_{axis}$, and the data lie on or above the line. From 3.3 to 4.4 MV/cm the injected charge increases by a factor of 100. If one electron in $10^4$ to $10^3$ is captured, 3–4×10¹² cm⁻² builds up by 4–4.4 MV/cm. Then $F_{int}$ falls behind $F_{axis}$, and the data leave the line.
+
+Other causes do not fit. Errors in $\Delta E_C$ or $m_{ox}$ move the whole line. They cannot give agreement at 2.6–3.2 MV/cm and a deficit of three orders of magnitude at 4.4 MV/cm. Series resistance and electron supply are excluded by large margins. Bulk-limited conduction (Section 3.5, case 3) also acts through space charge near the GaN, so it is a second way to make $F_{int} < F_{axis}$.
+
+The Fowler–Nordheim line is a lower bound only on a true interface-field axis. On the gate-voltage axis, data below the line measure the charge that the oxide stores. A C–V measurement after a sweep that stops on the plateau tests this directly. With $C_{ox}$ = 129 nF/cm², 3–4×10¹² cm⁻² at the interface gives a flat-band shift of +3.7 to +5 V.
 ---
 
 ## 3. Candidate explanations
