@@ -444,6 +444,12 @@ The data therefore measure the capture spectrum over about two decades of cross 
 2. The capture spectrum assumes capture proportional to the injected current. Border traps that fill by direct tunneling from the GaN depend on time, not on fluence. Transients at several voltages and temperatures separate the two.
 3. Energy and cross section cannot be separated from one transient at one field and temperature. The field and temperature dependence of the capture spectrum carries that information.
 
+**Border traps already fill below the tunneling onset.** The quasi-static C–V sweeps of the first data set (−10 to +10 V, 1.4 MV/cm at +10 V) show a positive hysteresis of 0.8–1.2 V on the first sweep of a device and 0.6–0.8 V on a repeat. That is $(0.5$–$1.0)\times10^{12}$ cm⁻² of electrons captured from the GaN by border traps at fields where the tunneling current through the oxide is negligible. Consequences for this section:
+
+1. The transients in this section started from a 1 s hold at 15 V. Border traps within tunneling distance of the GaN were therefore partly filled before the step, so $N(0) \neq 0$. Part of the $2.7\times10^{12}$ cm⁻² at the first sample comes from that hold. The statement that the current starts at the calculated trap-free value applies only to the traps that are not border traps.
+2. Two populations contribute: border traps that exchange electrons with the GaN by direct tunneling (controlled by the field and by the position of their levels relative to the GaN Fermi level, filled even below the onset), and traps that capture the injected electrons above the onset. The capture spectrum $dN/d\log_{10}Q$ assumes the second kind only.
+3. Test: vary the hold time at 15 V before the step (0, 1, 10, 100 s), or the hold voltage at fixed time, and record the deficit at the first sample. C–V to +15 V and back gives the border-trap charge at 15 V directly.
+
 ### 4.7 Constant-current stress (Figure 13)
 
 `scripts/measured/fig13_constant_current.py` analyzes a constant-current stress on a fresh device: 1 nA for 1 s, then 100 nA ($1.68\times10^{-4}$ A/cm²) for 80 s, with the gate voltage recorded on a logarithmic time scale (MCSMU, current mode, 30 V compliance, stop at 29 V). The script reads the data file from `CCS_FILE`. The printed results are in `figures/data/fig13_constant_current.txt`.
@@ -463,14 +469,14 @@ The data therefore measure the capture spectrum over about two decades of cross 
 | $\Delta V_G$ at $Q = 8.3\times10^{16}$ cm⁻² (80 s) | 10.4 V ($8.4\times10^{12}$ cm⁻²) |
 | Rise per decade of time (and of fluence) | 2.8 V (0.5–2 s) increasing to 3.9 V (32–80 s), i.e. $(2.2$–$3.2)\times10^{12}$ cm⁻² per decade |
 
-1. *Trapping starts before the current reaches its set value.* Because of the 1.25 nF on the gate line, the voltage ramps at 80 V/s and passes the onset region in about 0.1 s. When the charging current has fallen below 20 % of the forced current, the gate voltage is already 2.3 V above the trap-free value. Fast traps, with capture cross sections above about $10^{-14}$ cm², fill during the ramp.
+1. *Trapping starts before the current reaches its set value.* Because of the 1.25 nF on the gate line, the voltage ramps at 80 V/s from about 1 V and spends about 0.1 s between 10 V and 19 V. When the charging current has fallen below 20 % of the forced current, the gate voltage is already 2.3 V above the trap-free value. Part of this is border-trap charge, which fills by tunneling from the GaN already below the onset (C–V hysteresis, Section 4.6); the rest is fast capture of injected electrons.
 2. *The trapped charge grows with the logarithm of the fluence, slightly faster than logarithmic.* The rise per decade increases from 2.8 to 3.9 V. A smooth increase of the trap density per decade toward small cross sections describes the curve (rms 0.02 V with a quadratic term in $\log Q$); an added term linear in fluence, as from trap generation, fits less well (rms 0.17 V). Longer runs are needed to separate the two.
 3. *No saturation at $8.4\times10^{12}$ cm⁻²* after $8\times10^{16}$ cm⁻² (0.013 C/cm²).
 4. *Comparison with the fixed-voltage transient (Section 4.6).* At $Q \approx 10^{15}$ cm⁻² and a similar interface field (2.97 MV/cm here, about 3.1 MV/cm there), the constant-current rise is $2.2\times10^{12}$ cm⁻² per decade, against $1.7\times10^{12}$ cm⁻² per decade from the transient. The transient value comes from converting currents through the calculated line; the constant-current value does not. If the true slope of $J$ against the interface field is lower than the calculated slope, the transient underestimates the trapped charge by the ratio of the slopes. The ratio 1.7/2.2 ≈ 0.77 is close to the slope ratio of the fastest sweeps (about 0.75, Section 4.3). This can also be a difference between devices. Constant-current and fixed-voltage runs on neighboring devices, and a constant-current run without the extra capacitance, will test it.
 
 **Next measurements.**
 
-- Remove the extra capacitance (Section 3 of `instrument_setup.md`). With 77 pF the ramp to 19 V takes 15 ms at 100 nA, so the trap-free voltage can be seen directly as a plateau before the rise.
+- Remove the extra capacitance (Section 3 of `instrument_setup.md`). A probe-lifted run at 100 nA reached 30 V in about 250 ms, which is about 0.85 nF in the setup. The remaining difference to 1.25 nF (with the device at 77 pF) is not yet explained. With 77 pF the ramp to 19 V takes 15 ms at 100 nA, so the trap-free voltage can be seen directly as a plateau before the rise.
 - 10 nA and 1 µA on fresh devices: compare $\Delta V_G$ against fluence (capture of injected electrons) and against time (tunneling into border traps from the GaN).
 - The same at 350 and 400 K.
 
