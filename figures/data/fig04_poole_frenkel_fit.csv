@@ -1,10 +1,3 @@
 # ln(J/F) = a + b sqrt(F), J in A/cm^2, F in V/cm, fit range 2.0-2.6 MV/cm, T = 300 K
-sweep,eps_r_single_fit,points_in_range,used_in_common_fit
-R2C2,1.094,5,False
-R2C2,8.906,32,True
-R3C1_D8,1.581,22,True
-R3C1_D9,3.071,31,True
-R4C1_D0,2.955,33,True
-R4C1_D1,3.139,33,True
-common,3.508,,
-# common slope b = 1.567301e-02 (V/cm)^-1/2, mean intercept a = -53.919448
+sweep,eps_r,points_in_range,a,b_per_sqrt_Vcm
+R4C1_D0,2.955,33,-55.674103,1.707780e-02

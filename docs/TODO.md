@@ -14,7 +14,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Share of $J$ from each subband against $F_{ox}$.
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
 - [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
-- [~] Figure 4. Poole–Frenkel fit to the low-field region with the Fowler–Nordheim model (`scripts/fig04_poole_frenkel.py`). Needs `MEAS_DIR` and the Figure 3 model cache.
+- [~] Figure 4. Poole–Frenkel fit to the low-field region of one sweep (R4C1_D0) with the Fowler–Nordheim model (`scripts/fig04_poole_frenkel.py`). Needs `MEAS_DIR` and the Figure 3 model cache.
 
 ## 2. Framework document
 

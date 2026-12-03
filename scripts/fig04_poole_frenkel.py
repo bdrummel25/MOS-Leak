@@ -1,12 +1,13 @@
 """Figure 4: measured J-E with the Fowler-Nordheim model, and a Poole-Frenkel fit to the low-field region.
 
-(a) Measured J against F_ox (as in Figure 3), the Stage 1 Fowler-Nordheim model, and the Poole-Frenkel fit
-    (solid over the fit range, dashed outside it).
+One sweep only (SWEEP below).
+(a) Measured J against F_ox, the Stage 1 Fowler-Nordheim model, and the Poole-Frenkel fit
+    (solid over the fit range, dashed outside it up to 4 MV/cm).
 (b) Poole-Frenkel plot, ln(J/F) against sqrt(F), with the linear fit in the fit range.
 
 Poole-Frenkel form:  J = F exp(a + b sqrt(F)),  b = (q/kT) sqrt(q / (pi eps0 eps_r)).
-The fit is free in a and b, and uses all six sweeps together. b gives eps_r. At one temperature, a cannot
-separate the trap depth from the density and mobility of the trapped electrons.
+The fit is free in a and b. b gives eps_r. At one temperature, a cannot separate the trap depth from the
+density and mobility of the trapped electrons.
 
 Needs the model cache figures/data/fig03_model.csv (from scripts/fig03_JE_measured.py) and MEAS_DIR.
 Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/fig04_poole_frenkel.py
@@ -29,6 +30,7 @@ EPS0 = 8.8541878128e-14          # F/cm
 KT = 0.025852                    # eV at 300 K
 FIT_RANGE = (2.0, 2.6)           # MV/cm, region I of docs/measurement_comparison.md
 MIN_PTS = 10                     # minimum points above the noise in the fit range
+SWEEP = 'R4C1_D0'                # the sweep to analyze
 
 
 def eps_from_slope(b):
@@ -88,7 +90,7 @@ def plot(m, data, a, b):
     pa.axvspan(*FIT_RANGE, color=gray, lw=0, zorder=0, label='Poole–Frenkel fit range')
     for k, d in enumerate(data):
         pa.semilogy(d['F'] / 1e6, d['J'], color=ink, lw=0.7, alpha=0.75, zorder=2,
-                    label='Measured, six capacitors' if k == 0 else None)
+                    label=f'Measured, {d["name"]}' if k == 0 else None)
     ok = np.isfinite(m['J'])
     pa.semilogy(m['F_ox'][ok] / 1e8, m['J'][ok] / 1e4, color=ps.COLORS['blue'], lw=1.6, zorder=3,
                 label='Fowler–Nordheim model')
@@ -116,7 +118,7 @@ def plot(m, data, a, b):
     for k, d in enumerate(data):
         s = (d['F'] >= 1.8e6) & (d['F'] <= 3.4e6)
         pb.plot(np.sqrt(d['F'][s]), np.log(d['J'][s] / d['F'][s]), ls='none', marker='o', ms=1.8, mew=0,
-                color=ink, alpha=0.7, zorder=2, label='Measured, six capacitors' if k == 0 else None)
+                color=ink, alpha=0.7, zorder=2, label=f'Measured, {d["name"]}' if k == 0 else None)
     x = np.sqrt(np.linspace(1.8e6, 3.4e6, 100))
     xf = np.sqrt(Ff)
     pb.plot(x, a + b * x, color=ps.COLORS['orange'], lw=1.2, ls=(0, (4, 2)), zorder=3,
@@ -136,33 +138,26 @@ def plot(m, data, a, b):
 
 def write_outputs(a, b, per):
     eps_r = eps_from_slope(b)
-    rng = sorted(e for _, e, _, used in per if used)
-    n_used = sum(1 for *_, used in per if used)
     os.makedirs(os.path.join(ps.OUT, 'data'), exist_ok=True)
     with open(os.path.join(ps.OUT, 'data', 'fig04_poole_frenkel_fit.csv'), 'w') as fh:
         fh.write('# ln(J/F) = a + b sqrt(F), J in A/cm^2, F in V/cm, fit range '
                  f'{FIT_RANGE[0]}-{FIT_RANGE[1]} MV/cm, T = 300 K\n')
-        fh.write('sweep,eps_r_single_fit,points_in_range,used_in_common_fit\n')
-        for name, e, n, used in per:
-            fh.write(f'{name},{e:.3f},{n},{used}\n')
-        fh.write(f'common,{eps_r:.3f},,\n# common slope b = {b:.6e} (V/cm)^-1/2, mean intercept a = {a:.6f}\n')
-    txt = f"""**Figure 4.** Poole–Frenkel analysis of the measured gate current of Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001)
-capacitors (275 µm diameter, 300 K, accumulation). (a) Measured current density $J$ against the oxide field
-$F_{{ox}}$ for six capacitors, the Stage 1 Fowler–Nordheim model (as in Figure 3), and the Poole–Frenkel fit. The
-fit is solid over its range ({FIT_RANGE[0]}–{FIT_RANGE[1]} MV/cm, shaded). The dashed line extends it to 4 MV/cm. (b) The same data in
+        fh.write('sweep,eps_r,points_in_range,a,b_per_sqrt_Vcm\n')
+        fh.write(f'{per[0][0]},{eps_r:.3f},{per[0][2]},{a:.6f},{b:.6e}\n')
+    name, _, npts, _ = per[0]
+    txt = f"""**Figure 4.** Poole–Frenkel analysis of the measured gate current of one Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001)
+capacitor ({name}, 275 µm diameter, 300 K, accumulation). (a) Measured current density $J$ against the oxide field
+$F_{{ox}}$, the Stage 1 Fowler–Nordheim model (as in Figure 3), and the Poole–Frenkel fit. The fit is solid over its
+range ({FIT_RANGE[0]}–{FIT_RANGE[1]} MV/cm, shaded). The dashed line extends it to 4 MV/cm. (b) The same data in
 Poole–Frenkel form, $\\ln(J/F_{{ox}})$ against $\\sqrt{{F_{{ox}}}}$, with the linear fit. The fit form is
-$J = F_{{ox}}\\exp(a + b\\sqrt{{F_{{ox}}}})$. It has one slope $b$ for {n_used} sweeps and one intercept $a$ for each sweep.
-The line shows the mean intercept. One sweep has too few points above the noise in the fit range and is not used.
-The slope gives $\\varepsilon_r$ = {eps_r:.1f}, from $b = (q/kT)\\sqrt{{q/\\pi\\varepsilon_0\\varepsilon_r}}$. Fits to
-the single sweeps that are used give $\\varepsilon_r$ = {rng[0]:.1f} to {rng[-1]:.1f}. The optical permittivity of Al₂O₃ is approximately 3. At one
-temperature, the intercept $a$ cannot separate the trap depth from the density and mobility of the trapped
-electrons. The oxide field uses the same conversion as Figure 3.
+$J = F_{{ox}}\\exp(a + b\\sqrt{{F_{{ox}}}})$, with $a$ and $b$ free, over {npts} points above 30 pA. The slope gives
+$\\varepsilon_r$ = {eps_r:.1f}, from $b = (q/kT)\\sqrt{{q/\\pi\\varepsilon_0\\varepsilon_r}}$. The optical permittivity of
+Al₂O₃ is approximately 3. At one temperature, the intercept $a$ cannot separate the trap depth from the density and
+mobility of the trapped electrons. The oxide field uses the same conversion as Figure 3.
 """
     with open(os.path.join(ps.OUT, 'fig04_poole_frenkel_caption.md'), 'w') as fh:
         fh.write(txt)
-    print(f'common-slope eps_r {eps_r:.3f}, a {a:.4f}, b {b:.5e}')
-    for name, e, n, used in per:
-        print(f'  {name:10s} eps_r {e:.2f}  points {n}  used {used}')
+    print(f'{per[0][0]}: eps_r {eps_r:.3f}, a {a:.4f}, b {b:.5e}, points {per[0][2]}')
 
 
 def main():
@@ -170,6 +165,7 @@ def main():
     if not meas:
         sys.exit('Set MEAS_DIR to the measurement folder.')
     m, data = prepare(meas)
+    data = [d for d in data if d['name'] == SWEEP]
     a, b, per = fit(data)
     write_outputs(a, b, per)
     plot(m, data, a, b)

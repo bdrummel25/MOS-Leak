@@ -103,16 +103,9 @@ Fowler–Nordheim current is limited by injection at the GaN interface. Poole–
 | III | 3.8 – 5.0 | 14 – 33 | Not physical. This is the trapping plateau. |
 | IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. |
 
-**Fit in region I (Figure 4).** `scripts/fig04_poole_frenkel.py` fits $\ln(J/F) = a + b\sqrt{F}$ from 2.0 to 2.6 MV/cm. It uses only points above 10 times the noise level (30 pA). The fit has one slope $b$ for all sweeps and one intercept $a$ for each sweep, so the offsets between devices do not bias the slope. One sweep (the first R2C2 sweep) has only 5 points above the noise in this range and is not used.
+**Fit in region I (Figure 4).** `scripts/fig04_poole_frenkel.py` fits $\ln(J/F) = a + b\sqrt{F}$ to one sweep, R4C1_D0, from 2.0 to 2.6 MV/cm. It uses the 33 points above 10 times the noise level (30 pA). The fit gives $\varepsilon_r$ = 3.0, which is the optical permittivity of Al₂O₃. Figure 4(a) shows the fit with the Fowler–Nordheim model. Above 2.6 MV/cm the measured current rises faster than the extended Poole–Frenkel line and turns toward the Fowler–Nordheim model. At one temperature the intercept $a$ cannot separate the trap depth from the density and mobility of the trapped electrons.
 
-| Fit | $\varepsilon_r$ |
-|---|---|
-| Common slope, five sweeps | 3.5 |
-| Single sweeps R3C1_D9, R4C1_D0, R4C1_D1 | 3.1, 3.0, 3.1 |
-| Single sweep R3C1_D8 | 1.6 |
-| Single sweep R2C2 (second sweep) | 8.9 |
-
-The common value of 3.5 is close to the optical permittivity of Al₂O₃. Figure 4(a) shows the fit with the Fowler–Nordheim model. Above 2.6 MV/cm the measured current rises faster than the extended Poole–Frenkel line and follows the Fowler–Nordheim model. Figure 4(b) shows that the data in the fit range curve slightly upward toward this change of mechanism. At one temperature the intercept $a$ cannot separate the trap depth from the density and mobility of the trapped electrons.
+The sweep that reaches the highest field (the first R2C2 sweep, 7.96 MV/cm) is not suitable. Its current rises above the noise only at 2.42 MV/cm, and from there its local slope gives $\varepsilon_r \approx 1$, which agrees with tunneling. In the other sweeps the local value of $\varepsilon_r$ falls steadily with field. For example, in R3C1_D9 it falls from 6 near 2.0 MV/cm to 1.3 near 2.7 MV/cm. Thus no sweep has a wide range with a constant Poole–Frenkel slope. The value near 3 holds for the 2.0–2.6 MV/cm window, and the temperature data remain the necessary test.
 
 Schottky emission over the GaN/Al₂O₃ barrier does not fit region I. For the same slope it gives $\varepsilon_r \approx 0.7$, and the barrier at $E_F$ is 1.4–1.7 eV high.
 
