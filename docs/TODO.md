@@ -66,7 +66,7 @@ Working message: a calculated Fowler–Nordheim reference, with no fitted parame
 ## 6. Fast measurement setup (B1500A)
 
 - [ ] I/V-t sampling starts 5–6 ms after the run begins with both the HP SMU and the MCSMU, also at a 0.1 ms interval. Test whether EasyEXPERT accepts a negative Hold Time with linear sampling below 2 ms (the B1500A command set allows approximately −0.1 ms to −90 ms in that mode, to be confirmed), so that sampling starts before the step.
-- [ ] MCSMU run at 20 V (13:51:21) stopped after 11 points. The current was at the 100 µA compliance and the voltage rose slowly (13.7 V at 4.8 ms, about 0.6 V/ms). Repeat the same run with the probe lifted to separate the instrument from the device, and check the device with a low-voltage sweep.
+- [ ] MCSMU run at 20 V (13:51:21) stopped after 11 points. The current was at the 100 µA compliance and the voltage rose slowly (13.7 V at 4.8 ms, about 0.6 V/ms). With the probe lifted the MCSMU still sits at 100 µA, so the fault is in the MCSMU path, not in the devices. Isolate it part by part (output with nothing attached, then the bare cable, then each adapter or switch, then the probe arm), and run the B1500A self-test. Recheck the devices that were measured with the MCSMU using the HV SMU, 0 to 5 V.
 - [ ] Stop condition: the Enable Delay must be longer than the time of the first sample (approximately 5 ms), or the run stops at the first point during charging.
 - [ ] If the sampling test cannot start earlier, use a pulsed sweep (VPULSE) with the MCSMU at 0.1, 1 and 10 ms pulse widths, one width per fresh device.
 
