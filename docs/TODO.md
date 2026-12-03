@@ -58,7 +58,7 @@ Working message: a calculated Fowler–Nordheim reference, with no fitted parame
 - [ ] Image-force lowering. Include it or bound its effect; reviewers will ask (framework Section 11).
 - [ ] GaN non-parabolicity and the transfer-matrix check (Section 3 of this list).
 - [ ] Device statistics: at least two fresh devices per condition, from more than one area of the wafer.
-- [ ] Temperature series at the onset, to exclude two-step tunneling and thermally activated emission.
+- [ ] Temperature series at the onset (300–400 K, C–V at each temperature), to exclude two-step tunneling and Poole–Frenkel conduction, to test whether capture is thermally activated, and to test a bake as a reset (Section 4.5). Calculated tunneling reference: `scripts/calc_temperature.py`.
 - [ ] Repeated stress on one device against fresh devices: pre-existing traps or traps created by stress.
 - [ ] Literature check: classical FN fits in Al₂O₃/GaN papers (range of fitted $\Delta E_C$ and $m_{ox}$); charge trapping during FN injection in SiO₂; fast pulsed I–V on high-k oxides.
 - [ ] Choose the venue (J. Appl. Phys. or IEEE Trans. Electron Devices for the full paper, Appl. Phys. Lett. for a short version).

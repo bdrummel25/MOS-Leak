@@ -367,6 +367,30 @@ The field deficit is $F_{axis}$ minus the field at which the calculated Fowler�
 
 **Consequences for the test design.** Each transient leaves charge that stays for minutes or longer. Transients at several voltages on one device are therefore not independent. A clean J–E curve at a fixed early time needs one fresh device for each voltage, or one fresh device with transients in increasing voltage order and the stored charge from each run taken into account. With the MCSMU and a base voltage, data are valid from 1 ms.
 
+### 4.5 Temperature series (planned)
+
+`scripts/calc_temperature.py` calculates the tunneling current at 300, 350 and 400 K. Only the temperature in the Fermi functions changes; band gaps, band offsets, masses and permittivities keep their 300 K values. Output: `figures/data/calc_temperature.csv`.
+
+| $F_{ox}$ (MV/cm) | $J$ at 300 K (A/cm²) | $J$(350 K)/$J$(300 K) | $J$(400 K)/$J$(300 K) | Apparent activation energy (meV) |
+|---|---|---|---|---|
+| 2.4 | $5.5\times10^{-8}$ | 1.61 | 3.58 | 132 |
+| 2.6 | $1.3\times10^{-6}$ | 1.45 | 2.48 | 94 |
+| 2.8 | $2.1\times10^{-5}$ | 1.36 | 1.96 | 70 |
+| 3.0 | $2.3\times10^{-4}$ | 1.26 | 1.69 | 54 |
+| 3.3 | $4.9\times10^{-3}$ | 1.19 | 1.47 | 40 |
+| 3.6 | $6.5\times10^{-2}$ | 1.12 | 1.34 | 31 |
+
+The tunneling current is not independent of temperature at the onset. Electrons in the thermal tail above the Fermi level see a thinner barrier, and at low field the barrier thickness changes quickly with energy. On the field axis the change is small: a factor of 3.6 at 2.4 MV/cm corresponds to approximately 0.08 MV/cm. The calculated values are the reference against which a measured temperature dependence is compared.
+
+**What a temperature series tests.**
+
+1. *The conduction mechanism at the onset.* Poole–Frenkel conduction and two-step tunneling through traps are thermally activated, typically with 0.2–1 eV. Between 300 and 400 K, 0.4 eV gives a factor of approximately 50. A measured early-time current that follows the table above supports tunneling. A much larger increase shows another path.
+2. *The capture process.* Capture by elastic tunneling into border traps depends weakly on temperature. Capture with lattice relaxation (multiphonon capture) is thermally activated. Transients at several temperatures show which applies: with activated capture, the same deficit is reached at an earlier time at higher temperature.
+3. *The emission process and trap energies.* Emission of stored electrons is usually more strongly activated than capture. Recovery at several temperatures gives the emission activation energy, which relates to the trap depth below the Al₂O₃ conduction band.
+4. *A reset between measurements.* If a bake at a moderate temperature removes the stored charge, one device can be measured several times from the same state. The ALD deposition temperature sets the upper limit for such a bake.
+
+**Required with each temperature.** A C–V curve at the same temperature for $V_{FB}$, because $V_{FB}$ and the field conversion change with temperature. The parameter changes with temperature (GaN band gap, $\Delta E_C$) are small over 300–400 K, but the model does not yet include them.
+
 ---
 
 ## 5. Questions to settle before the model changes
