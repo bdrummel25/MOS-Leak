@@ -84,15 +84,32 @@ The model has no traps and no oxide charge. Each candidate below breaks one of t
 
 ### 3.5 Poole–Frenkel conduction
 
-**Mechanism.** An electron in a bulk oxide trap escapes into the Al₂O₃ conduction band by thermal emission. The trap is charged when it is empty, so it holds the electron with a Coulomb potential. The field lowers this barrier.
+**How Poole–Frenkel conduction works.** The current comes from electrons that escape from traps in the oxide, with help from the field.
 
+1. *The trap.* A defect in the oxide has an energy level in the band gap. A trapped electron sits $\phi_t$ below the Al₂O₃ conduction band. A Poole–Frenkel trap is positive when it is empty. The trapped electron therefore feels a Coulomb attraction, with the potential energy $-q^2/(4\pi\varepsilon_0\varepsilon_r r)$ at distance $r$.
+2. *Escape without a field.* The electron leaves only by thermal energy, at the rate $\nu\exp(-q\phi_t/kT)$. Here $\nu \approx 10^{13}\ \mathrm{s^{-1}}$ is the attempt frequency. For $\phi_t$ = 1.2 eV at 300 K, the electron escapes approximately once per $10^7$ s.
+3. *The field lowers the barrier.* The field adds $-qFr$ to the potential. On the downhill side, the Coulomb attraction and the field balance at some distance from the trap. The barrier maximum is there, lower than $\phi_t$ by
+$$
+\Delta\phi = \sqrt{\frac{qF}{\pi\varepsilon_0\varepsilon_r}} .
+$$
+The lowering goes as $\sqrt{F}$ because it comes from the crossing of a $1/r$ potential with a straight line. For $\varepsilon_r$ = 3, $\Delta\phi$ is 0.62 eV at 2 MV/cm and 0.88 eV at 4 MV/cm.
+4. *The current.* The escape rate becomes $\nu\exp[-q(\phi_t - \Delta\phi)/kT]$. An emitted electron moves in the conduction band until it is trapped again, and then the process repeats. The current is the product of the trapped-electron density, their mobility, the field and the escape factor.
 $$
 J_{PF} = q\,n_t\,\mu\,F\,\exp\!\left[-\frac{q}{kT}\left(\phi_t - \sqrt{\frac{qF}{\pi\varepsilon_0\varepsilon_r}}\right)\right]
 $$
+5. *The permittivity.* The electron escapes faster than ions can move, so only the electron clouds polarize. Thus $\varepsilon_r$ should be the optical value, approximately 3 for Al₂O₃, and not the static value of 8.0 (framework Section 11.2).
 
-$n_t$ is the density of trapped electrons and $\mu$ is their mobility in the oxide. $\phi_t$ is the trap depth below the Al₂O₃ conduction band. $\varepsilon_r$ is the permittivity that the escaping electron sees. Emission is fast compared with ionic motion, so $\varepsilon_r$ should be the optical value, approximately 3 for Al₂O₃ (framework Section 11.2).
+| | Poole–Frenkel | Fowler–Nordheim |
+|---|---|---|
+| Limiting step | Escape from traps in the oxide bulk | Tunneling into the oxide at the GaN interface |
+| How the electron passes the barrier | Thermal emission over a lowered barrier | Tunneling through a triangular barrier |
+| Needs defects | Yes | No |
+| Field dependence | $\exp(\sqrt{F})$ | $\exp(-B/F)$ |
+| Temperature dependence | Strong | Weak |
 
-Fowler–Nordheim current is limited by injection at the GaN interface. Poole–Frenkel current is limited by transport through the oxide bulk. Poole–Frenkel conduction needs traps, so it is a defect mechanism, and it is not part of the ideal model.
+Schottky emission is thermal emission over the barrier at an interface, with image-force lowering. Its lowering is $\sqrt{qF/4\pi\varepsilon_0\varepsilon_r}$, which is half the Poole–Frenkel value. For this reason the same slope gives different values of $\varepsilon_r$ for the two mechanisms.
+
+Poole–Frenkel conduction needs traps, so it is a defect mechanism, and it is not part of the ideal model.
 
 **Slope test.** If the current is Poole–Frenkel conduction, $\ln(J/F)$ is linear in $\sqrt{F}$. The slope $s$ gives the permittivity, $\varepsilon_r = (q/\pi\varepsilon_0)\,(q/kTs)^2$. The test uses the oxide field from Section 1 at 300 K. The values in the table come from single sweeps with all points above zero current, as a first check by region.
 
@@ -115,14 +132,17 @@ A slope test at one temperature can rule Poole–Frenkel conduction out, but it 
 
 **Size.** With $\varepsilon_r = 3$, the barrier lowering is 0.62 eV at 2 MV/cm, 0.88 eV at 4 MV/cm and 1.07 eV at 6 MV/cm. Emission is significant on the time scale of a 10 V/s ramp when $\phi_t$ is roughly 1.0–1.4 eV at 2 MV/cm. This range is an order-of-magnitude estimate with a typical attempt frequency, not a fit.
 
-**Role in the picture.** Poole–Frenkel emission is the escape step in two defect processes.
+**Poole–Frenkel and Fowler–Nordheim: add, oppose or limit.** An electron that Poole–Frenkel emission releases is in the Al₂O₃ conduction band. A tunneled electron is also there. Both drift to the gate, and bulk traps can capture both on the way. Thus they share the same path after they enter the conduction band. Current continuity decides how the two mechanisms interact. In steady state, every electron that reaches the gate entered the oxide from the GaN. The source of the trapped electrons gives three cases.
 
-1. *Region I: a two-step leakage path.* An electron tunnels from the GaN into a border trap or a GaOₓ trap (Section 3.2). It then escapes into the Al₂O₃ conduction band by Poole–Frenkel emission. This path has a smaller field dependence than Fowler–Nordheim tunneling, which agrees with the excess current and the small slope in region I.
-2. *Regions III and IV: the balance of trapped charge.* Bulk traps capture electrons from the Fowler–Nordheim current at the rate $\sigma J/q$ (Section 3.1). They release them by Poole–Frenkel emission at the rate $e_{PF}(F)$, which rises steeply with $\sqrt{F}$. The filled fraction in steady state is
+1. *Poole–Frenkel as a second entry path: the currents add.* A trap near the GaN refills from the GaN by tunneling (Section 3.2). It then releases the electron into the conduction band by Poole–Frenkel emission. This is a second path from the GaN into the oxide, in parallel with direct tunneling, so the two currents add. At low field the trap path is larger, because direct tunneling is negligible. This is region I. Above approximately 2.6 MV/cm, direct tunneling grows faster and becomes the larger part. In this sense Fowler–Nordheim tunneling takes over from Poole–Frenkel conduction (Figure 4(a)). Neither mechanism suppresses the other.
+2. *Poole–Frenkel in the oxide bulk: no added current, but release of stored charge.* A bulk trap captures a tunneled electron, holds it and emits it again. This delays the electron but does not change the steady current. It changes the stored negative charge (Section 3.1). Capture builds up charge, which lowers the field at the GaN interface and suppresses tunneling. Poole–Frenkel emission removes this charge, so it works against the suppression. The filled fraction in steady state is
 $$
-\frac{n_t}{N_t} = \frac{\sigma J/q}{\sigma J/q + e_{PF}(F)} .
+\frac{n_t}{N_t} = \frac{\sigma J/q}{\sigma J/q + e_{PF}(F)} ,
 $$
-On the plateau (region III), capture is faster than emission. Trapped charge builds up, and the interface field stops rising. At higher field (region IV), emission catches up and the traps start to empty. The field deficit then shrinks, and the current rises again. This sequence would explain the S-shape of the measured curves. It is a hypothesis, and it needs the ramp-rate and temperature data as a test.
+where $\sigma J/q$ is the capture rate and $e_{PF}(F)$ is the Poole–Frenkel emission rate, which rises steeply with $\sqrt{F}$. On the plateau (region III), capture is faster than emission. Trapped charge builds up, and the interface field stops rising. At higher field (region IV), emission catches up and the traps start to empty. The field deficit then shrinks, and the current rises again. This sequence would explain the S-shape of the measured curves. It is a hypothesis.
+3. *Bulk-limited conduction: Poole–Frenkel conduction controls the current.* If the traps are dense, electrons spend most of their transit time in traps. Transport through the bulk is then slower than injection at the GaN. Electrons pile up near the GaN, and the field there falls until the injection equals what the bulk can carry. The measured current is then the bulk current, and the tunneling current adjusts to it. In this case Poole–Frenkel conduction limits Fowler–Nordheim tunneling through space charge. This is the change from interface-limited to bulk-limited conduction. It is a second possible cause of the plateau.
+
+Thus Poole–Frenkel conduction adds to tunneling in case 1, opposes the trapping that suppresses tunneling in case 2, and controls the current in case 3. Temperature data separate the cases. A bulk-limited current (case 3) has a large activation energy on the plateau. Simple capture (case 2) gives a plateau that depends weakly on temperature but strongly on the ramp rate.
 
 **Framework.** Poole–Frenkel conduction belongs to Stage 3 with the other trap effects. It enters as the emission rate in the bulk-trap occupation and as the second step of the trap-assisted current. The ideal Fowler–Nordheim model does not change.
 
