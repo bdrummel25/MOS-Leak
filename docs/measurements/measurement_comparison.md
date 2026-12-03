@@ -406,6 +406,40 @@ The tunneling current is not independent of temperature at the onset. Electrons 
 
 **Required with each temperature.** A C–V curve at the same temperature for $V_{FB}$, because $V_{FB}$ and the field conversion change with temperature. The parameter changes with temperature (GaN band gap, $\Delta E_C$) are small over 300–400 K, but the model does not yet include them.
 
+### 4.6 Trapping-kinetics model for the transients (Figure 12)
+
+`scripts/measured/fig12_trapping_fit.py` fits the transients of Figure 11 with a model built on hypothesis H1 (`docs/research_plan.md`). The printed results are in `figures/data/fig12_trapping_fit.txt`.
+
+**Model.**
+
+$$
+J(t) = J_{FN}\!\left(F_{axis} - \frac{qN(t)}{\varepsilon_0\varepsilon_{ox}}\right),\qquad
+N = \sum_i N_i,\qquad
+\frac{dN_i}{dt} = \frac{J}{q}\,\sigma_i\,(N_{t,i} - N_i),\qquad N_i(0) = 0 .
+$$
+
+$J_{FN}$ is the calculated line of the Stage 1 model; its parameters are not fitted. $N$ is the trapped charge as an equivalent sheet density at the interface. Each trap species captures the injected electrons with the cross section $\sigma_i$ until it is full ($N_{t,i}$). The current therefore falls down the calculated line as the interface field falls, at a rate set by the tunneling current itself. Without traps, $J = J_{FN}(F_{axis})$ at $t = 0$.
+
+Two forms of the trap population were fitted: two discrete species (four parameters), and a log-uniform distribution of $\sigma$ (density per decade of $\sigma$ and the $\sigma$ range, three parameters).
+
+**Results.**
+
+| Transient (fresh devices) | Two species: rms (decades of $J$) | Distribution: density per decade of $\sigma$ (cm⁻²) | Distribution: rms (decades) |
+|---|---|---|---|
+| 21 V, 2 s, HP SMU | 0.04 | $6.3\times10^{11}$ | 0.08 |
+| 25 V, 2 s, HP SMU | 0.05 | $1.24\times10^{12}$ | 0.03 |
+| 25 V, 1 s, MCSMU | 0.05 | $1.20\times10^{12}$ | 0.07 |
+| 25 V, 100 s, MCSMU | 0.12 | $1.27\times10^{12}$ | 0.09 |
+| Joint fit of all four | 0.09 | $1.20\times10^{12}$ | 0.13 (21 V: 0.43) |
+
+1. *The model reproduces the transients from 0.5 ms to 100 s* within 0.03–0.09 decades of current, with only the trap population as free parameters. The two-species form produces steps in $J(t)$ that the data do not show; the distribution form gives the observed smooth power-law decay.
+2. *The three 25 V devices give the same trap population:* $(1.20$–$1.27)\times10^{12}$ cm⁻² per decade of $\sigma$. The model parameters are therefore reproducible between devices.
+3. *Only the density per decade is well determined.* The data cover injected fluences from about $10^{14}$ to $2\times10^{16}$ cm⁻², so they constrain cross sections from about $5\times10^{-17}$ to $10^{-14}$ cm². Traps with larger $\sigma$ are full before the first sample; traps with smaller $\sigma$ are not reached in 100 s. The fitted range limits ($10^{-17}$ and $10^{-12}$ cm²) lie outside this window and are not measured.
+4. *Trapping depends on the field.* The 21 V device needs about half the trap density per decade of the 25 V devices, and one parameter set for all transients misfits the 21 V run by 0.4 decades. At a higher field more traps take part, for example because more trap levels lie between the Fermi level of the GaN and the oxide conduction band along the tunneling path, or because the capture probability depends on the electron energy in the oxide. Transients at more voltages on fresh devices will show the field dependence of the trap density.
+5. *Simple form.* A log-uniform distribution gives a trapped charge that grows as the logarithm of the injected fluence, $\Delta F = A\log_{10}(Q/Q_0)$. Combined with the calculated line (slope $s$ in decades per MV/cm) this gives $J \propto t^{-n}$ with $n = sA/(1 + sA)$. For the 100 s transient, $A$ = 0.35 MV/cm per decade and $s$ = 4.2–5.7 give $n$ = 0.60–0.67; the measured exponent is 0.56–0.70.
+
+**Alternative capture model.** Border traps can also fill by direct tunneling from the GaN, at a rate that depends on the trap depth and not on the injected current. That model predicts a trapped charge that grows with time and depends little on the current. The present model predicts growth with the injected charge. Transients at several voltages, and at 300–400 K, distinguish the two.
+
 ---
 
 ## 5. Questions to settle before the model changes

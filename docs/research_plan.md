@@ -31,9 +31,9 @@ The calculated line is a fixed reference with no fitted parameters (`docs/model/
 |---|---|---|---|
 | **C–V (quasi-static), fresh device** | $V_{FB}$ and $\varepsilon_{ox}$ as inputs. Small hysteresis on a fresh device. | Same inputs. | Done on the first set ($\varepsilon_{ox}$ = 8.02; $V_{FB}$ = 1.86 V assumed). Needed on each device set and temperature. |
 | **I–V at several ramp rates** | Fresh sweeps start on the calculated line. The deviation grows as the sweep gets slower and with the sweep history. At equal history, the slope at equal current falls with slower ramps. | A part of the deviation does not change with ramp rate or history. | Done at 300 K (Figures 7–10): slope ratio 0.56 (0.09 V/s) to 0.75 (15 V/s); fresh onsets on the line. About 25 % of the slope deficit remains at the fastest ramps. |
-| **I–V–t at fixed voltage, fresh devices** | The current falls with time as charge is trapped. The trapped charge grows with the logarithm of time, at a rate at most $1/s$ per decade ($s$ = slope of the calculated line). Extrapolated to zero trapped charge, the current reaches the calculated line. | The current stays below the line even at the earliest times, or it does not follow the feedback relation. | Done at 300 K, 21 and 25 V (Figure 11): power-law decay from 0.5 ms to 100 s, rate below $1/s$, exponent consistent with the feedback relation, devices agree within 0.05 MV/cm. Extrapolation to zero deficit at 0.1–0.4 µs (3–5 decades beyond the data). |
+| **I–V–t at fixed voltage, fresh devices** | The current falls with time as charge is trapped. The trapped charge grows with the logarithm of time, at a rate at most $1/s$ per decade ($s$ = slope of the calculated line). Extrapolated to zero trapped charge, the current reaches the calculated line. | The current stays below the line even at the earliest times, or it does not follow the feedback relation. | Done at 300 K, 21 and 25 V (Figures 11–12). The trapping model with the calculated line fits 0.5 ms to 100 s within 0.03–0.09 decades: power-law decay from 0.5 ms to 100 s, rate below $1/s$, exponent consistent with the feedback relation, devices agree within 0.05 MV/cm. Extrapolation to zero deficit at 0.1–0.4 µs (3–5 decades beyond the data). |
 | **Charge after stress (I–V and C–V)** | The trapped charge from the I–V shift and from the C–V shift agree when both are measured after the same delay. | Disagreement, or no C–V shift. | Not done. See Section 5 for the timing problem. |
-| **Temperature, 100–400 K** | The early-time current changes only as the model predicts: $J$(400 K)/$J$(300 K) ≤ 3.6 at the onset and smaller at higher field; less current at 100 K by the calculated factor. Trapping kinetics may change, the trap-free current does not. | Thermally activated paths grow strongly: about 50 times from 300 to 400 K for 0.4 eV; they nearly vanish at 100 K. | Not done. Calculated reference: `scripts/model/calc_temperature.py`. |
+| **Temperature, 300, 350 and 400 K** | The early-time current at fixed field rises only as the model predicts: $J$(400 K)/$J$(300 K) = 1.3–3.6 at 2.4–3.6 MV/cm (apparent activation energy 30–130 meV). Trapping kinetics may change; the trap-free current does not. | Thermally activated paths grow more: about 7 times for 0.2 eV, 18 times for 0.3 eV and 130 times for 0.5 eV from 300 to 400 K, on a straight Arrhenius line. | Not done. Calculated reference: `scripts/model/calc_temperature.py`. |
 | **Fit-failure analysis (existing data)** | Classical Fowler–Nordheim fits to sweeps give $\Delta E_C$ and $m_{ox}$ that change with ramp rate, history and device. | Fits give stable parameters. | Not done. Needs no new data. |
 
 ---
@@ -44,7 +44,7 @@ The calculated line is a fixed reference with no fitted parameters (`docs/model/
 2. The deviation and the slope depend on ramp rate and stress history; fast sweeps on a preconditioned device are reproducible within ±0.006 MV/cm (Figures 8–10).
 3. At a fixed voltage the current decays as $t^{-0.56}$ to $t^{-0.70}$ from 0.5 ms to 100 s with no plateau; the trapped charge reaches $5.8\times10^{12}$ cm⁻² after 100 s at 25 V (Figure 11).
 4. The decay rate obeys the bound set by the slope of the calculated line, as H1 with current-driven capture predicts.
-5. Open: the remaining slope deficit of the fastest sweeps (ratio about 0.75), and the 3–5 decade extrapolation of the transients. Both are explained by H1 if trapping continues below 0.5 ms, and by H2 otherwise. The temperature series decides.
+5. Open: the remaining slope deficit of the fastest sweeps (ratio about 0.75), and the 3–5 decade extrapolation of the transients. Both are explained by H1 if trapping continues below 0.5 ms, and by H2 otherwise. The temperature series at 300–400 K decides for any extra path with an activation energy above about 0.15 eV.
 
 `docs/measurements/measurement_comparison.md`, Sections 4.1–4.5, holds the analysis.
 
@@ -56,18 +56,20 @@ Smallest data set that answers the central question. Use fresh devices unless st
 
 | Step | Measurement | Devices | Temperatures | Purpose |
 |---|---|---|---|---|
-| 1 | Quasi-static C–V, fresh | Each device used in steps 2–4, or a sister device on the same die | 100, 200, 300, 400 K | $V_{FB}$ and $\varepsilon_{ox}$ for the field axis at each temperature |
-| 2 | I–V at three ramp rates, bracketed order (fast, slow, fast, slower, fast) | 1–2 per temperature | 100, 200, 300, 400 K | Ramp-rate and history dependence; fit-failure analysis |
-| 3 | I–V–t, step from 15 V to the target, 0.5 ms to 100 s, logarithmic sampling | One per voltage, about four voltages (for example 21, 22, 23, 25 V) | 100, 200, 300, 400 K | Early-time J–E curves at fixed times; extrapolation to zero trapped charge |
+| 1 | Quasi-static C–V, fresh | Each device used in steps 2–4, or a sister device on the same die | 300, 350, 400 K | $V_{FB}$ and $\varepsilon_{ox}$ for the field axis at each temperature |
+| 2 | I–V at three ramp rates, bracketed order (fast, slow, fast, slower, fast) | 2 per temperature | 300, 350, 400 K | Ramp-rate and history dependence; fit-failure analysis |
+| 3 | I–V–t, step from 15 V to the target, 0.5 ms to 100 s, logarithmic sampling | One per voltage, two or three voltages (for example 21, 23, 25 V), two devices per voltage | 300, 350, 400 K | Early-time J–E curves at fixed times; extrapolation to zero trapped charge |
 | 4 | Charge after stress: I–V onset shift and C–V shift at the same recorded delay | 1–2 per temperature | 300 K first | Independent measure of the trapped charge |
 | 5 | Recovery: onset shift against time at 0 V (and at 400 K) | Devices from step 3 | 300, 400 K | Emission kinetics; possible reset by a bake |
 
 **Not needed for the central question:** breakdown statistics and the ramp-rate dependence of the breakdown field. Breakdown sets only the upper field limit and belongs in a separate reliability study.
 
 **Temperature notes.**
-- 100 K freezes thermally activated conduction and emission. Check donor freeze-out in the drift layer (series resistance) and use 100 K material parameters in the model.
-- Stay well below the ALD deposition temperature at the high end; 400–450 K.
+- First series: 300, 350 and 400 K. Three temperatures test whether the current follows a straight Arrhenius line; two cannot.
+- Sensitivity: from 300 to 400 K the calculated tunneling current rises by 1.3–3.6 times. An extra path with 0.1 eV rises by 2.6 times and cannot be separated; 0.2 eV (7 times) is marginal; 0.3 eV and above is clear. Device-to-device variation (0.03–0.05 MV/cm, about a factor 1.5 in current) requires two devices per condition.
+- 400 K also speeds up emission, which helps the recovery measurement and tests whether a short bake resets a device.
 - Each temperature needs its own C–V for $V_{FB}$.
+- **Conditional: 100–200 K.** Add only if the 300–400 K result is inconclusive (an increase between the two predictions, or a slope deficit whose temperature dependence is unclear). From 300 to 100 K the change in $1/kT$ is about eight times larger than from 300 to 400 K, so even a 0.1 eV path would drop by about 2000 times, and emission of stored charge stops. Costs: cryogenic probe station, donor freeze-out in the drift layer (series resistance), 100 K material parameters in the model, frost.
 
 ---
 
@@ -92,12 +94,12 @@ The paper is organized as a test of H1 against H2.
 
 1. **Introduction.** Classical Fowler–Nordheim fits are widely used to extract $\Delta E_C$ and $m_{ox}$ from Al₂O₃/GaN leakage. The extracted values scatter. State the central question and the two hypotheses.
 2. **Model.** The calculated reference: Schrödinger–Poisson accumulation layer, Franz dispersion, in-plane momentum, no fitted parameters. The parameter band. What the model includes and leaves out (image force bounded or included).
-3. **Devices and methods.** Process, C–V for $V_{FB}$ and $\varepsilon_{ox}$, ramp-rate I–V, I–V–t, temperatures.
+3. **Devices and methods.** Process, C–V for $V_{FB}$ and $\varepsilon_{ox}$, ramp-rate I–V, I–V–t, temperatures (300–400 K).
 4. **Results.**
    - Ramp-rate and history dependence (H1 prediction 1).
    - Transients at fixed voltage and the feedback relation (H1 prediction 2).
    - Charge after stress from I–V and C–V (H1 prediction 3).
-   - Temperature dependence against the calculated reference (the H1/H2 decision).
+   - Temperature dependence at 300, 350 and 400 K against the calculated reference (the H1/H2 decision).
 5. **Consequence for parameter extraction.** Fits to the same device under different conditions give different "material parameters".
 6. **Conclusion.** Which hypothesis the data support, and the recommended method: compare with a calculated reference and measure the time dependence.
 
