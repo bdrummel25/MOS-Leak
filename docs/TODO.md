@@ -48,7 +48,29 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Repeat the two-sweep test with a fixed current range, a recorded time per point and a series of wait times (`docs/measurement_comparison.md` Section 4.1).
 - [ ] Decide what the measured $V_{FB}$ shift means: work functions or fixed interface charge (±0.17 MV/cm on the field axis).
 
-## 5. Later discussions
+## 5. Publication
+
+Working message: a calculated Fowler–Nordheim reference, with no fitted parameters, separates the ideal tunneling current from charge trapping. Parameters fitted to DC sweeps depend on ramp rate and stress history, so they describe the measurement and not the material.
+
+- [ ] Fit-failure analysis. Apply the classical fit, $\ln(J/F^2)$ against $1/F$, to the existing sweeps. Show how the fitted $\Delta E_C$ and $m_{ox}$ change with ramp rate (Figures 7–10), sweep history (fresh against preconditioned) and device. No new data needed.
+- [ ] Early-time J–E curves on fresh devices (one voltage per device), compared in slope and magnitude with the calculated line and its parameter band.
+- [ ] Measure the model inputs independently: $t_{ox}$ (ellipsometry or TEM), $V_{FB}$ from C–V on the same devices, $\Delta E_C$ (XPS or internal photoemission on this process).
+- [ ] Image-force lowering. Include it or bound its effect; reviewers will ask (framework Section 11).
+- [ ] GaN non-parabolicity and the transfer-matrix check (Section 3 of this list).
+- [ ] Device statistics: at least two fresh devices per condition, from more than one area of the wafer.
+- [ ] Temperature series at the onset, to exclude two-step tunneling and thermally activated emission.
+- [ ] Repeated stress on one device against fresh devices: pre-existing traps or traps created by stress.
+- [ ] Literature check: classical FN fits in Al₂O₃/GaN papers (range of fitted $\Delta E_C$ and $m_{ox}$); charge trapping during FN injection in SiO₂; fast pulsed I–V on high-k oxides.
+- [ ] Choose the venue (J. Appl. Phys. or IEEE Trans. Electron Devices for the full paper, Appl. Phys. Lett. for a short version).
+
+## 6. Fast measurement setup (B1500A)
+
+- [ ] I/V-t sampling starts 5–6 ms after the run begins with both the HP SMU and the MCSMU, also at a 0.1 ms interval. Test whether EasyEXPERT accepts a negative Hold Time with linear sampling below 2 ms (the B1500A command set allows approximately −0.1 ms to −90 ms in that mode, to be confirmed), so that sampling starts before the step.
+- [ ] MCSMU run at 20 V (13:51:21) stopped after 11 points. The current was at the 100 µA compliance and the voltage rose slowly (13.7 V at 4.8 ms, about 0.6 V/ms). Repeat the same run with the probe lifted to separate the instrument from the device, and check the device with a low-voltage sweep.
+- [ ] Stop condition: the Enable Delay must be longer than the time of the first sample (approximately 5 ms), or the run stops at the first point during charging.
+- [ ] If the sampling test cannot start earlier, use a pulsed sweep (VPULSE) with the MCSMU at 0.1, 1 and 10 ms pulse widths, one width per fresh device.
+
+## 7. Later discussions
 
 - [ ] Franz two-band dispersion (framework Section 6.3).
 - [ ] Conservation of the in-plane momentum (framework Section 7.8).
@@ -57,7 +79,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 
 ---
 
-## 6. Assumptions to double-check
+## 8. Assumptions to double-check
 
 "Source" tells where the current value comes from. "User" means the device description in the project discussion. "Typical" means a typical literature value that has no citation yet. "Assumed" means a placeholder.
 
