@@ -187,7 +187,30 @@ Thus Poole–Frenkel conduction adds to tunneling in case 1, opposes the trappin
 
 ---
 
-## 4. Questions to settle before the model changes
+## 4. Proposed experiment: two back-to-back sweeps (Figure 5)
+
+A first sweep stops below breakdown, at 5 MV/cm. A second sweep then runs to breakdown. If the plateau comes from trapped charge that stays in the oxide, the second sweep shows a memory of the first. `scripts/fig05_two_sweeps.py` builds the expected result from the measured sweep R3C1_D9 and the calculated Fowler–Nordheim line.
+
+- At 5 MV/cm the field deficit is 1.53 MV/cm. This deficit corresponds to $6.8\times10^{12}$ cm⁻² of negative charge at the interface, and to 8.4 V of gate voltage.
+- Below 5 MV/cm the second sweep follows the calculated line shifted by 1.53 MV/cm. It has the steep slope of tunneling (3–4 decades per MV/cm), not the plateau of the first sweep. This slope test does not depend on $\Delta E_C$ or $m_{ox}$.
+- Above 5 MV/cm trapping resumes, and the second sweep joins the first-sweep curve.
+
+The assumptions are as follows. No trapped charge escapes between the sweeps. The second sweep adds little new charge below 5 MV/cm. The breakdown field does not change. Poole–Frenkel and trap-assisted currents are not included, so the figure does not predict the second sweep below approximately $10^{-8}$ A/cm².
+
+Other outcomes have these meanings.
+
+| Second sweep | Meaning |
+|---|---|
+| Repeats the first sweep | The plateau is not stored charge. It is charge that empties as fast as it fills, or bulk-limited conduction (Section 3.5, case 3). |
+| Partial shift that shrinks with the wait time | Part of the charge escapes. The shift against wait time gives the escape kinetics. The shift against temperature gives the trap depths. |
+| More current at low field | Stress created new traps (stress-induced leakage current). |
+| Shift to lower field | Positive charge was created, for example by hole injection from the gate side. |
+
+The measured breakdown fields are 5.25–7.96 MV/cm, so a first sweep to 6 MV/cm destroys some devices. Stress levels of 4, 4.5 and 5 MV/cm on fresh devices give the trapped charge against the injected charge with few failures. A suggested sequence for each device is C–V, I–V to the stress level, C–V, a fixed wait, I–V past the stress level, and C–V. The time of each I–V point should be recorded. A C–V after the stress gives the flat-band shift from the same charge. For injection from the GaN, the I–V shift and the C–V shift weight the charge position in the same way, so they should agree. The depth of the charge needs injection from the gate, which deep depletion of the GaN prevents.
+
+---
+
+## 5. Questions to settle before the model changes
 
 1. **Steady state or time-dependent.** Oxide trapping (Section 3.1) depends on the injected charge, so a steady-state J–E model cannot reproduce region III. A time-stepping model follows the sweep. It needs the time of each point. The data files contain voltage and current only.
 2. **What to fit.** Region II is the only region where the ideal model applies. A fit of $\Delta E_C$ and $m_{ox}$ there is possible. It will absorb any trapped charge that is present at those fields.
