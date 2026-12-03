@@ -65,17 +65,32 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 | 0.1 ms linear sampling very slow to run | Large number of points | Use 1 ms linear or LOG10 sampling |
 | Base field not editable | Output Sequence was SEQUENTIAL | Use SIMULTANEOUS |
 | Plot shows only part of a noise run | Logarithmic Y axis hides zero and negative currents | Use a linear Y axis for noise runs |
+| Constant-current run: the gate voltage ramps at 80 V/s at 100 nA, which means 1.25 nF on the gate line; the device has 77 pF | Unknown: extra capacitance in the cabling, adapters or the probe station (unguarded coaxial cable has about 100 pF/m) | Repeat the constant-current run with the probe lifted: the ramp rate gives the extra capacitance alone. Use guarded triaxial cabling to the probe. |
 | Slope change near $1.2\times10^{-7}$ A in early sweeps | Automatic range change (voltage readback leaves the set-point grid) | Fixed range |
 
 ---
 
-## 4. Quasi-static C–V
+## 4. Constant-current stress (I/V-t Sampling, current mode)
+
+| Setting | Value |
+|---|---|
+| Unit / mode | MCSMU, Mode I |
+| Base / Base Hold Time / Source | 1 nA / 1 s / stress current (100 nA used) |
+| Compliance | Voltage, 30 V (below breakdown) |
+| Stop condition | V1 > 29 V |
+| Sampling | LOG10, 2 ms interval, 49 points to about 80 s |
+| ADC | HS ADC, manual, factor 19 |
+| Filter, wait factors | OFF, 0 |
+
+The recorded current is the set value. The analysis subtracts the charging current $C\,dV/dt$, with $C$ taken from the slope of the initial voltage ramp.
+
+## 5. Quasi-static C–V
 
 Used for $\varepsilon_{ox}$ (8.02 ± 0.07 for 55 nm) and $V_{FB}$. Changing from the I–V cabling to the C–V setup takes time, so a C–V after stress measures only the charge that remains after that delay. Record the delay and compare with an I–V onset shift measured at a known delay (`docs/research_plan.md`, Section 6).
 
 ---
 
-## 5. Raw data
+## 6. Raw data
 
 Raw measurement files are not in the repository. The scripts read them from folders given by environment variables:
 
@@ -86,3 +101,5 @@ Raw measurement files are not in the repository. The scripts read them from fold
 | `RATE_DIR` | Ramp-rate series (first device; D5_R3C2 bracketed series) | Figures 7–10 |
 | `STEP_DIR` | Step-size series on D5_R3C2 | Figure 10 |
 | `SAMPLING_DIR` | I/V-t sampling files, several folders separated by `:` | Figure 11 |
+| `TRANSIENT_FILE` | The 100 s fixed-voltage transient | Figure 12 |
+| `CCS_FILE` | The constant-current stress run | Figure 13 |

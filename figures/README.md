@@ -16,5 +16,6 @@ Each figure has a PDF, SVG and PNG (600 dpi) file, a caption file (`*_caption.md
 | 10 | `scripts/measured/fig10_step_size.py` | Ramp rates 0.09–15 V/s (delay and step size), common onset | `RATE_DIR`, `STEP_DIR` |
 | 11 | `scripts/measured/fig11_transients.py` | Current transients at 21 and 25 V on fresh devices, 0.5 ms to 100 s | `SAMPLING_DIR` |
 | 12 | `scripts/measured/fig12_trapping_fit.py` | 100 s transient: measured current, trap-free current, example trapping model; capture spectrum $dN/d\log_{10}Q$ | `TRANSIENT_FILE` |
+| 13 | `scripts/measured/fig13_constant_current.py` | Constant-current stress at 100 nA: gate-voltage shift and equivalent trapped charge against injected fluence | `CCS_FILE` |
 
 `data/calc_temperature.csv` comes from `scripts/model/calc_temperature.py` (calculated current at 300, 350 and 400 K).

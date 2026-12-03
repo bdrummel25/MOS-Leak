@@ -22,6 +22,9 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
 - [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/measured/fig09_onset_aligned.py`).
 - [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/measured/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
+- [~] Figure 13. Constant-current stress at 100 nA (`scripts/measured/fig13_constant_current.py`). Needs `CCS_FILE`.
+- [ ] Find the 1.25 nF on the gate line: constant-current run with the probe lifted (`docs/measurements/instrument_setup.md`, Section 3).
+- [ ] Constant-current stress at 10 nA and 1 µA on fresh devices, and at 350 and 400 K: fluence-driven or time-driven trapping (Section 4.7).
 - [~] Figure 12. Trapped charge, injected fluence and capture spectrum from the 100 s transient, with one example kinetic model (`scripts/measured/fig12_trapping_fit.py`). Needs `TRANSIENT_FILE`.
 - [ ] 100 s transients at more voltages and at 350 and 400 K on fresh devices: field and temperature dependence of the capture spectrum (Section 4.6).
 - [~] Figure 11. Current transients at 21 and 25 V, one device per run (`scripts/measured/fig11_transients.py`). Needs `SAMPLING_DIR`.

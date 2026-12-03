@@ -444,6 +444,36 @@ The data therefore measure the capture spectrum over about two decades of cross 
 2. The capture spectrum assumes capture proportional to the injected current. Border traps that fill by direct tunneling from the GaN depend on time, not on fluence. Transients at several voltages and temperatures separate the two.
 3. Energy and cross section cannot be separated from one transient at one field and temperature. The field and temperature dependence of the capture spectrum carries that information.
 
+### 4.7 Constant-current stress (Figure 13)
+
+`scripts/measured/fig13_constant_current.py` analyzes a constant-current stress on a fresh device: 1 nA for 1 s, then 100 nA ($1.68\times10^{-4}$ A/cm²) for 80 s, with the gate voltage recorded on a logarithmic time scale (MCSMU, current mode, 30 V compliance, stop at 29 V). The script reads the data file from `CCS_FILE`. The printed results are in `figures/data/fig13_constant_current.txt`.
+
+**Principle.** If the current is Fowler–Nordheim tunneling, a fixed current needs a fixed interface field. Trapped negative charge then raises the gate voltage by the flat-band shift, $\Delta V_G = \Delta V_{FB} = qN_{eq}t_{ox}/(\varepsilon_0\varepsilon_{ox})$, with 1 V corresponding to $8.06\times10^{11}$ cm⁻². The injected fluence grows linearly with time. No current needs to be converted through the calculated line; the line gives only the trap-free reference voltage.
+
+**Results.**
+
+| Quantity | Value |
+|---|---|
+| Trap-free interface field at this current (calculated line) | 2.97 MV/cm |
+| Trap-free gate voltage $V_0$ ($V_{FB}$ = 1.86 V) | 18.84 V |
+| Total capacitance from the charging ramp (80 V/s at 100 nA) | 1.25 nF; the device oxide capacitance is 77 pF |
+| $\Delta V_G$ at the first point with less than 20 % charging current (0.32 s, $Q = 6\times10^{13}$ cm⁻²) | 2.3 V ($1.9\times10^{12}$ cm⁻²) |
+| $\Delta V_G$ at $Q = 10^{15}$ cm⁻² (1.3 s) | 4.2 V ($3.4\times10^{12}$ cm⁻²) |
+| $\Delta V_G$ at $Q = 10^{16}$ cm⁻² (10 s) | 6.9 V ($5.6\times10^{12}$ cm⁻²) |
+| $\Delta V_G$ at $Q = 8.3\times10^{16}$ cm⁻² (80 s) | 10.4 V ($8.4\times10^{12}$ cm⁻²) |
+| Rise per decade of time (and of fluence) | 2.8 V (0.5–2 s) increasing to 3.9 V (32–80 s), i.e. $(2.2$–$3.2)\times10^{12}$ cm⁻² per decade |
+
+1. *Trapping starts before the current reaches its set value.* Because of the 1.25 nF on the gate line, the voltage ramps at 80 V/s and passes the onset region in about 0.1 s. When the charging current has fallen below 20 % of the forced current, the gate voltage is already 2.3 V above the trap-free value. Fast traps, with capture cross sections above about $10^{-14}$ cm², fill during the ramp.
+2. *The trapped charge grows with the logarithm of the fluence, slightly faster than logarithmic.* The rise per decade increases from 2.8 to 3.9 V. A smooth increase of the trap density per decade toward small cross sections describes the curve (rms 0.02 V with a quadratic term in $\log Q$); an added term linear in fluence, as from trap generation, fits less well (rms 0.17 V). Longer runs are needed to separate the two.
+3. *No saturation at $8.4\times10^{12}$ cm⁻²* after $8\times10^{16}$ cm⁻² (0.013 C/cm²).
+4. *Comparison with the fixed-voltage transient (Section 4.6).* At $Q \approx 10^{15}$ cm⁻² and a similar interface field (2.97 MV/cm here, about 3.1 MV/cm there), the constant-current rise is $2.2\times10^{12}$ cm⁻² per decade, against $1.7\times10^{12}$ cm⁻² per decade from the transient. The transient value comes from converting currents through the calculated line; the constant-current value does not. If the true slope of $J$ against the interface field is lower than the calculated slope, the transient underestimates the trapped charge by the ratio of the slopes. The ratio 1.7/2.2 ≈ 0.77 is close to the slope ratio of the fastest sweeps (about 0.75, Section 4.3). This can also be a difference between devices. Constant-current and fixed-voltage runs on neighboring devices, and a constant-current run without the extra capacitance, will test it.
+
+**Next measurements.**
+
+- Remove the extra capacitance (Section 3 of `instrument_setup.md`). With 77 pF the ramp to 19 V takes 15 ms at 100 nA, so the trap-free voltage can be seen directly as a plateau before the rise.
+- 10 nA and 1 µA on fresh devices: compare $\Delta V_G$ against fluence (capture of injected electrons) and against time (tunneling into border traps from the GaN).
+- The same at 350 and 400 K.
+
 ---
 
 ## 5. Questions to settle before the model changes
