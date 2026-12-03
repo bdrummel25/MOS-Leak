@@ -1,23 +1,21 @@
-Two-species capture model with the calculated Fowler-Nordheim line (no fitted tunneling parameters).
-0 to 21 V, 2 s (I_V-t Sampling_21V_12_3_2026 1_28_22 PM_.txt): trap-free J 0.00834 A/cm2
-   sigma = 2.74e-13, 2.67e-14 cm^2; N_t = 1.44e+12, 7.11e+11 cm^-2 (total 2.15e+12); rms 0.039 decades
-   log-uniform sigma from 1.1e-16 to 1.2e-11 cm^2, 6.27e+11 cm^-2 per decade (total 3.15e+12); rms 0.076 decades
-0 to 25 V, 2 s (I_V-t Sampling_25V_12_3_2026 1_32_56 PM_.txt): trap-free J 1.69 A/cm2
-   sigma = 7.03e-14, 1.67e-16 cm^2; N_t = 3.59e+12, 2.29e+12 cm^-2 (total 5.88e+12); rms 0.045 decades
-   log-uniform sigma from 1.2e-17 to 1.0e-12 cm^2, 1.24e+12 cm^-2 per decade (total 6.13e+12); rms 0.029 decades
-15 to 25 V, 1 s (I_V-t Sampling_15 to 25_12_3_2026 2_23_19 PM_.txt): trap-free J 1.69 A/cm2
-   sigma = 2.46e-14, 5.23e-16 cm^2; N_t = 2.54e+12, 2.26e+12 cm^-2 (total 4.80e+12); rms 0.046 decades
-   log-uniform sigma from 1.2e-17 to 1.0e-12 cm^2, 1.20e+12 cm^-2 per decade (total 5.92e+12); rms 0.068 decades
-15 to 25 V, 100 s (I_V-t Sampling_15 to 25 log_12_3_2026 2_44_05 PM_.txt): trap-free J 1.69 A/cm2
-   sigma = 9.06e-14, 1.78e-16 cm^2; N_t = 3.38e+12, 2.54e+12 cm^-2 (total 5.92e+12); rms 0.124 decades
-   log-uniform sigma from 1.3e-17 to 1.0e-12 cm^2, 1.27e+12 cm^-2 per decade (total 6.19e+12); rms 0.088 decades
-Joint fit, all runs: sigma = 3.86e-14, 2.62e-16 cm^2; N_t = 2.08e+12, 3.38e+12 cm^-2 (total 5.45e+12); rms 0.090 decades
-   0 to 21 V, 2 s: rms 0.083 decades, mean -0.045
-   0 to 25 V, 2 s: rms 0.070 decades, mean +0.002
-   15 to 25 V, 1 s: rms 0.081 decades, mean -0.002
-   15 to 25 V, 100 s: rms 0.218 decades, mean +0.184
-Joint fit, all runs: log-uniform sigma from 1.0e-17 to 1.1e-12 cm^2, 1.20e+12 cm^-2 per decade (total 6.03e+12); rms 0.127 decades
-   0 to 21 V, 2 s: rms 0.432 decades, mean -0.407
-   0 to 25 V, 2 s: rms 0.071 decades, mean +0.063
-   15 to 25 V, 1 s: rms 0.071 decades, mean -0.023
-   15 to 25 V, 100 s: rms 0.154 decades, mean +0.108
+Step to 25 V, F_axis 4.069 MV/cm, calculated trap-free J 1.69 A/cm2
+First sample 0.48 ms; power-law exponent over the first 50 ms 0.56; estimated fluence before the first sample 1.36e+14 cm^-2
+t (s), J (A/cm2), deficit (MV/cm), N (cm^-2), Q (cm^-2), sigma_eff = 1/Q (cm^2), dN/dlog10Q (cm^-2)
+   0.0005 2.004e-02 0.613 2.717e+12 1.363e+14 7.34e-15 nan
+   0.0125 3.638e-03 0.803 3.558e+12 7.133e+14 1.40e-15 1.623e+12
+   0.0245 2.407e-03 0.846 3.751e+12 9.324e+14 1.07e-15 1.652e+12
+   0.0365 1.873e-03 0.871 3.862e+12 1.091e+15 9.17e-16 1.662e+12
+   0.0470 1.596e-03 0.887 3.933e+12 1.204e+15 8.30e-16 1.665e+12
+   0.0585 1.389e-03 0.901 3.994e+12 1.311e+15 7.63e-16 1.671e+12
+   0.1005 9.797e-04 0.936 4.148e+12 1.614e+15 6.19e-16 1.683e+12
+   0.2005 6.226e-04 0.979 4.338e+12 2.096e+15 4.77e-16 1.685e+12
+   0.4005 3.931e-04 1.022 4.530e+12 2.707e+15 3.69e-16 1.682e+12
+   0.7965 2.525e-04 1.062 4.706e+12 3.477e+15 2.88e-16 1.664e+12
+   1.5885 1.594e-04 1.103 4.888e+12 4.454e+15 2.25e-16 1.608e+12
+   3.1705 1.008e-04 1.142 5.060e+12 5.689e+15 1.76e-16 1.562e+12
+   6.3245 6.953e-05 1.173 5.200e+12 7.285e+15 1.37e-16 1.483e+12
+  12.6205 4.175e-05 1.215 5.384e+12 9.366e+15 1.07e-16 1.362e+12
+  25.1785 2.879e-05 1.245 5.516e+12 1.203e+16 8.31e-17 nan
+  50.2385 2.020e-05 1.273 5.641e+12 1.567e+16 6.38e-17 nan
+ 100.2387 1.330e-05 1.304 5.781e+12 2.061e+16 4.85e-17 nan
+Example model (log-uniform sigma): 1.27e+12 cm^-2 per decade, sigma from 1.3e-17 to 1.0e-12 cm^2; rms 0.088 decades of J. Not a unique solution.

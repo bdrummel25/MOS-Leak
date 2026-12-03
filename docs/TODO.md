@@ -22,8 +22,8 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
 - [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/measured/fig09_onset_aligned.py`).
 - [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/measured/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
-- [~] Figure 12. Trapping-kinetics fit of the transients with the calculated line (`scripts/measured/fig12_trapping_fit.py`). Needs `SAMPLING_DIR`.
-- [ ] Transients at more voltages on fresh devices, to measure the field dependence of the trap density per decade of cross section (Section 4.6).
+- [~] Figure 12. Trapped charge, injected fluence and capture spectrum from the 100 s transient, with one example kinetic model (`scripts/measured/fig12_trapping_fit.py`). Needs `TRANSIENT_FILE`.
+- [ ] 100 s transients at more voltages and at 350 and 400 K on fresh devices: field and temperature dependence of the capture spectrum (Section 4.6).
 - [~] Figure 11. Current transients at 21 and 25 V, one device per run (`scripts/measured/fig11_transients.py`). Needs `SAMPLING_DIR`.
 - [ ] Transients on fresh devices, one voltage per device, for a J–E curve at fixed early time (Section 4.4).
 - [x] Transients from 1 ms with the MCSMU, SIMULTANEOUS output sequence, base voltage and wait factors 0 (Section 4.4).

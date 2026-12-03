@@ -1,22 +1,27 @@
-"""Figure 12: trapping-kinetics fit (two trap species, or a log-uniform distribution of cross sections; the plot shows
-the distribution fit) to current transients at fixed gate voltage (fresh devices).
+"""Figure 12: trapped charge and capture kinetics from one 100 s current transient (fresh device, step 15 V -> 25 V).
 
-Model (hypothesis H1 of docs/research_plan.md):
-    J(t)   = J_FN(F_axis - N(t) / K)                  calculated Fowler-Nordheim line, not fitted
-    N(t)   = sum_i N_i(t)                             trapped charge, equivalent sheet density at the interface
-    dN_i/dt = (J / q) * sigma_i * (N_t,i - N_i)       first-order capture of the injected electrons
-K = eps0 eps_ox / q per MV/cm (4.44e12 cm^-2 per MV/cm). At t = 0 the oxide is free of charge and the current is the
-calculated trap-free value. The fit parameters are the capture cross sections sigma_i and the trap densities N_t,i of
-two trap species. The fit minimizes the rms difference in log10 J.
+(a) Measured J(t), the calculated trap-free current, and one trapping model that reproduces the data.
+(b) The trapped charge per decade of injected fluence, dN/dlog10(Q), plotted against sigma_eff = 1/Q.
 
-Fits:
-  - each transient alone;
-  - one parameter set for all transients together (joint fit). If one set fits all voltages, the trapping is
-    controlled by the injected charge alone; if not, capture also depends on the field.
+Step 1, no kinetic model. The calculated Fowler-Nordheim line (Stage 1 model, not fitted) converts each measured J into
+an interface field F_int. The field deficit gives the trapped charge as an equivalent sheet density at the interface,
+N = K (F_axis - F_int), K = eps0 eps_ox / q per MV/cm. The integral of J gives the injected electron fluence Q.
 
-Prints the parameters to figures/data/fig12_trapping_fit.txt.
-Needs figures/data/fig03_model.csv and SAMPLING_DIR (as Figure 11).
-Usage:  SAMPLING_DIR=/path/a:/path/b python3 scripts/measured/fig12_trapping_fit.py
+Step 2, interpretation of dN/dlog10(Q). For first-order capture of the injected electrons, a trap with cross section
+sigma is filled when sigma Q is approximately 1. The derivative dN/dlog10(Q) at fluence Q is then the density of traps per
+decade of cross section near sigma = 1/Q. This needs no assumption about the shape of the trap distribution. It mixes
+traps of all energies and depths that capture at that rate, and it gives the charge projected to the interface.
+
+Step 3, one model that reproduces J(t). Capture into a log-uniform distribution of cross sections,
+dN_i/dt = (J/q) sigma_i (N_t,i - N_i), with J from the calculated line at the lowered field. Other distributions in energy,
+depth and cross section can give the same J(t); the fitted values are an example, not a unique result.
+
+The current before the first sample (0.48 ms) is not measured. Q there is estimated by extending the power law
+J ~ t^-n of the first 50 ms back to t = 0; panel (b) starts at the first sample.
+
+Prints the numbers to figures/data/fig12_trapping_fit.txt.
+Needs figures/data/fig03_model.csv and TRANSIENT_FILE (the I/V-t sampling data file of the 100 s run).
+Usage:  TRANSIENT_FILE=/path/to/file.txt python3 scripts/measured/fig12_trapping_fit.py
 """
 import os
 import sys
@@ -35,144 +40,131 @@ import fig11_transients as f11  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import LogLocator, NullFormatter  # noqa: E402
 
-Q = 1.602176634e-19
-K = 8.8541878128e-14 * f3.EPS_OX / Q * 1e6          # cm^-2 per MV/cm
-P0 = [-13.0, -16.0, 12.5, 12.4]                      # two species: log10 sigma_1, sigma_2 (cm^2), log10 N_t1, N_t2 (cm^-2)
-P0_DIST = [12.0, -12.0, -17.0]                       # distribution: log10 (N_t per decade of sigma), log10 sigma_max, sigma_min
+Q_E = 1.602176634e-19
+K = 8.8541878128e-14 * f3.EPS_OX / Q_E * 1e6         # cm^-2 per MV/cm
 N_BINS = 41
+P0 = [12.0, -12.0, -17.0]                             # log10 density per decade, log10 sigma_max, log10 sigma_min
 
 
-def ln_jfn(central):
+def load(path, m, central):
+    t, I, V = f11.read(path)
     Fc, Jc = central
-    return lambda F: np.interp(F, Fc, np.log(Jc))
+    J = I / f3.AREA
+    F_axis = f3.to_field(V, m) / 1e8
+    F_int = np.interp(np.log(J), np.log(Jc), Fc)
+    N = K * (F_axis - F_int)
+    early = t <= 0.05
+    n = -np.polyfit(np.log10(t[early]), np.log10(J[early]), 1)[0]
+    Q0 = J[0] * t[0] / (1 - n) / Q_E
+    Qf = Q0 + np.concatenate([[0.0], np.cumsum(0.5 * (J[1:] + J[:-1]) * np.diff(t))]) / Q_E
+    return dict(t=t, J=J, V=V, F_axis=F_axis, N=N, Qf=Qf, n=n, Q0=Q0)
 
 
-def species(par):
-    """Two species (4 parameters) or a log-uniform distribution of sigma (3 parameters)."""
-    if len(par) == 4:
-        return 10 ** np.asarray(par[:2]), 10 ** np.asarray(par[2:])
-    lo, hi = sorted(par[1:3])
-    lg = np.linspace(lo, hi, N_BINS)
-    return 10 ** lg, np.full(N_BINS, 10 ** par[0] * (hi - lo) / N_BINS)
+def local_slope(x, y, half=0.25):
+    """dy/dx by a straight-line fit over x +/- half (x in decades), only where the full window has data."""
+    out = np.full(x.shape, np.nan)
+    for k, x0 in enumerate(x):
+        w = np.abs(x - x0) <= half
+        if w.sum() >= 4 and x0 - half >= x[0] - 1e-9 and x0 + half <= x[-1] + 1e-9:
+            out[k] = np.polyfit(x[w], y[w], 1)[0]
+    return out
 
 
 def simulate(par, F_axis, t, lnj):
-    sig, Nt = species(par)
+    lo, hi = sorted(par[1:3])
+    sig = 10 ** np.linspace(lo, hi, N_BINS)
+    Nt = np.full(N_BINS, 10 ** par[0] * (hi - lo) / N_BINS)
 
     def rhs(lt, N):
         J = np.exp(lnj(F_axis - N.sum() / K))
-        return np.exp(lt) * (J / Q) * sig * (Nt - N)
+        return np.exp(lt) * (J / Q_E) * sig * (Nt - N)
 
-    sol = solve_ivp(rhs, [np.log(1e-10), np.log(t[-1])], np.zeros(len(sig)), t_eval=np.log(t), rtol=1e-7, atol=1e5,
+    sol = solve_ivp(rhs, [np.log(1e-10), np.log(t[-1])], np.zeros(N_BINS), t_eval=np.log(t), rtol=1e-7, atol=1e5,
                     method='LSODA')
-    N = sol.y.sum(0)
-    return np.exp(lnj(F_axis - N / K)), N
+    return np.exp(lnj(F_axis - sol.y.sum(0) / K))
 
 
-def residual(par, runs, lnj):
-    r = []
-    for run in runs:
-        Jm, _ = simulate(par, run['F_axis'], run['t'], lnj)
-        r.append(np.log10(Jm) - np.log10(run['J']))
-    return np.concatenate(r)
-
-
-def prepare(r, every=1):
-    floor = 5e-9 if len(r['t']) > 200 else 1e-9      # logarithmic runs average more samples per point
-    ok = r['I'] > 5 * max(r['noise'], floor)
-    t, J = r['t'][ok][::every], (r['I'][ok] / f3.AREA)[::every]
-    return dict(name=r['name'], label=f"{r['base']:.0f} to {r['V']:.0f} V, {r['t'][-1]:.0f} s", V=r['V'],
-                F_axis=r['F_axis'], t=t, J=J)
-
-
-def fit(runs, lnj, p0=P0):
-    res = least_squares(residual, p0, args=(runs, lnj), x_scale=1.0)
-    return res.x, np.sqrt(np.mean(res.fun ** 2))
-
-
-def plot(runs, single, joint, lnj):
+def plot(d, spec, par, lnj):
     ps.use()
-    fig, ax = plt.subplots(figsize=(ps.WIDTH_1COL, 2.9))
-    ax.grid(True, which='major', color='#e6e6e6', lw=0.5, zorder=0)
-    ax.set_axisbelow(True)
-    colors = [ps.COLORS['blue'], ps.COLORS['orange'], ps.COLORS['ink'], '#00b894']
-    for k, run in enumerate(runs):
-        ax.loglog(run['t'], run['J'], ls='none', marker='o', ms=2.0, color=colors[k % 4], zorder=3,
-                  label=f"Measured, {run['label']}")
-        tt = np.logspace(-7, np.log10(run['t'][-1]), 300)
-        Jm, _ = simulate(single[k][0], run['F_axis'], tt, lnj)
-        ax.loglog(tt, Jm, color=colors[k % 4], lw=1.0, zorder=4)
-        ax.plot(1e-7, np.exp(lnj(run['F_axis'])), marker='<', ms=5, color=colors[k % 4], zorder=5, clip_on=False)
-    ax.plot([], [], color='k', lw=1.0, label='Trapping model')
-    ax.plot([], [], ls='none', marker='<', color='k', ms=5, label='Calculated trap-free current')
-    ax.set_xlim(1e-7, 300)
-    ax.set_ylim(1e-6, 10)
-    ax.set_xlabel('Time after the voltage step (s)')
-    ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
-    ax.yaxis.set_major_locator(LogLocator(base=10, numticks=20))
-    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=100))
-    ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.xaxis.set_major_locator(LogLocator(base=10, numticks=20))
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.legend(loc='upper right', fontsize=5.6, handlelength=1.8, borderaxespad=0.4, labelspacing=0.3,
-              framealpha=0.9, facecolor='white', frameon=True, edgecolor='none')
-    fig.tight_layout(pad=0.3)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(ps.WIDTH_1COL, 4.6))
+    for ax in (a, b):
+        ax.grid(True, which='major', color='#e6e6e6', lw=0.5, zorder=0)
+        ax.set_axisbelow(True)
+    ink, blue, orange = ps.COLORS['ink'], ps.COLORS['blue'], ps.COLORS['orange']
+    a.loglog(d['t'], d['J'], ls='none', marker='o', ms=2.5, color=ink, zorder=3, label='Measured')
+    tt = np.logspace(-7, np.log10(d['t'][-1]), 300)
+    a.loglog(tt, simulate(par, d['F_axis'], tt, lnj), color=orange, lw=1.2, zorder=2,
+             label='Trapping model (one possible trap distribution)')
+    a.axhline(np.exp(lnj(d['F_axis'])), color=blue, lw=1.0, ls=(0, (4, 2)), zorder=1,
+              label='Calculated trap-free current')
+    a.set_xlim(1e-7, 300)
+    a.set_ylim(1e-5, 10)
+    a.set_xlabel('Time after the voltage step (s)')
+    a.set_ylabel(r'$J$ (A/cm$^2$)')
+    a.xaxis.set_major_locator(LogLocator(base=10, numticks=20))
+    a.xaxis.set_minor_formatter(NullFormatter())
+    a.legend(loc='lower left', fontsize=6.0, handlelength=2.0, borderaxespad=0.4, labelspacing=0.3,
+             framealpha=0.9, facecolor='white', frameon=True, edgecolor='none')
+    a.text(0.98, 0.95, '(a)', transform=a.transAxes, ha='right', va='top', fontsize=8)
+
+    sig_eff, dens = spec
+    ok = np.isfinite(dens)
+    b.semilogx(sig_eff[ok], dens[ok] / 1e12, color=ink, lw=1.2)
+    b.set_xlabel(r'Effective capture cross section, $\sigma_{\mathrm{eff}} = 1/Q$ (cm$^2$)')
+    b.set_ylabel(r'$dN/d\log_{10}Q$ (10$^{12}$ cm$^{-2}$)')
+    b.set_ylim(0, 1.25 * np.nanmax(dens) / 1e12)
+    b.set_xlim(3e-17, 2e-14)
+    b.xaxis.set_major_locator(LogLocator(base=10, numticks=20))
+    b.xaxis.set_minor_formatter(NullFormatter())
+    b.text(0.98, 0.95, '(b)', transform=b.transAxes, ha='right', va='top', fontsize=8)
+    fig.tight_layout(pad=0.3, h_pad=0.8)
     ps.save(fig, 'fig12_trapping_fit')
     plt.close(fig)
 
 
-def fmt(par):
-    if len(par) == 3:
-        lo, hi = sorted(par[1:3])
-        return (f'log-uniform sigma from {10 ** lo:.1e} to {10 ** hi:.1e} cm^2, {10 ** par[0]:.2e} cm^-2 per decade '
-                f'(total {10 ** par[0] * (hi - lo):.2e})')
-    return (f'sigma = {10 ** par[0]:.2e}, {10 ** par[1]:.2e} cm^2; '
-            f'N_t = {10 ** par[2]:.2e}, {10 ** par[3]:.2e} cm^-2 (total {10 ** par[2] + 10 ** par[3]:.2e})')
-
-
 def main():
-    folder = os.environ.get('SAMPLING_DIR')
-    if not folder:
-        sys.exit('Set SAMPLING_DIR to the folder(s) with the sampling files.')
-    a = np.loadtxt(f3.CACHE, delimiter=',', skiprows=1)
-    m = dict(V_G=a[:, 1], F_ox=a[:, 2] * 1e8)
-    ok = np.isfinite(a[:, 3]) & (a[:, 3] > 0)
-    central = (a[ok, 2], a[ok, 3])
-    lnj = ln_jfn(central)
-    import glob
-    import re
-    files = [f for d in folder.split(os.pathsep) for f in glob.glob(os.path.join(d, '*.txt'))]
-    files = [f for f in files if not f.endswith('-s.txt') and f11.analyse_ok(f)]
-    files.sort(key=lambda f: [int(x) for x in re.findall(r'(\d+)_(\d+)_(\d+) PM', f)[0]])
-    runs_all = [f11.analyse(f, m, central) for f in files]
-    runs = [prepare(r, every=max(1, len(r['t']) // 400)) for r in runs_all]
-    lines = ['Two-species capture model with the calculated Fowler-Nordheim line (no fitted tunneling parameters).']
-    single = []
-    for run in runs:
-        lines.append(f"{run['label']} ({run['name']}): trap-free J {np.exp(lnj(run['F_axis'])):.3g} A/cm2")
-        for p0 in (P0, P0_DIST):
-            par, rms = fit([run], lnj, p0)
-            lines.append(f'   {fmt(par)}; rms {rms:.3f} decades')
-        single.append((par, rms))                       # the distribution fit is plotted
-    for p0 in (P0, P0_DIST):
-        par, rms = fit(runs, lnj, p0)
-        lines.append(f'Joint fit, all runs: {fmt(par)}; rms {rms:.3f} decades')
-        for run in runs:
-            r = residual(par, [run], lnj)
-            lines.append(f"   {run['label']}: rms {np.sqrt(np.mean(r ** 2)):.3f} decades, mean {np.mean(r):+.3f}")
+    path = os.environ.get('TRANSIENT_FILE')
+    if not path:
+        sys.exit('Set TRANSIENT_FILE to the I/V-t sampling data file.')
+    a_ = np.loadtxt(f3.CACHE, delimiter=',', skiprows=1)
+    m = dict(V_G=a_[:, 1], F_ox=a_[:, 2] * 1e8)
+    ok = np.isfinite(a_[:, 3]) & (a_[:, 3] > 0)
+    central = (a_[ok, 2], a_[ok, 3])
+    lnj = lambda F: np.interp(F, central[0], np.log(central[1]))  # noqa: E731
+    d = load(path, m, central)
+
+    dens = local_slope(np.log10(d['Qf']), d['N'])
+    spec = (1 / d['Qf'], dens)
+    res = least_squares(lambda p: np.log10(simulate(p, d['F_axis'], d['t'], lnj)) - np.log10(d['J']), P0)
+    par, rms = res.x, np.sqrt(np.mean(res.fun ** 2))
+
+    lines = [f"Step to {d['V']:.0f} V, F_axis {d['F_axis']:.3f} MV/cm, calculated trap-free J "
+             f"{np.exp(lnj(d['F_axis'])):.3g} A/cm2",
+             f"First sample {d['t'][0] * 1e3:.2f} ms; power-law exponent over the first 50 ms {d['n']:.2f}; "
+             f"estimated fluence before the first sample {d['Q0']:.2e} cm^-2",
+             't (s), J (A/cm2), deficit (MV/cm), N (cm^-2), Q (cm^-2), sigma_eff = 1/Q (cm^2), dN/dlog10Q (cm^-2)']
+    for k in range(0, len(d['t']), 3):
+        lines.append(f"{d['t'][k]:9.4f} {d['J'][k]:.3e} {d['N'][k] / K:.3f} {d['N'][k]:.3e} {d['Qf'][k]:.3e} "
+                     f"{1 / d['Qf'][k]:.2e} {dens[k]:.3e}")
+    lo, hi = sorted(par[1:3])
+    lines.append(f'Example model (log-uniform sigma): {10 ** par[0]:.2e} cm^-2 per decade, sigma from {10 ** lo:.1e} to '
+                 f'{10 ** hi:.1e} cm^2; rms {rms:.3f} decades of J. Not a unique solution.')
     txt = '\n'.join(lines)
     print(txt)
     with open(os.path.join(ps.OUT, 'data', 'fig12_trapping_fit.txt'), 'w') as fh:
         fh.write(txt + '\n')
     with open(os.path.join(ps.OUT, 'fig12_trapping_fit_caption.md'), 'w') as fh:
-        fh.write("""**Figure 12.** Current transients at fixed gate voltage on fresh Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitors
-(points, as in Figure 11) and the trapping model (lines). Model: the current is the calculated Fowler–Nordheim current
-at the interface field, which is lowered by the trapped charge; the charge grows by first-order capture of the injected
-electrons, $dN_i/dt = (J/q)\\,\\sigma_i\\,(N_{t,i} - N_i)$, with a log-uniform distribution of capture cross sections
-$\\sigma_i$. The tunneling parameters are not fitted; the fitted parameters are the trap density per decade of $\\sigma$ and
-the range of $\\sigma$, for each transient. Triangles mark the calculated trap-free current at $t = 0$.
+        fh.write(f"""**Figure 12.** Current transient of a fresh Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor after a step from 15 V to
+{d['V']:.0f} V ($F_{{axis}}$ = {d['F_axis']:.2f} MV/cm), 300 K, sampled on a logarithmic time scale for 100 s. (a) Measured
+current density (points), calculated trap-free current (dashed line, Stage 1 model, not fitted), and a trapping model that
+reproduces the data (solid line): the calculated current at the interface field lowered by trapped charge, with
+first-order capture of the injected electrons into traps with a log-uniform distribution of capture cross sections.
+Other trap distributions can reproduce the same data, so the model parameters are an example. (b) Trapped charge per
+decade of injected electron fluence, obtained from the data and the calculated line without a kinetic model. For
+first-order capture this is the density of traps per decade of capture cross section near $\\sigma_{{\\mathrm{{eff}}}} = 1/Q$.
+The charge is the equivalent sheet density at the interface.
 """)
-    plot(runs, single, (par, rms), lnj)
+    plot(d, spec, par, lnj)
 
 
 if __name__ == '__main__':

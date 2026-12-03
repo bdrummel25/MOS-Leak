@@ -406,39 +406,43 @@ The tunneling current is not independent of temperature at the onset. Electrons 
 
 **Required with each temperature.** A C–V curve at the same temperature for $V_{FB}$, because $V_{FB}$ and the field conversion change with temperature. The parameter changes with temperature (GaN band gap, $\Delta E_C$) are small over 300–400 K, but the model does not yet include them.
 
-### 4.6 Trapping-kinetics model for the transients (Figure 12)
+### 4.6 Trapped charge and capture kinetics from the 100 s transient (Figure 12)
 
-`scripts/measured/fig12_trapping_fit.py` fits the transients of Figure 11 with a model built on hypothesis H1 (`docs/research_plan.md`). The printed results are in `figures/data/fig12_trapping_fit.txt`.
+`scripts/measured/fig12_trapping_fit.py` analyzes one transient: a fresh device, step from 15 V to 25 V ($F_{axis}$ = 4.07 MV/cm), 300 K, logarithmic sampling from 0.48 ms to 100 s. The script reads the data file from `TRANSIENT_FILE`. The printed results are in `figures/data/fig12_trapping_fit.txt`.
 
-**Model.**
+**Why a single kinetic fit is not a measurement.** The oxide most likely contains a broad distribution of traps in energy, depth and capture cross section. Many such distributions give the same $J(t)$. Fitted trap parameters are therefore not unique. The analysis separates what the data determine without a kinetic model from what a model only illustrates.
+
+**Step 1: trapped charge and injected fluence, no kinetic model.** The calculated line (not fitted) converts each measured $J$ into an interface field $F_{int}$. The field deficit gives the trapped charge as an equivalent sheet density at the interface,
 
 $$
-J(t) = J_{FN}\!\left(F_{axis} - \frac{qN(t)}{\varepsilon_0\varepsilon_{ox}}\right),\qquad
-N = \sum_i N_i,\qquad
-\frac{dN_i}{dt} = \frac{J}{q}\,\sigma_i\,(N_{t,i} - N_i),\qquad N_i(0) = 0 .
+N(t) = \frac{\varepsilon_0\varepsilon_{ox}}{q}\left[F_{axis} - F_{int}(t)\right],
 $$
 
-$J_{FN}$ is the calculated line of the Stage 1 model; its parameters are not fitted. $N$ is the trapped charge as an equivalent sheet density at the interface. Each trap species captures the injected electrons with the cross section $\sigma_i$ until it is full ($N_{t,i}$). The current therefore falls down the calculated line as the interface field falls, at a rate set by the tunneling current itself. Without traps, $J = J_{FN}(F_{axis})$ at $t = 0$.
+and the integral of $J$ gives the injected electron fluence $Q(t) = \int J\,dt/q$. The fluence before the first sample is estimated from the power law of the first 50 ms ($1.4\times10^{14}$ cm⁻²).
 
-Two forms of the trap population were fitted: two discrete species (four parameters), and a log-uniform distribution of $\sigma$ (density per decade of $\sigma$ and the $\sigma$ range, three parameters).
-
-**Results.**
-
-| Transient (fresh devices) | Two species: rms (decades of $J$) | Distribution: density per decade of $\sigma$ (cm⁻²) | Distribution: rms (decades) |
+| Time | $J$ (A/cm²) | $N$ (cm⁻²) | $Q$ (cm⁻²) |
 |---|---|---|---|
-| 21 V, 2 s, HP SMU | 0.04 | $6.3\times10^{11}$ | 0.08 |
-| 25 V, 2 s, HP SMU | 0.05 | $1.24\times10^{12}$ | 0.03 |
-| 25 V, 1 s, MCSMU | 0.05 | $1.20\times10^{12}$ | 0.07 |
-| 25 V, 100 s, MCSMU | 0.12 | $1.27\times10^{12}$ | 0.09 |
-| Joint fit of all four | 0.09 | $1.20\times10^{12}$ | 0.13 (21 V: 0.43) |
+| 0.48 ms | $2.0\times10^{-2}$ | $2.7\times10^{12}$ | $1.4\times10^{14}$ |
+| 0.1 s | $9.8\times10^{-4}$ | $4.1\times10^{12}$ | $1.6\times10^{15}$ |
+| 1.6 s | $1.6\times10^{-4}$ | $4.9\times10^{12}$ | $4.5\times10^{15}$ |
+| 100 s | $1.3\times10^{-5}$ | $5.8\times10^{12}$ | $2.1\times10^{16}$ |
 
-1. *The model reproduces the transients from 0.5 ms to 100 s* within 0.03–0.09 decades of current, with only the trap population as free parameters. The two-species form produces steps in $J(t)$ that the data do not show; the distribution form gives the observed smooth power-law decay.
-2. *The three 25 V devices give the same trap population:* $(1.20$–$1.27)\times10^{12}$ cm⁻² per decade of $\sigma$. The model parameters are therefore reproducible between devices.
-3. *Only the density per decade is well determined.* The data cover injected fluences from about $10^{14}$ to $2\times10^{16}$ cm⁻², so they constrain cross sections from about $5\times10^{-17}$ to $10^{-14}$ cm². Traps with larger $\sigma$ are full before the first sample; traps with smaller $\sigma$ are not reached in 100 s. The fitted range limits ($10^{-17}$ and $10^{-12}$ cm²) lie outside this window and are not measured.
-4. *Trapping depends on the field.* The 21 V device needs about half the trap density per decade of the 25 V devices, and one parameter set for all transients misfits the 21 V run by 0.4 decades. At a higher field more traps take part, for example because more trap levels lie between the Fermi level of the GaN and the oxide conduction band along the tunneling path, or because the capture probability depends on the electron energy in the oxide. Transients at more voltages on fresh devices will show the field dependence of the trap density.
-5. *Simple form.* A log-uniform distribution gives a trapped charge that grows as the logarithm of the injected fluence, $\Delta F = A\log_{10}(Q/Q_0)$. Combined with the calculated line (slope $s$ in decades per MV/cm) this gives $J \propto t^{-n}$ with $n = sA/(1 + sA)$. For the 100 s transient, $A$ = 0.35 MV/cm per decade and $s$ = 4.2–5.7 give $n$ = 0.60–0.67; the measured exponent is 0.56–0.70.
+**Step 2: capture spectrum.** If traps capture the injected electrons with first-order kinetics, a trap with cross section $\sigma$ is filled when $\sigma Q \approx 1$. The derivative $dN/d\log_{10}Q$ at fluence $Q$ is then the trap density per decade of cross section near $\sigma_{\mathrm{eff}} = 1/Q$. This needs no assumption about the shape of the distribution. It combines all traps that capture at that rate, whatever their energy or depth, and it gives the charge projected to the interface.
 
-**Alternative capture model.** Border traps can also fill by direct tunneling from the GaN, at a rate that depends on the trap depth and not on the injected current. That model predicts a trapped charge that grows with time and depends little on the current. The present model predicts growth with the injected charge. Transients at several voltages, and at 300–400 K, distinguish the two.
+- From $\sigma_{\mathrm{eff}} \approx 1.4\times10^{-15}$ to $2\times10^{-16}$ cm², the density is $(1.6$–$1.7)\times10^{12}$ cm⁻² per decade, nearly constant.
+- Toward $10^{-16}$ cm² it falls to approximately $1.4\times10^{12}$ cm⁻² per decade.
+- Traps with $\sigma \gtrsim 7\times10^{-15}$ cm² are full before the first sample. They hold at least $2.7\times10^{12}$ cm⁻².
+- Traps with $\sigma \lesssim 5\times10^{-17}$ cm² are not reached in 100 s.
+
+The data therefore measure the capture spectrum over about two decades of cross section. A longer run, or a higher voltage, extends it to smaller cross sections; an earlier first sample extends it to larger ones.
+
+**Step 3: one model that reproduces the data.** Capture into a log-uniform distribution of cross sections, $dN_i/dt = (J/q)\,\sigma_i\,(N_{t,i} - N_i)$, with $J$ from the calculated line at the lowered field, reproduces $J(t)$ from 0.48 ms to 100 s within 0.09 decades rms ($1.3\times10^{12}$ cm⁻² per decade). The current then starts at the calculated trap-free value and falls along the calculated line. This shows that H1 is consistent with the data. It does not identify the trap distribution.
+
+**Limits.**
+
+1. $N$ is the equivalent charge at the interface. A trap at distance $x$ from the GaN lowers the interface field by the fraction $(t_{ox} - x)/t_{ox}$ of its charge, so the real trap density is higher if the traps are not at the interface.
+2. The capture spectrum assumes capture proportional to the injected current. Border traps that fill by direct tunneling from the GaN depend on time, not on fluence. Transients at several voltages and temperatures separate the two.
+3. Energy and cross section cannot be separated from one transient at one field and temperature. The field and temperature dependence of the capture spectrum carries that information.
 
 ---
 
