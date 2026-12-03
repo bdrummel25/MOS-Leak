@@ -65,7 +65,7 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 | 0.1 ms linear sampling very slow to run | Large number of points | Use 1 ms linear or LOG10 sampling |
 | Base field not editable | Output Sequence was SEQUENTIAL | Use SIMULTANEOUS |
 | Plot shows only part of a noise run | Logarithmic Y axis hides zero and negative currents | Use a linear Y axis for noise runs |
-| Constant-current run: the gate voltage ramps at 80 V/s at 100 nA, which means 1.25 nF on the gate line; the device has 77 pF | Probe-lifted run at 100 nA reaches 30 V in about 250 ms, so about 0.85 nF is in the setup (cabling, adapters or probe station; unguarded coaxial cable has about 100 pF/m). The rest of the 1.25 nF is not explained yet. | Find the capacitive part by testing the output, the bare cable, each adapter and the probe arm in turn. Use guarded triaxial cabling to the probe. |
+| Constant-current run on the MCSMU probe: the gate voltage ramps at 80 V/s at 100 nA (1.25 nF on the gate line; the device has 77 pF). Probe lifted: about 0.85 nF. | Non-triaxial cabling on the MCSMU probe | Use the probe with triaxial cabling (HP SMU). Probe-lifted test on that path: linear ramp at 1391 V/s at 100 nA, i.e. 72 pF open-circuit capacitance; with a device about 150 pF, so the ramp from 0 V to the trap-free voltage (about 19 V at 100 nA) takes about 28 ms. |
 | Slope change near $1.2\times10^{-7}$ A in early sweeps | Automatic range change (voltage readback leaves the set-point grid) | Fixed range |
 
 ---
