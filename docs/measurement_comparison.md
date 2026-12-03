@@ -288,6 +288,24 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 5. *Figure 7 needs this correction.* The fast-to-slow order of Figure 7 mixed the ramp rate with the stress history, so the slopes there seemed independent of the ramp rate. At equal current the slope ratios in Figure 7 (0.73, 0.68, 0.61 after sweep 1) follow the same trend as in Figure 8.
 6. *The offset changes with stress.* On both fresh devices the offset starts near −1 to −3 pA and becomes −8 to −9 pA after a few sweeps. It does not depend on the delay. An offset from the instrument should not depend on the stress history. Part of this current may therefore come from the device, for example stored electrons that return to the GaN at low gate voltage. A sweep from 0 to 9 V with the probe lifted, before and after the series, measures the instrument part. The offset stays below the 30 pA analysis level, so it does not change the fields or slopes above.
 
+**Sweeps shifted to a common onset (Figure 9).** `scripts/fig09_onset_aligned.py` shifts each sweep of Figure 8 along the field axis so that its field at $10^{-10}$ A equals that of sweep 1. The shift removes the charge left by earlier sweeps. The remaining differences come from charge that is trapped during each sweep. The table gives the shifted field at $2.5\times10^{-9}$ A ($4.2\times10^{-6}$ A/cm²).
+
+| Sweep | Delay (s) | Shift (MV/cm) | Shifted field at $2.5\times10^{-9}$ A (MV/cm) | Difference from the mean of sweeps 2, 4 and 6 (MV/cm) |
+|---|---|---|---|---|
+| 1 (fresh) | 0 | 0 | 2.866 | +0.064 |
+| 2 | 0 | 0.145 | 2.808 | +0.006 |
+| 3 | 0.1 | 0.209 | 2.836 | +0.034 |
+| 4 | 0 | 0.225 | 2.803 | +0.001 |
+| 5 | 0.5 | 0.293 | 2.873 | +0.071 |
+| 6 | 0 | 0.290 | 2.796 | −0.006 |
+
+- Below approximately $10^{-6}$ A/cm² all six sweeps lie on one curve. At the onset the stored charge from earlier sweeps is the only difference between them.
+- The three fast sweeps after the first sweep agree within ±0.006 MV/cm up to the end of each sweep. A fast sweep on a preconditioned device is therefore reproducible.
+- The slow sweeps separate from the fast sweeps above approximately $10^{-6}$ A/cm². At $4\times10^{-6}$ A/cm² the extra field is 0.034 MV/cm for 0.1 s delay and 0.071 MV/cm for 0.5 s delay. These values correspond to approximately $1.5\times10^{11}$ and $3.2\times10^{11}$ cm⁻² of extra charge trapped during the sweep.
+- The fresh sweep 1 lies close to the 0.5 s sweep. A fresh device traps as much charge in a fast sweep as a preconditioned device traps in a sweep 16 times slower.
+- The fast-to-slow series of Figure 7 gives the same order after the same shift (`RATE_DIR_CHECK` in the script).
+- All shifted curves stay below the calculated line, with a lower slope. The shift removes only the stored charge. It does not remove the slope deficit of the fast sweeps (observation 3).
+
 **Next step.** Sweeps to 25 V (4.1 MV/cm) reach the plateau region, where trapping is strongest. The current passes 100 nA near 21 V, so these sweeps need limited auto ranging with a 10 nA lowest range, PLC integration and a stop at compliance. Each sweep injects approximately 30 times more charge than a sweep to 20 V. A fresh device with the bracketed order and the same waits is the best design. The 20 V preconditioning in this section gives a reference: start the 25 V series after two fast 20 V sweeps, so that the first-sweep filling is complete.
 
 ---

@@ -18,6 +18,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 5. Expected result of two back-to-back sweeps, the first to 5 MV/cm (`scripts/fig05_two_sweeps.py`). Prediction from R3C1_D9, with the Poole–Frenkel and tunneling currents shifted by the stored charge. It is an upper limit (Figure 6).
 - [~] Figure 7. Ramp-rate series on one device, 0 to 20 V, fast to slow (`scripts/fig07_ramp_rate.py`). Needs `RATE_DIR`.
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
+- [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/fig09_onset_aligned.py`).
 - [ ] Measure the offset with the probe lifted, before and after a sweep series (`docs/measurement_comparison.md` Section 4.2).
 - [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
 
