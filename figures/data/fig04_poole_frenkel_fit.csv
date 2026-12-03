@@ -1,4 +1,0 @@
-# ln(J/F) = a + b sqrt(F), J in A/cm^2, F in V/cm, T = 300 K, sweep R4C1_D0
-region,F_lo_MVcm,F_hi_MVcm,points,a,b_per_sqrt_Vcm,eps_r
-I,2.0,2.6,33,-55.674103,1.707780e-02,2.955
-IV,5.3,6.1,45,-47.331423,1.225624e-02,5.737

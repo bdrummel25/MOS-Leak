@@ -664,7 +664,7 @@ In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$. The WKB integral 
 | `mosleak/sweep.py` | Bias sweep, flat band, $V_{app}$, nominal field | 8, 9 |
 | `scripts/fig01_JE.py` | Figure 1 | 9.2 |
 | `scripts/fig02_band_diagram.py` | Figure 2 | 9.2 |
-| `scripts/fig03_JE_measured.py`, `scripts/fig04_poole_frenkel.py` | Figures 3 and 4 (measured data, see `docs/measurement_comparison.md`) | — |
+| `scripts/fig03_JE_measured.py`, `scripts/fig04_trapped_charge.py` | Figures 3 and 4 (measured data, see `docs/measurement_comparison.md`) | — |
 | `tests/test_validation.py` | Validation checks | 10 |
 
 ---
