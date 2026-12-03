@@ -22,7 +22,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
 - [~] Figure 11. Current transients at 21 and 25 V on D5_R3C2 (`scripts/fig11_transients.py`). Needs `SAMPLING_DIR`.
 - [ ] Transients on fresh devices, one voltage per device, for a J–E curve at fixed early time (Section 4.4).
-- [ ] Transients below 5 ms with the MCSMU (Section 4.4).
+- [x] Transients from 1 ms with the MCSMU, SIMULTANEOUS output sequence, base voltage and wait factors 0 (Section 4.4).
 - [ ] Measure the offset with the probe lifted, before and after a sweep series (`docs/measurement_comparison.md` Section 4.2).
 - [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
 
@@ -65,8 +65,8 @@ Working message: a calculated Fowler–Nordheim reference, with no fitted parame
 
 ## 6. Fast measurement setup (B1500A)
 
-- [ ] I/V-t sampling starts 5–6 ms after the run begins with both the HP SMU and the MCSMU, also at a 0.1 ms interval. Test whether EasyEXPERT accepts a negative Hold Time with linear sampling below 2 ms (the B1500A command set allows approximately −0.1 ms to −90 ms in that mode, to be confirmed), so that sampling starts before the step.
-- [ ] MCSMU run at 20 V (13:51:21) stopped after 11 points. The current was at the 100 µA compliance and the voltage rose slowly (13.7 V at 4.8 ms, about 0.6 V/ms). With the probe lifted the MCSMU still sits at 100 µA, so the fault is in the MCSMU path, not in the devices. Isolate it part by part (output with nothing attached, then the bare cable, then each adapter or switch, then the probe arm), and run the B1500A self-test. Recheck the devices that were measured with the MCSMU using the HV SMU, 0 to 5 V.
+- [x] First-sample delay: set by the instrument wait time, which depends on the current range (10 µA: 40 ms, 100 µA: 7 ms, 1 mA: 3.85 ms with the MCSMU). With the wait factors at 0 and SIMULTANEOUS output, the step is at t = 0 and data are valid from 1 ms. Was: I/V-t sampling starts 5–6 ms after the run begins with both the HP SMU and the MCSMU, also at a 0.1 ms interval. Test whether EasyEXPERT accepts a negative Hold Time with linear sampling below 2 ms (the B1500A command set allows approximately −0.1 ms to −90 ms in that mode, to be confirmed), so that sampling starts before the step.
+- [x] MCSMU load fault: an HP SMU protector was still in the cable path. Replaced. Was: MCSMU run at 20 V (13:51:21) stopped after 11 points. The current was at the 100 µA compliance and the voltage rose slowly (13.7 V at 4.8 ms, about 0.6 V/ms). With the probe lifted the MCSMU still sits at 100 µA, so the fault is in the MCSMU path, not in the devices. Isolate it part by part (output with nothing attached, then the bare cable, then each adapter or switch, then the probe arm), and run the B1500A self-test. Recheck the devices that were measured with the MCSMU using the HV SMU, 0 to 5 V.
 - [ ] Stop condition: the Enable Delay must be longer than the time of the first sample (approximately 5 ms), or the run stops at the first point during charging.
 - [ ] If the sampling test cannot start earlier, use a pulsed sweep (VPULSE) with the MCSMU at 0.1, 1 and 10 ms pulse widths, one width per fresh device.
 
