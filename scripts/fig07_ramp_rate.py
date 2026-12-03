@@ -32,7 +32,6 @@ from matplotlib.ticker import LogLocator, NullFormatter, MultipleLocator  # noqa
 
 T_MEAS = 13.0 / 401              # s, upper limit of the step period with Delay = 0 (two consecutive sweeps
                                  # without delay on D5_R3C2 end 13 s apart)
-STEP = 0.05                      # V
 I_REF = (1e-10, 1e-9, 3e-9, 1e-8)   # A
 
 
@@ -53,7 +52,7 @@ def load(folder, m):
         name = os.path.basename(f)[len('I_V Sweep_'):].split('_12_3')[0]
         per = delay_of(name) + T_MEAS
         keep = (I > 10 * f3.NOISE_A) & (V > f3.V_FB)
-        out.append(dict(name=name, V=V, I=I, offset=off, noise=I[V <= 9].std(), period=per, rate=STEP / per,
+        out.append(dict(name=name, V=V, I=I, offset=off, noise=I[V <= 9].std(), period=per, step=float(np.median(np.diff(V))), rate=float(np.median(np.diff(V))) / per,
                         F=f3.to_field(V[keep], m) / 1e8, J=I[keep] / f3.AREA, Ik=I[keep],
                         Q=np.clip(I, 0, None).sum() * per / f3.AREA))
     return out
