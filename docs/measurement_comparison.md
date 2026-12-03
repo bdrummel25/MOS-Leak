@@ -214,7 +214,7 @@ The measured breakdown fields are 5.25–7.96 MV/cm, so a first sweep to 6 MV/cm
 
 `scripts/fig06_two_sweeps_measured.py` plots two measured sweeps on one capacitor. The raw files stay out of the repository. The script reads them from `TWO_SWEEP_DIR`. The field conversion is the same as in Figures 3–5 ($V_{FB}$ = 1.86 V, $\varepsilon_{ox}$ = 8.02). The printed numbers are in `figures/data/fig06_two_sweeps_measured.txt`.
 
-**Conditions.** The first sweep goes from 0 to 35 V. The second sweep goes from 0 to 50 V. Both use 50 mV steps with no hold time and no delay time. The second sweep started approximately 4 s after the end of the first sweep (operator). The start times in the instrument files are 28 s apart, so the first sweep took approximately 24 s. The mean ramp rate is therefore approximately 1.5 V/s, not the 10 V/s estimated for the six sweeps above. The instrument offset (+0.8 pA in the first sweep, −2.2 pA in the second sweep) is subtracted (Section 1). The second sweep reached the 1 mA current limit at 39.3 V ($F_{axis}$ = 6.62 MV/cm). Hard breakdown followed at 40.2 V while the instrument held the current limit.
+**Conditions.** The first sweep goes from 0 to 35 V. The second sweep goes from 0 to 50 V. Both use 50 mV steps with no hold time and no delay time. The second sweep started approximately 4 s after the end of the first sweep (operator). The time stamps in the instrument files are end times (Section 4.2), and they are 28 s apart. The second sweep therefore took approximately 24 s for 845 points, or approximately 28 ms per point. At the same period the first sweep took approximately 20 s, so its mean ramp rate is approximately 1.8 V/s, not the 10 V/s estimated for the six sweeps above. The instrument offset (+0.8 pA in the first sweep, −2.2 pA in the second sweep) is subtracted (Section 1). The second sweep reached the 1 mA current limit at 39.3 V ($F_{axis}$ = 6.62 MV/cm). Hard breakdown followed at 40.2 V while the instrument held the current limit.
 
 | Quantity | Value |
 |---|---|
@@ -251,29 +251,44 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 **Effect on the analysis.** The method of Figures 4 and 5 assumes that the field deficit is stored charge. This result shows that only part of it stays for tens of seconds. The deficit at a point of a fast sweep is the charge present at that moment. It is not the charge that the oxide keeps. Figure 5 is the limit with no charge loss and no new charge. It sets an upper limit on the shift.
 
-### 4.2 Ramp-rate series, 0 to 20 V (Figure 7)
+### 4.2 Ramp-rate series, 0 to 20 V (Figures 7 and 8)
 
-`scripts/fig07_ramp_rate.py` plots four sweeps on one capacitor in the order measured. The script reads the raw files from `RATE_DIR`. The printed numbers are in `figures/data/fig07_ramp_rate.txt`.
+`scripts/fig07_ramp_rate.py` plots each series in the order measured. The script reads the raw files from `RATE_DIR`. The printed numbers are in `figures/data/fig07_ramp_rate.txt` and `figures/data/fig08_ramp_rate_bracketed.txt`. Both devices were fresh before the first sweep.
 
-**Conditions.** All sweeps go from 0 to 20 V in 50 mV steps. They use a fixed 100 nA current range, the high-speed ADC with an integration time of one power-line cycle, and a 100 nA compliance. The delay per step is 0 s (sweeps 1 and 2), 0.1 s (sweep 3) and 0.5 s (sweep 4). The two sweeps without delay started 16 s apart, so the step period without delay is at most 40 ms. The ramp rates are therefore lower limits of 1.25, 0.36 and 0.093 V/s.
+**Conditions.** All sweeps go from 0 to 20 V in 50 mV steps. They use a fixed 100 nA current range, the high-speed ADC with an integration time of one power-line cycle, and a 100 nA compliance. The time stamps in the instrument files are end times. A sweep with 0.1 s delay needs at least 40 s, and on D5_R3C2 such a sweep has a time stamp only 15 s before the time stamp of the next sweep. Two consecutive sweeps without delay end 13 s apart, so the step period without delay is at most 32 ms. The ramp rates are therefore lower limits of 1.5 V/s (no delay), 0.38 V/s (0.1 s) and 0.094 V/s (0.5 s). The wait between consecutive sweeps was a few seconds or less.
 
-| Sweep | Delay (s) | Ramp rate (V/s) | Shift from sweep 1 at $10^{-10}$ A (MV/cm) | Shift at $3\times10^{-9}$ A (MV/cm) | Onset slope at 2.8 MV/cm (decades per MV/cm) | Injected charge (cm⁻²) | Noise (pA) |
+**Slope ratio.** The tables give the measured slope $d\log_{10}J/dF_{axis}$ divided by the slope of the calculated line at the same current. The slope is fitted over ±0.35 decades of current. If all of the current is tunneling, the ratio equals $dF_{int}/dF_{axis}$. One minus the ratio is then the part of each field increase that goes into new trapped charge, $4.4\times10^{12}$ cm⁻² per MV/cm × (1 − ratio).
+
+**Figure 7, first device, order fast to slow.**
+
+| Sweep | Delay (s) | Onset shift from sweep 1 at $10^{-10}$ A (MV/cm) | Shift at $3\times10^{-9}$ A (MV/cm) | Slope ratio at $10^{-9}$ A | Injected charge (cm⁻²) | Offset (pA) | Noise (pA) |
 |---|---|---|---|---|---|---|---|
-| 1 | 0 | ≥ 1.25 | 0 | 0 | 4.1 | $2.0\times10^{14}$ | 5.9 |
-| 2 | 0 | ≥ 1.25 | +0.10 | +0.06 | 4.8 | $1.5\times10^{14}$ | 7.1 |
-| 3 | 0.1 | ≥ 0.36 | +0.15 | +0.13 | 4.7 | $2.6\times10^{14}$ | 3.5 |
-| 4 | 0.5 | ≥ 0.093 | +0.21 | +0.22 | 4.9 | $4.7\times10^{14}$ | 3.6 |
+| 1 | 0 | 0 | 0 | 0.65 | $1.7\times10^{14}$ | −2.6 | 5.9 |
+| 2 | 0 | +0.10 | +0.06 | 0.73 | $1.2\times10^{14}$ | −3.8 | 7.1 |
+| 3 | 0.1 | +0.15 | +0.13 | 0.68 | $2.4\times10^{14}$ | −6.0 | 3.5 |
+| 4 | 0.5 | +0.21 | +0.22 | 0.61 | $4.6\times10^{14}$ | −7.7 | 3.6 |
 
-The calculated line has a slope of 5.7 decades per MV/cm at 2.6–2.8 MV/cm and 4.5 at 3.0–3.2 MV/cm.
+**Figure 8, D5_R3C2, bracketed order.** Each slow sweep comes between two sweeps without delay.
+
+| Sweep | Delay (s) | Onset shift from sweep 1 at $10^{-10}$ A (MV/cm) | Shift at $10^{-9}$ A (MV/cm) | Slope ratio at $3\times10^{-10}$ / $10^{-9}$ / $3\times10^{-9}$ A | Injected charge (cm⁻²) | Offset (pA) |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0.61 / 0.57 / 0.53 | $1.2\times10^{14}$ | −1.2 |
+| 2 | 0 | +0.15 | +0.11 | 0.72 / 0.69 / 0.65 | $7.8\times10^{13}$ | −6.1 |
+| 3 | 0.1 | +0.23 | +0.19 | 0.67 / 0.63 / 0.54 | $1.4\times10^{14}$ | −7.2 |
+| 4 | 0 | +0.23 | +0.19 | 0.71 / 0.72 / 0.69 | $4.3\times10^{13}$ | −7.8 |
+| 5 | 0.5 | +0.30 | +0.29 | 0.62 / 0.55 / 0.49 | $2.3\times10^{14}$ | −8.0 |
+| 6 | 0 | +0.30 | +0.24 | 0.73 / 0.73 / 0.71 | $2.5\times10^{13}$ | −8.6 |
 
 **Observations.**
 
-1. *The onset slope does not depend on the ramp rate.* Over a factor of 13 in ramp rate, the slope near 2.8 MV/cm is 4.1–4.9 decades per MV/cm, with no trend. The slope decreases with field in the same way in all four sweeps. The lower slope at the onset is therefore not caused by charge that builds up over the time of the sweep. For any tunneling curve through a measured point, the slope is fixed to within about ±0.4 decades per MV/cm by the point itself (Section 3.5, parameter-independent test), so the barrier parameters cannot explain it either. The explanations that remain are traps that reach a steady state in less than one step (less than 40 ms), a field-independent attenuation from an interlayer, two-step tunneling through traps, or a flat-band error. A temperature series can separate them.
-2. *Each sweep leaves charge for the next sweep.* The repeat at the same rate (sweep 2) is shifted by 0.10 MV/cm at the onset. This shift corresponds to approximately $4\times10^{11}$ cm⁻², or about 0.2 % of the injected electrons. In sweep 2 the shift decreases toward higher current, as in Figure 6, so part of the charge fills again during the sweep.
-3. *The ramp-rate effect is mixed with the sweep history.* The sweeps ran from fast to slow, and each sweep adds charge. The onset shift of sweeps 3 and 4 (0.15 and 0.21 MV/cm) agrees with the cumulative charge from the earlier sweeps. In sweeps 3 and 4 the shift does not decrease toward higher current, unlike in sweep 2. This difference is the only sign of a ramp-rate effect within one sweep. Its size is approximately 0.05 MV/cm at $3\times10^{-9}$ A.
-4. *Noise and offset.* With the fixed 100 nA range, the noise is 5.9–7.1 pA without delay and 3.5–3.6 pA with delay. The offset is −2.6, −3.8, −6.0 and −7.7 pA. It increases in magnitude from sweep to sweep and does not decay within the 0–9 V window of a sweep. It stays below the 30 pA analysis level.
+1. *The onset slope depends on the ramp rate.* In Figure 8, sweeps 3 and 4 start from the same onset position, and so do sweeps 5 and 6. At $10^{-9}$ A the slope ratio is 0.63 for 0.1 s delay against 0.72 for the next fast sweep, and 0.55 for 0.5 s delay against 0.73. The difference increases with current. The new trapped charge per MV/cm at $10^{-9}$ A is therefore approximately $1.2\times10^{12}$ (fast), $1.6\times10^{12}$ (0.1 s) and $2.0\times10^{12}$ cm⁻² (0.5 s). Part of the trapping during a sweep comes from traps with response times between approximately 30 ms and 0.5 s.
+2. *The first sweep on a fresh device has the lowest slope.* Its ratio is 0.53–0.61 on D5_R3C2. After the first sweep the fast sweeps settle at 0.69–0.73. Traps that keep their charge between sweeps fill mostly during the first sweep.
+3. *A residual slope deficit remains.* The fast sweeps after the first sweep have a ratio of approximately 0.72 at all three currents, and it does not change from sweep 2 to sweep 6. This part either fills in less than one step (less than 32 ms) or does not come from trapping. The remaining explanations are fast border traps, a field-independent attenuation from an interlayer, two-step tunneling through traps and a flat-band error. A faster sweep, for example with larger steps, tests the first explanation. A temperature series separates the others.
+4. *Stored charge increases with each fast-then-slow pair and then saturates.* The onset shift of the fast sweeps is 0, 0.15, 0.23 and 0.30 MV/cm, which is 0, 0.67, 1.0 and $1.3\times10^{12}$ cm⁻². The onset shift does not change from a slow sweep to the next fast sweep. It increases only from a fast sweep to the next slow sweep. A slow sweep spends a long time at low gate voltage before its onset (approximately 160 s for 0.5 s delay), so stored charge can leave before the onset. This loss can balance the charge that the slow sweep adds. The present data do not separate the two effects.
+5. *Figure 7 needs this correction.* The fast-to-slow order of Figure 7 mixed the ramp rate with the stress history, so the slopes there seemed independent of the ramp rate. At equal current the slope ratios in Figure 7 (0.73, 0.68, 0.61 after sweep 1) follow the same trend as in Figure 8.
+6. *The offset changes with stress.* On both fresh devices the offset starts near −1 to −3 pA and becomes −8 to −9 pA after a few sweeps. It does not depend on the delay. An offset from the instrument should not depend on the stress history. Part of this current may therefore come from the device, for example stored electrons that return to the GaN at low gate voltage. A sweep from 0 to 9 V with the probe lifted, before and after the series, measures the instrument part. The offset stays below the 30 pA analysis level, so it does not change the fields or slopes above.
 
-**Next steps.** A ramp-rate series on one device needs an order that separates the rate from the sweep history. A suggested order is fast, slow, fast, slower, fast, with the same wait before each sweep. The fast sweeps then measure the cumulative shift, and each slow sweep is compared with the mean of the fast sweeps before and after it. A sweep to 25 V (4.1 MV/cm) reaches the plateau region, where trapping is strongest. Such a sweep needs a different current range, because the current passes 100 nA near 21 V. It also injects approximately 30 times more charge than a sweep to 20 V. Thus the plateau study needs its own series, preferably with one fresh device for each sweep sequence.
+**Next step.** Sweeps to 25 V (4.1 MV/cm) reach the plateau region, where trapping is strongest. The current passes 100 nA near 21 V, so these sweeps need limited auto ranging with a 10 nA lowest range, PLC integration and a stop at compliance. Each sweep injects approximately 30 times more charge than a sweep to 20 V. A fresh device with the bracketed order and the same waits is the best design. The 20 V preconditioning in this section gives a reference: start the 25 V series after two fast 20 V sweeps, so that the first-sweep filling is complete.
 
 ---
 

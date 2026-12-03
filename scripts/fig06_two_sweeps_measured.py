@@ -1,8 +1,9 @@
 """Figure 6: two measured back-to-back I-V sweeps on one capacitor (D1_R2C2), compared with the Figure 5 method.
 
 First sweep: 0 to 35 V. Second sweep: 0 to 50 V, which reached the 1 mA compliance and then hard breakdown. The two
-second sweep started approximately 4 s after the end of the first sweep. The start times in the instrument files are
-28 s apart, so the first sweep took approximately 24 s (mean ramp rate approximately 1.5 V/s). Both sweeps use 50 mV
+second sweep started approximately 4 s after the end of the first sweep. The time stamps in the instrument files are
+end times and are 28 s apart, so the second sweep took approximately 24 s for 845 points (approximately 28 ms per
+point), and the mean ramp rate is approximately 1.8 V/s. Both sweeps use 50 mV
 steps with no hold or delay time. The instrument current offset of each sweep (median current over 0-9 V) is
 subtracted before any other step.
 

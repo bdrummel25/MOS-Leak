@@ -1,0 +1,32 @@
+Ramp-rate series (order measured). Step period with Delay = 0 at most 32 ms.
+1. D5_R3C2_0delay_sweep1: rate >= 1.542 V/s, offset -1.20 pA, noise 4.24 pA, I(20 V) 1.96e-08 A, injected 1.92e-05 C/cm2 (1.20e+14 cm^-2)
+   F_axis at I = 1e-10 A: 2.501, 1e-09 A: 2.759, 3e-09 A: 2.893, 1e-08 A: 3.071
+   shift from sweep 1 (MV/cm): +0.000, +0.000, +0.000, +0.000
+   local slope (decades per MV/cm): 2.6: 4.20, 2.7: 3.80, 2.8: 3.56, 2.9: 3.24, 3.0: 2.91, 3.1: 2.63
+   slope measured/calculated at equal current: 3e-10 A: 4.14/6.77 = 0.61, 1e-09 A: 3.67/6.42 = 0.57, 3e-09 A: 3.24/6.16 = 0.53
+2. D5_R3C2_0delay_sweep2: rate >= 1.542 V/s, offset -6.10 pA, noise 5.38 pA, I(20 V) 1.60e-08 A, injected 1.26e-05 C/cm2 (7.84e+13 cm^-2)
+   F_axis at I = 1e-10 A: 2.652, 1e-09 A: 2.866, 3e-09 A: 2.973, 1e-08 A: 3.115
+   shift from sweep 1 (MV/cm): +0.151, +0.107, +0.080, +0.045
+   local slope (decades per MV/cm): 2.6: 4.86, 2.7: 5.01, 2.8: 4.61, 2.9: 4.31, 3.0: 3.87, 3.1: 3.39
+   slope measured/calculated at equal current: 3e-10 A: 4.87/6.77 = 0.72, 1e-09 A: 4.44/6.42 = 0.69, 3e-09 A: 3.99/6.16 = 0.65
+3. D5_R3C2_0.1delay_sweep3: rate >= 0.378 V/s, offset -7.20 pA, noise 3.80 pA, I(20 V) 6.50e-09 A, injected 2.19e-05 C/cm2 (1.37e+14 cm^-2)
+   F_axis at I = 1e-10 A: 2.733, 1e-09 A: 2.946, 3e-09 A: 3.071, 1e-08 A: nan
+   shift from sweep 1 (MV/cm): +0.231, +0.187, +0.178, +nan
+   local slope (decades per MV/cm): 2.6: 5.45, 2.7: 4.70, 2.8: 4.67, 2.9: 4.21, 3.0: 3.73, 3.1: 3.17
+   slope measured/calculated at equal current: 3e-10 A: 4.52/6.77 = 0.67, 1e-09 A: 4.03/6.42 = 0.63, 3e-09 A: 3.32/6.16 = 0.54
+4. D5_R3C2_0delay_sweep4: rate >= 1.542 V/s, offset -7.80 pA, noise 5.46 pA, I(20 V) 1.00e-08 A, injected 6.87e-06 C/cm2 (4.29e+13 cm^-2)
+   F_axis at I = 1e-10 A: 2.733, 1e-09 A: 2.946, 3e-09 A: 3.053, 1e-08 A: 3.178
+   shift from sweep 1 (MV/cm): +0.231, +0.187, +0.160, +0.107
+   local slope (decades per MV/cm): 2.6: 5.32, 2.7: 5.22, 2.8: 4.87, 2.9: 4.76, 3.0: 4.40, 3.1: 4.04
+   slope measured/calculated at equal current: 3e-10 A: 4.83/6.77 = 0.71, 1e-09 A: 4.61/6.42 = 0.72, 3e-09 A: 4.24/6.16 = 0.69
+5. D5_R3C2_0.5delay_sweep5: rate >= 0.094 V/s, offset -8.00 pA, noise 3.01 pA, I(20 V) 2.71e-09 A, injected 3.70e-05 C/cm2 (2.31e+14 cm^-2)
+   F_axis at I = 1e-10 A: 2.804, 1e-09 A: 3.044, 3e-09 A: nan, 1e-08 A: nan
+   shift from sweep 1 (MV/cm): +0.302, +0.285, +nan, +nan
+   local slope (decades per MV/cm): 2.6: nan, 2.7: 4.73, 2.8: 4.61, 2.9: 4.27, 3.0: 3.78, 3.1: 3.19
+   slope measured/calculated at equal current: 3e-10 A: 4.23/6.77 = 0.62, 1e-09 A: 3.53/6.42 = 0.55, 3e-09 A: 3.01/6.16 = 0.49
+6. D5_R3C2_0delay_sweep6: rate >= 1.542 V/s, offset -8.60 pA, noise 4.79 pA, I(20 V) 6.17e-09 A, injected 3.97e-06 C/cm2 (2.48e+13 cm^-2)
+   F_axis at I = 1e-10 A: 2.804, 1e-09 A: 3.000, 3e-09 A: 3.106, 1e-08 A: nan
+   shift from sweep 1 (MV/cm): +0.302, +0.240, +0.214, +nan
+   local slope (decades per MV/cm): 2.6: nan, 2.7: 4.06, 2.8: 5.17, 2.9: 4.93, 3.0: 4.65, 3.1: 4.37
+   slope measured/calculated at equal current: 3e-10 A: 4.95/6.77 = 0.73, 1e-09 A: 4.66/6.42 = 0.73, 3e-09 A: 4.37/6.16 = 0.71
+calculated line: 2.4-2.6: 6.91, 2.6-2.8: 5.74, 2.8-3.0: 5.38, 3.0-3.2: 4.49
