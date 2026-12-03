@@ -84,7 +84,7 @@ def plot(central, band, d, pf):
     # ------------------------------------------------------------ (a)
     pa.axvspan(*PF_RANGE, color=gray, lw=0, zorder=0, label='Poole–Frenkel fit range')
     # The band runs to 6.5 MV/cm. The high-current edge is computed only up to its last point above the axis top
-    # (10^2 A/cm^2), so beyond that point it is set above the axis.
+    # (10^2 A/cm^2), so beyond that point it is set above the axis. The axis stops at 10^0 A/cm^2.
     Fg = np.linspace(1.5, 6.5, 500)
     lo = np.exp(np.interp(Fg, band['low'][0], np.log(band['low'][1]), left=np.nan, right=np.nan))
     hi = np.exp(np.interp(Fg, band['high'][0], np.log(band['high'][1]), left=np.nan, right=np.log(1e4)))
@@ -109,7 +109,7 @@ def plot(central, band, d, pf):
     pa.add_line(Line2D([], [], color=ink, lw=0.8, marker=r'$\rightarrow$', ms=9, ls='-',
                        label=r'Field deficit, $F_{\mathrm{axis}} - F_{\mathrm{int}}$'))
     pa.set_xlim(1.5, 7.0)
-    pa.set_ylim(1e-8, 1e2)
+    pa.set_ylim(1e-8, 1e0)
     pa.set_xlabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
     pa.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     pa.set_yscale('log')
