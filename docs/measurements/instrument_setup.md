@@ -29,7 +29,9 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 
 ---
 
-## 2. Current transients (I/V-t Sampling classic test)
+## 2. Current transients (I/V-t Sampling classic test), MCSMU settings used so far
+
+These settings produced the transients of Figures 11 and 12 on the MCSMU probe, which has non-triaxial cabling. New runs use the HV SMU on the triaxial probe (Section 4). The 15 V base hold partly fills the border traps before the step (`measurement_comparison.md`, Section 4.6).
 
 | Setting | Value | Reason |
 |---|---|---|
@@ -70,19 +72,73 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 
 ---
 
-## 4. Constant-current stress (I/V-t Sampling, current mode)
+## 4. HV SMU on the triaxial probe: constant current and constant voltage (I/V-t Sampling)
+
+The constant-current and the constant-voltage tests both use the HV SMU on the probe with triaxial cabling. The path adds at most 5.5 pF (Section 3). The speed of a constant-current run is set by the device capacitance (about 77 pF), not by the instrument; at 100 nA the gate reaches the trap-free voltage (about 19 V) in about 15 ms.
+
+### 4.1 Settings common to both tests
+
+| Setting | Value | Reason |
+|---|---|---|
+| Channel | HV SMU (Channel tab), triaxial probe | Low path capacitance, guarded |
+| Output Sequence | SIMULTANEOUS | Enables the Base value |
+| Base Hold Time | 1 s | |
+| Base | 0 V (voltage mode) or 0 A (current mode) | Both tests start from the same state. A base near 15 V partly fills the border traps before the step. |
+| Hold Time | 0 s | |
+| Advanced: Output Wait and Measurement Wait factors | 0 | No settling wait before the first sample |
+| Advanced: SMU Filter | OFF | Faster step |
+| Advanced: Bias Hold after Measurement | OFF | Output returns to 0 V after the run |
+| ADC | HS ADC, MANUAL, factor 19 | Averaging lowers the noise; LOG10 sampling allows it |
+| Sampling | LOG10, interval 2 ms, 49 samples for about 80 s (more samples for a longer run) | LOG10 needs an interval of at least 2 ms |
+| List Display | Time, V1, I1 | Exported columns |
+
+### 4.2 Constant current
 
 | Setting | Value |
 |---|---|
-| Unit / mode | HV SMU with triaxial cabling, Mode I (the MCSMU probe has non-triaxial cabling) |
-| Base / Base Hold Time / Source | 1 nA / 1 s / stress current (100 nA used) |
-| Compliance | Voltage, 30 V on devices (below breakdown, about 40 V); 50 V only for probe-lifted tests |
-| Stop condition | V1 > 29 V |
-| Sampling | LOG10, 2 ms interval, 49 points to about 80 s |
-| ADC | HS ADC, manual, factor 19 |
-| Filter, wait factors | OFF, 0 |
+| Mode | I |
+| Base | 0 A |
+| Source | 100 nA (also 10 nA and 1 µA, on further fresh devices) |
+| Compliance | 30 V on devices (breakdown is about 40 V); 50 V only with the probe lifted |
+| Voltage measurement range | LIMITED |
+| Stop condition | V1 > 29 V, Enable Delay 1 ms |
 
-The recorded current is the set value. The analysis subtracts the charging current $C\,dV/dt$, with $C$ taken from the slope of the initial voltage ramp.
+The recorded current is the set value. The analysis subtracts the charging current $C\,dV/dt$, with $C$ from the slope of the initial voltage ramp.
+
+### 4.3 Constant voltage
+
+| Setting | Value | Reason |
+|---|---|---|
+| Mode | V | |
+| Base | 0 V | Same start as the constant-current test |
+| Source | 25 V (21 and 23 V on further fresh devices) | |
+| Compliance | 100 µA | Charges about 77 pF to 25 V in about 20 µs |
+| Current range | FIXED 100 µA | The early current at 25 V is about 12 µA, which a 10 µA range would clip; automatic ranging adds delays. If the HV SMU has no 100 µA range, use the smallest fixed range of at least 20 µA. |
+| Measurement | Force and Compliance Sides, where offered | Records V1, which confirms the step |
+| Stop condition | I1 > 90 µA, Enable Delay 1 ms | The delay keeps the charging current from stopping the run |
+
+### 4.4 Checks before device runs (HV SMU, constant voltage)
+
+1. Noise: Base 0 V, Source 0 V, 100 µA range. The MCSMU gave about 20 nA rms with one sample per point; factor 19 should give several times less.
+2. Settling: Base 10 V, Source 14 V (no tunneling current). The time at which the current reaches the noise level is the earliest valid point.
+
+### 4.5 Device runs
+
+One fresh device per run; record the device name.
+
+| Run | Test | Purpose |
+|---|---|---|
+| 1 | Constant voltage, 0 → 25 V | Comparison with the earlier MCSMU 100 s transient |
+| 2 | Constant current, 100 nA | Repeat from 0 A |
+| 3 onward | Constant current at 10 nA and 1 µA; constant voltage at 21 and 23 V | Capture of injected electrons (curves coincide against fluence) or direct border-trap filling (curves coincide against time); field dependence |
+
+### 4.6 Status
+
+Constant current at 100 nA on the HV SMU (one device): the gate voltage ramps to the onset in about 15 ms and then rises steadily to 30 V over about 100 s. From 4 s to 32 s it agrees within 0.05–0.13 V with the earlier MCSMU run on another device, although that ramp took about 0.25 s.
+
+### 4.7 Safety
+
+The HV SMU can source very high voltages. Keep the voltage compliance at 30 V on all device runs. The B1500A interlock is needed above about 42 V (to be confirmed); these runs stay below it.
 
 ## 5. Quasi-static C–V
 
