@@ -101,9 +101,11 @@ Fowler–Nordheim current is limited by injection at the GaN interface. Poole–
 | I | 2.0 – 2.6 | 2.1 – 3.2 (five sweeps), 8.6 (one sweep) | Agrees with the optical value, so it agrees with Poole–Frenkel conduction. The fit below refines this value. |
 | II | 2.6 – 3.2 | 1.0 – 1.3 | Not physical. The slope is too steep for Poole–Frenkel conduction, which agrees with tunneling. |
 | III | 3.8 – 5.0 | 14 – 33 | Not physical. This is the trapping plateau. |
-| IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. |
+| IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. The fit below gives 5.7 for R4C1_D0. |
 
 **Fit in region I (Figure 4).** `scripts/fig04_poole_frenkel.py` fits $\ln(J/F) = a + b\sqrt{F}$ to one sweep, R4C1_D0, from 2.0 to 2.6 MV/cm. It uses the 33 points above 10 times the noise level (30 pA). The fit gives $\varepsilon_r$ = 3.0, which is the optical permittivity of Al₂O₃. Figure 4(a) shows the fit with the Fowler–Nordheim model. Above 2.6 MV/cm the measured current rises faster than the extended Poole–Frenkel line and turns toward the Fowler–Nordheim model. At one temperature the intercept $a$ cannot separate the trap depth from the density and mobility of the trapped electrons.
+
+**Fit in region IV (Figure 4).** The same script fits R4C1_D0 from 5.3 to 6.1 MV/cm, just below its breakdown at 6.16 MV/cm. It uses 45 points. The fit gives $\varepsilon_r$ = 5.7. This value lies between the optical value (approximately 3) and the static value from C–V (8.0). Thus region IV does not show a clean Poole–Frenkel signature. Two causes can give this result. First, the current may be a mix of mechanisms. Second, the field axis does not include trapped charge. If the trapped charge changes across the fit range, the true field at the conducting traps differs from the axis value, and the slope changes. Temperature data and post-stress C–V are necessary to decide.
 
 The sweep that reaches the highest field (the first R2C2 sweep, 7.96 MV/cm) is not suitable. Its current rises above the noise only at 2.42 MV/cm, and from there its local slope gives $\varepsilon_r \approx 1$, which agrees with tunneling. In the other sweeps the local value of $\varepsilon_r$ falls steadily with field. For example, in R3C1_D9 it falls from 6 near 2.0 MV/cm to 1.3 near 2.7 MV/cm. Thus no sweep has a wide range with a constant Poole–Frenkel slope. The value near 3 holds for the 2.0–2.6 MV/cm window, and the temperature data remain the necessary test.
 
