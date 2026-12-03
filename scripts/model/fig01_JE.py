@@ -8,15 +8,16 @@ Curves
 Curves 1 and 2 use the Franz two-band dispersion in Al2O3 and conserve the in-plane momentum.
 
 Writes figures/fig01_JE.{pdf,png,svg}, figures/data/fig01_JE.csv and figures/fig01_JE_caption.md.
-Usage:  python3 scripts/fig01_JE.py            (full sweep, about 4 min)
-        python3 scripts/fig01_JE.py --replot   (redraw from figures/data/fig01_JE.csv)
+Usage:  python3 scripts/model/fig01_JE.py            (full sweep, about 4 min)
+        python3 scripts/model/fig01_JE.py --replot   (redraw from figures/data/fig01_JE.csv)
 """
 import os
 import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 from mosleak import Params, sweep  # noqa: E402
 from mosleak.sweep import fn_reference  # noqa: E402

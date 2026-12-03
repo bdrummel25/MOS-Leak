@@ -10,7 +10,7 @@ The script also writes the equivalent trapped charge at the interface, N_eq = ep
 F_axis >= 2.6 MV/cm, to figures/data/fig04_trapped_charge.csv. It is not plotted.
 
 Needs figures/data/fig03_model.csv, figures/data/fig04_fn_band.csv and MEAS_DIR.
-Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/fig04_trapped_charge.py
+Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/measured/fig04_trapped_charge.py
 """
 import os
 import sys
@@ -18,7 +18,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 

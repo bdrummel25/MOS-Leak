@@ -12,8 +12,8 @@ Prints, for each sweep: offset, noise below 9 V, F_axis at fixed currents and it
 local slope near the onset, and the injected charge (integral of I dt with the upper-limit step period).
 
 Needs figures/data/fig03_model.csv and RATE_DIR, the folder with the instrument files.
-Usage:  RATE_DIR=/path/to/test1 DEVICE=unlabeled python3 scripts/fig07_ramp_rate.py
-        RATE_DIR=/path/to/test2 FIG=fig08_ramp_rate_bracketed FIG_NUMBER=8 DEVICE=D5_R3C2 python3 scripts/fig07_ramp_rate.py
+Usage:  RATE_DIR=/path/to/test1 DEVICE=unlabeled python3 scripts/measured/fig07_ramp_rate.py
+        RATE_DIR=/path/to/test2 FIG=fig08_ramp_rate_bracketed FIG_NUMBER=8 DEVICE=D5_R3C2 python3 scripts/measured/fig07_ramp_rate.py
 """
 import glob
 import os
@@ -23,7 +23,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 

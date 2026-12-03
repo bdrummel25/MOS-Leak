@@ -3,7 +3,7 @@
 **Structure.** Vertical Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001) capacitor. The GaN is Ga-face and Si-doped to $N_D = 10^{16}\ \mathrm{cm^{-3}}$.
 **Bias range.** Accumulation only, $V_G > V_{FB}$.
 **Output.** Gate leakage current density $J$ as a function of the oxide field $F_{ox}$ and of the applied gate voltage $V_{app}$.
-**Version.** 0.2 (2026-12-02). This version adds the Franz dispersion, conservation of the in-plane momentum, the vertical series path and the Python implementation.
+**Version.** 0.3 (2026-12-03). Version 0.2 added the Franz dispersion, conservation of the in-plane momentum, the vertical series path and the Python implementation. Version 0.3 updates the file paths after the repository reorganization and adds the temperature calculation. A shorter guide to the model is in [`README.md`](README.md).
 
 ---
 
@@ -77,7 +77,7 @@ The material values are typical literature values. We adopt them as the defaults
 | $\Delta E_C$ | Al₂O₃/GaN conduction-band offset | 2.1 eV | 1.6 – 2.5 eV | Barrier, Schrödinger | Depends on deposition, anneal and method. This value has the largest effect on $J$. |
 | $m_{ox}$ | Electron mass in Al₂O₃ at the conduction-band edge | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | Franz dispersion, Schrödinger in oxide | Fit parameter in most reports. The same value as in CHL `fig03d`. |
 | $E_g^{ox}$ | Al₂O₃ band gap (amorphous ALD) | 6.7 eV | 6.4 – 7.0 eV | Franz dispersion | |
-| $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 | 7.5 – 9.5 | Poisson, $C_{ox}$ | |
+| $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 | 7.5 – 9.5 | Poisson, $C_{ox}$ | 8.02 ± 0.07 from quasi-static C–V of the measured devices; the measured-data scripts use 8.02. |
 | $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Image force (on hold) | $n^2$ with $n = 1.65$ – $1.76$. |
 | $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Not used in Stage 1 | |
 | $\chi_s$ | GaN electron affinity | 4.1 eV | 3.6 – 4.3 eV | $V_{FB}$ | Depends on surface preparation. |
@@ -527,8 +527,10 @@ The figures are for publication. These rules apply to all of them.
 
 | Figure | Script | Content |
 |---|---|---|
-| 1 | `scripts/fig01_JE.py` | $J$ against $F_{ox}$ for the quantized and the classical accumulation layer, and the Lenzlinger–Snow formula with $\phi_B = \Delta E_C$ |
-| 2 | `scripts/fig02_band_diagram.py` | Band diagram at $F_{ox}$ = 4 MV/cm. (a) The full stack. (b) The interface region with the occupied subbands, $|\psi|^2$, the barrier at $E_F$ and the tunneling path. |
+| 1 | `scripts/model/fig01_JE.py` | $J$ against $F_{ox}$ for the quantized and the classical accumulation layer, and the Lenzlinger–Snow formula with $\phi_B = \Delta E_C$ |
+| 2 | `scripts/model/fig02_band_diagram.py` | Band diagram at $F_{ox}$ = 4 MV/cm. (a) The full stack. (b) The interface region with the occupied subbands, $|\psi|^2$, the barrier at $E_F$ and the tunneling path. |
+
+Figures 3–11 analyze measured data. `figures/README.md` lists all figures with their scripts, and `docs/measurements/measurement_comparison.md` describes the analysis. `scripts/model/calc_temperature.py` calculates the current at 300, 350 and 400 K.
 
 Candidates for later figures are listed below. `docs/TODO.md` tracks them.
 
@@ -662,9 +664,10 @@ In the framework, image force adds $U_{im}(x)$ to $U_{ox}(x)$. The WKB integral 
 | `mosleak/sp.py` | Mesh, BenDaniel–Duke eigensolver, Poisson Newton solver, self-consistent loop | 4, 5 |
 | `mosleak/tunneling.py` | Franz and parabolic WKB exponent, impact frequency, subband and 3D currents, Lenzlinger–Snow formula | 6 |
 | `mosleak/sweep.py` | Bias sweep, flat band, $V_{app}$, nominal field | 8, 9 |
-| `scripts/fig01_JE.py` | Figure 1 | 9.2 |
-| `scripts/fig02_band_diagram.py` | Figure 2 | 9.2 |
-| `scripts/fig03_JE_measured.py`, `scripts/fig04_trapped_charge.py`, `scripts/fig05_two_sweeps.py` | Figures 3, 4 and 5 (measured data, see `docs/measurement_comparison.md`) | — |
+| `scripts/model/fig01_JE.py`, `scripts/model/fig02_band_diagram.py` | Figures 1 and 2 | 9.2 |
+| `scripts/model/calc_temperature.py` | Current at 300, 350 and 400 K | — |
+| `scripts/measured/` | Figures 3–11 (measured data, see `docs/measurements/measurement_comparison.md` and `figures/README.md`) | — |
+| `scripts/pubstyle.py` | Shared figure style | 9.2 |
 | `tests/test_validation.py` | Validation checks | 10 |
 
 ---

@@ -19,7 +19,7 @@ Assumptions: no escape of trapped charge between the sweeps; no new trapping bel
 same breakdown field; Poole-Frenkel current from the region-I fit, shifted with the interface field.
 
 Needs figures/data/fig03_model.csv, figures/data/fig04_fn_band.csv and MEAS_DIR.
-Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/fig05_two_sweeps.py
+Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/measured/fig05_two_sweeps.py
 """
 import os
 import sys
@@ -27,7 +27,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 import fig04_trapped_charge as f4  # noqa: E402

@@ -1,30 +1,32 @@
 # MOS-Leak to-do list
 
+The research plan (`docs/research_plan.md`) sets the priorities: items that test H1 against H2 come first.
+
 Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is done.
 
 ---
 
 ## 1. Figures
 
-- [x] Figure 1. $J$ against $F_{ox}$ (`scripts/fig01_JE.py`).
-- [~] Figure 2. Band diagram in strong accumulation (`scripts/fig02_band_diagram.py`). Review the oxide field (4 MV/cm now), the panel layout, the subbands shown and the labels.
+- [x] Figure 1. $J$ against $F_{ox}$ (`scripts/model/fig01_JE.py`).
+- [~] Figure 2. Band diagram in strong accumulation (`scripts/model/fig02_band_diagram.py`). Review the oxide field (4 MV/cm now), the panel layout, the subbands shown and the labels.
 - [ ] Decide whether Figure 1 gets a second Fowler–Nordheim curve with the barrier at $E_F$ in place of $\Delta E_C$.
 - [ ] FN plot, $\ln(J/F_{ox}^2)$ against $1/F_{ox}$, with the extracted barrier.
 - [ ] $J$ against $V_{app}$, with the effect of the nominal field and of the series resistance.
 - [ ] Share of $J$ from each subband against $F_{ox}$.
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
-- [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
-- [~] Figure 4. Poole–Frenkel fit at low field and calculated Fowler–Nordheim line with a parameter band and field-deficit arrows, for one sweep (R3C1_D9) (`scripts/fig04_trapped_charge.py`). Needs `MEAS_DIR`, the Figure 3 model cache and `figures/data/fig04_fn_band.csv`.
-- [~] Figure 5. Expected result of two back-to-back sweeps, the first to 5 MV/cm (`scripts/fig05_two_sweeps.py`). Prediction from R3C1_D9, with the Poole–Frenkel and tunneling currents shifted by the stored charge. It is an upper limit (Figure 6).
-- [~] Figure 7. Ramp-rate series on one device, 0 to 20 V, fast to slow (`scripts/fig07_ramp_rate.py`). Needs `RATE_DIR`.
+- [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/measured/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
+- [~] Figure 4. Poole–Frenkel fit at low field and calculated Fowler–Nordheim line with a parameter band and field-deficit arrows, for one sweep (R3C1_D9) (`scripts/measured/fig04_trapped_charge.py`). Needs `MEAS_DIR`, the Figure 3 model cache and `figures/data/fig04_fn_band.csv`.
+- [~] Figure 5. Expected result of two back-to-back sweeps, the first to 5 MV/cm (`scripts/measured/fig05_two_sweeps.py`). Prediction from R3C1_D9, with the Poole–Frenkel and tunneling currents shifted by the stored charge. It is an upper limit (Figure 6).
+- [~] Figure 7. Ramp-rate series on one device, 0 to 20 V, fast to slow (`scripts/measured/fig07_ramp_rate.py`). Needs `RATE_DIR`.
 - [~] Figure 8. Bracketed ramp-rate series on D5_R3C2 (same script, `FIG=fig08_ramp_rate_bracketed`).
-- [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/fig09_onset_aligned.py`).
-- [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
-- [~] Figure 11. Current transients at 21 and 25 V, one device per run (`scripts/fig11_transients.py`). Needs `SAMPLING_DIR`.
+- [~] Figure 9. Figure 8 sweeps shifted to the onset of sweep 1 (`scripts/measured/fig09_onset_aligned.py`).
+- [~] Figure 10. Ramp rates from 0.09 to 15 V/s on D5_R3C2, step sizes 50–500 mV (`scripts/measured/fig10_step_size.py`). Needs `RATE_DIR` and `STEP_DIR`.
+- [~] Figure 11. Current transients at 21 and 25 V, one device per run (`scripts/measured/fig11_transients.py`). Needs `SAMPLING_DIR`.
 - [ ] Transients on fresh devices, one voltage per device, for a J–E curve at fixed early time (Section 4.4).
 - [x] Transients from 1 ms with the MCSMU, SIMULTANEOUS output sequence, base voltage and wait factors 0 (Section 4.4).
-- [ ] Measure the offset with the probe lifted, before and after a sweep series (`docs/measurement_comparison.md` Section 4.2).
-- [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
+- [ ] Measure the offset with the probe lifted, before and after a sweep series (`docs/measurements/measurement_comparison.md` Section 4.2).
+- [~] Figure 6. Measured back-to-back sweeps on D1_R2C2 (35 V, then 50 V), with the Figure 5 expectation (`scripts/measured/fig06_two_sweeps_measured.py`). Needs `TWO_SWEEP_DIR`.
 
 ## 2. Framework document
 
@@ -39,13 +41,14 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Non-parabolicity of the GaN conduction band. $E_F - E_C(0)$ reaches 0.67 eV at 4 MV/cm.
 - [ ] Report the barrier that a fit of the FN plot gives.
 
-## 4. Comparison with measurement (`docs/measurement_comparison.md`)
+## 4. Comparison with measurement (`docs/measurements/measurement_comparison.md`)
 
 - [ ] Decide steady-state or time-dependent treatment of oxide trapping.
 - [ ] Decide the border-trap description (energy and depth distribution, capture model, current or charge only).
 - [ ] Interface-trap density from the quasi-static C–V (CHL method).
-- [ ] Request sweep timing, repeated sub-breakdown sweeps (Figure 5 and `docs/measurement_comparison.md` Section 4), post-stress C–V, I–t and temperature data.
-- [ ] Repeat the two-sweep test with a fixed current range, a recorded time per point and a series of wait times (`docs/measurement_comparison.md` Section 4.1).
+- [ ] Request sweep timing, repeated sub-breakdown sweeps (Figure 5 and `docs/measurements/measurement_comparison.md` Section 4), post-stress C–V, I–t and temperature data.
+- [ ] Charge after stress: record the delay between the end of the stress and the start of the quasi-static C–V (recabling time), and measure an I–V onset shift on the same device at a known delay (`docs/research_plan.md`, Section 6).
+- [ ] Repeat the two-sweep test with a fixed current range, a recorded time per point and a series of wait times (`docs/measurements/measurement_comparison.md` Section 4.1).
 - [ ] Decide what the measured $V_{FB}$ shift means: work functions or fixed interface charge (±0.17 MV/cm on the field axis).
 
 ## 5. Publication
@@ -58,7 +61,7 @@ Working message: a calculated Fowler–Nordheim reference, with no fitted parame
 - [ ] Image-force lowering. Include it or bound its effect; reviewers will ask (framework Section 11).
 - [ ] GaN non-parabolicity and the transfer-matrix check (Section 3 of this list).
 - [ ] Device statistics: at least two fresh devices per condition, from more than one area of the wafer.
-- [ ] Temperature series at the onset (300–400 K, C–V at each temperature), to exclude two-step tunneling and Poole–Frenkel conduction, to test whether capture is thermally activated, and to test a bake as a reset (Section 4.5). Calculated tunneling reference: `scripts/calc_temperature.py`.
+- [ ] Temperature series at the onset (300–400 K, C–V at each temperature), to exclude two-step tunneling and Poole–Frenkel conduction, to test whether capture is thermally activated, and to test a bake as a reset (Section 4.5). Calculated tunneling reference: `scripts/model/calc_temperature.py`.
 - [ ] Repeated stress on one device against fresh devices: pre-existing traps or traps created by stress.
 - [ ] Literature check: classical FN fits in Al₂O₃/GaN papers (range of fitted $\Delta E_C$ and $m_{ox}$); charge trapping during FN injection in SiO₂; fast pulsed I–V on high-k oxides.
 - [ ] Choose the venue (J. Appl. Phys. or IEEE Trans. Electron Devices for the full paper, Appl. Phys. Lett. for a short version).
@@ -109,7 +112,7 @@ Working message: a calculated Fowler–Nordheim reference, with no fitted parame
 | [ ] | $\Delta E_C$ | Al₂O₃/GaN conduction-band offset | 2.1 eV | 1.6 – 2.5 eV | Typical | Largest effect on $J$. Depends on the process and the method of measurement. |
 | [ ] | $m_{ox}$ | Electron mass in Al₂O₃ at the conduction-band edge | 0.35 $m_0$ | 0.2 – 0.45 $m_0$ | Typical | Most reports fit it with a parabolic dispersion. Such values are not the Franz mass. |
 | [ ] | $E_g^{ox}$ | Al₂O₃ band gap | 6.7 eV | 6.4 – 7.0 eV | Typical | Used in the Franz dispersion. |
-| [x] | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 (default); 8.02 for the measured devices | 7.5 – 9.5 | Fit to quasi-static C–V | 8.02 ± 0.07 with $t_{ox}$ = 55 nm (`docs/measurement_comparison.md`). |
+| [x] | $\varepsilon_{ox}$ | Al₂O₃ static relative permittivity | 9.0 (default); 8.02 for the measured devices | 7.5 – 9.5 | Fit to quasi-static C–V | 8.02 ± 0.07 with $t_{ox}$ = 55 nm (`docs/measurements/measurement_comparison.md`). |
 | [ ] | $\varepsilon_{ox,\infty}$ | Al₂O₃ optical relative permittivity | 3.1 | 2.7 – 3.1 | Typical | Image force only (on hold). |
 | [ ] | $E_g$ | GaN band gap, 300 K | 3.42 eV | 3.39 – 3.44 eV | Typical | Figure 2 only. |
 | [ ] | $\chi_s$ | GaN electron affinity | 4.1 eV | 3.6 – 4.3 eV | Typical | Sets $V_{FB}$. |

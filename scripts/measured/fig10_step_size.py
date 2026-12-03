@@ -14,7 +14,7 @@ Slope measure: SPAN, the field needed to go from I_ALIGN to I_TOP (2.5e-9 A, 0.9
 
 Prints the numbers to figures/data/fig10_step_size.txt.
 Needs figures/data/fig03_model.csv, RATE_DIR (Figure 8 files) and STEP_DIR (later files).
-Usage:  RATE_DIR=/path/to/test2 STEP_DIR=/path/to/faster python3 scripts/fig10_step_size.py
+Usage:  RATE_DIR=/path/to/test2 STEP_DIR=/path/to/faster python3 scripts/measured/fig10_step_size.py
 """
 import os
 import sys
@@ -22,7 +22,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 import fig07_ramp_rate as f7  # noqa: E402

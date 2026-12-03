@@ -18,7 +18,7 @@ The script also prints:
   - the current at which the instrument changes its current range in each sweep.
 
 Needs figures/data/fig03_model.csv and TWO_SWEEP_DIR, the folder with the two instrument files.
-Usage:  TWO_SWEEP_DIR=/path/to/folder python3 scripts/fig06_two_sweeps_measured.py
+Usage:  TWO_SWEEP_DIR=/path/to/folder python3 scripts/measured/fig06_two_sweeps_measured.py
 """
 import glob
 import os
@@ -27,7 +27,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 import fig04_trapped_charge as f4  # noqa: E402

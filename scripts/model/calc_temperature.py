@@ -3,7 +3,7 @@
 Only the temperature in the Fermi functions changes. Band gaps, band offsets, masses and permittivities are kept at
 their 300 K values. Writes figures/data/calc_temperature.csv (F_ox in MV/cm, J in A/cm2 at each temperature) and prints
 the ratio J(T)/J(300 K) and the apparent activation energy between 300 and 400 K at selected fields.
-Usage:  python3 scripts/calc_temperature.py
+Usage:  python3 scripts/model/calc_temperature.py
 """
 import os
 import sys
@@ -11,7 +11,8 @@ from dataclasses import replace
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 from mosleak import Params  # noqa: E402
 from mosleak.sweep import sweep  # noqa: E402
 

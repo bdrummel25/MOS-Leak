@@ -11,7 +11,7 @@ exponent fitted over 6-50 ms.
 
 Prints the numbers to figures/data/fig11_transients.txt.
 Needs figures/data/fig03_model.csv and SAMPLING_DIR (files named with the gate voltage, for example '..._21V_...').
-Usage:  SAMPLING_DIR=/path/to/folder python3 scripts/fig11_transients.py
+Usage:  SAMPLING_DIR=/path/to/folder python3 scripts/measured/fig11_transients.py
 """
 import glob
 import os
@@ -21,7 +21,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 

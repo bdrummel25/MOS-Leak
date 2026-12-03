@@ -1,7 +1,7 @@
 """Physical constants and device parameters (framework Section 3).
 
 Inputs use laboratory units (nm, cm^-3, eV, C/cm^2, ohm cm^2). Properties return SI values.
-All material values are typical literature values adopted as defaults; see docs/framework.md, Section 3.
+All material values are typical literature values adopted as defaults; see docs/model/framework.md, Section 3.
 """
 from dataclasses import dataclass
 

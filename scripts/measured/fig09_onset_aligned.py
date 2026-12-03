@@ -9,7 +9,7 @@ trapped during the sweep itself.
 Prints the onset shifts and the aligned field at fixed currents to figures/data/fig09_onset_aligned.txt.
 
 Needs figures/data/fig03_model.csv and RATE_DIR (the D5_R3C2 files).
-Usage:  RATE_DIR=/path/to/test2 python3 scripts/fig09_onset_aligned.py
+Usage:  RATE_DIR=/path/to/test2 python3 scripts/measured/fig09_onset_aligned.py
 Optional: RATE_DIR_CHECK=/path/to/test1 prints the same numbers for the Figure 7 series (not plotted).
 """
 import os
@@ -18,7 +18,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 import fig03_JE_measured as f3  # noqa: E402
 import fig07_ramp_rate as f7  # noqa: E402

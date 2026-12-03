@@ -6,7 +6,7 @@
 Energies are relative to the GaN Fermi level.
 
 Writes figures/fig02_band_diagram.{pdf,png,svg}, figures/data/fig02_band_diagram_*.csv and the caption file.
-Usage:  python3 scripts/fig02_band_diagram.py [F_ox in MV/cm, default 4]
+Usage:  python3 scripts/model/fig02_band_diagram.py [F_ox in MV/cm, default 4]
 """
 import os
 import sys
@@ -14,7 +14,8 @@ import sys
 import numpy as np
 from scipy.optimize import brentq
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 from mosleak import Params, Device  # noqa: E402
 from mosleak.params import Q  # noqa: E402

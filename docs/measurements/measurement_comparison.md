@@ -2,7 +2,7 @@
 
 This note compares the Stage 1 model with measured I–V data and organizes the discrepancies. It is a working document for discussion. It does not change the model.
 
-Figure 3 (`scripts/fig03_JE_measured.py`) shows the comparison. The raw data are not in the repository. The script reads them from the folder in the environment variable `MEAS_DIR`.
+Figure 3 (`scripts/measured/fig03_JE_measured.py`) shows the comparison. The raw data are not in the repository. The script reads them from the folder in the environment variable `MEAS_DIR`.
 
 ---
 
@@ -14,7 +14,7 @@ Figure 3 (`scripts/fig03_JE_measured.py`) shows the comparison. The raw data are
 | Gate diameter | 275 µm, area $5.94\times10^{-4}$ cm² |
 | I–V sweep | B1500A staircase, 0 to 50 V, steps of 0.1 or 0.25 V, no hold or delay time, compliance 1 or 8 mA. The files have no time data. The ramp rate was approximately 10 V/s (estimate from the operator). The timestamps give a lower limit of 1.3 V/s. |
 | Noise level | 3 pA ($5\times10^{-9}$ A/cm²). The current is read after each step, so the displacement current $C\,dV/dt$ does not set the floor. |
-| Current offset | The instrument adds a constant current offset of a few picoamperes, with a different value in each sweep (+1.9 to +3.7 pA in the six sweeps above, +0.8 and −2.2 pA in the two sweeps of Section 4.1). Each script subtracts the median current over 0–9 V from its sweep (`remove_offset` in `scripts/fig03_JE_measured.py`). In this window $F_{axis}$ is below 1.3 MV/cm and the calculated tunneling current is below $10^{-20}$ A, so the true mean current is zero. |
+| Current offset | The instrument adds a constant current offset of a few picoamperes, with a different value in each sweep (+1.9 to +3.7 pA in the six sweeps above, +0.8 and −2.2 pA in the two sweeps of Section 4.1). Each script subtracts the median current over 0–9 V from its sweep (`remove_offset` in `scripts/measured/fig03_JE_measured.py`). In this window $F_{axis}$ is below 1.3 MV/cm and the calculated tunneling current is below $10^{-20}$ A, so the true mean current is zero. |
 | Quasi-static C–V | −10 V to +10 V and back, 20 sweeps on R1C3, R2C2, R3C1 and R4C2 |
 | $V_{FB}$ | 1.86 V (given). The model value with the default work functions is 0.91 V. |
 | $\varepsilon_{ox}$ | 8.02 ± 0.07 for $t_{ox}$ = 55 nm. The fit uses the accumulation capacitance from +6 to +10 V with the Schrödinger–Poisson series capacitance of the GaN. The fit error is 0.25 % rms. At +10 V the measured capacitance is 0.973 $C_{ox}$. |
@@ -139,7 +139,7 @@ Poole–Frenkel conduction needs traps, so it is a defect mechanism, and it is n
 | III | 3.8 – 5.0 | 14 – 33 | Not physical. This is the trapping plateau. |
 | IV | 5.5 – 7.0 | 4.2 – 6.2 | Between the optical and static values. The test does not decide. The fit below gives 5.7 for R4C1_D0. |
 
-**Analysis method (Figure 4).** The analysis fits only what can be seen directly and does not fit the tunneling current. `scripts/fig04_trapped_charge.py` uses one sweep, R3C1_D9. Of the sweeps whose region-I fit gives $\varepsilon_r$ near 3 (R3C1_D9, R4C1_D0, R4C1_D1), it reaches the highest field before breakdown (6.34 MV/cm).
+**Analysis method (Figure 4).** The analysis fits only what can be seen directly and does not fit the tunneling current. `scripts/measured/fig04_trapped_charge.py` uses one sweep, R3C1_D9. Of the sweeps whose region-I fit gives $\varepsilon_r$ near 3 (R3C1_D9, R4C1_D0, R4C1_D1), it reaches the highest field before breakdown (6.34 MV/cm).
 
 1. *Poole–Frenkel fit at low field only.* The fit of $\ln(J/F) = a + b\sqrt{F}$ uses 2.0–2.6 MV/cm and the 29 points above 30 pA after the offset subtraction. It gives $\varepsilon_r$ = 2.9, close to the optical value. Without the offset subtraction it gives 3.1. Tunneling is negligible here, so this is the only range where Poole–Frenkel conduction can be seen directly.
 2. *Calculated Fowler–Nordheim line, not fitted.* The Stage 1 model gives the line with $\Delta E_C$ = 2.1 eV and $m_{ox}$ = 0.35 $m_0$. A fit would turn the plateau into an "effective barrier" or an "effective mass" that looks like a material property but contains the trapped charge. The band in Figure 4(a) shows $\Delta E_C$ = 2.0–2.2 eV with $m_{ox}$ = 0.30–0.40 $m_0$. The full literature ranges (1.6–2.5 eV and 0.2–0.45 $m_0$) move the line by approximately 17 orders of magnitude at 3 MV/cm, so a band over them would carry no information.
@@ -190,7 +190,7 @@ Thus Poole–Frenkel conduction adds to tunneling in case 1, opposes the trappin
 
 ## 4. Proposed experiment: two back-to-back sweeps (Figure 5)
 
-A first sweep stops below breakdown, at 5 MV/cm. A second sweep then runs to breakdown. If the plateau comes from trapped charge that stays in the oxide, the second sweep shows a memory of the first. `scripts/fig05_two_sweeps.py` builds the expected result from the measured sweep R3C1_D9 and the calculated Fowler–Nordheim line.
+A first sweep stops below breakdown, at 5 MV/cm. A second sweep then runs to breakdown. If the plateau comes from trapped charge that stays in the oxide, the second sweep shows a memory of the first. `scripts/measured/fig05_two_sweeps.py` builds the expected result from the measured sweep R3C1_D9 and the calculated Fowler–Nordheim line.
 
 - At 5 MV/cm the field deficit is 1.53 MV/cm. This deficit corresponds to $6.8\times10^{12}$ cm⁻² of negative charge at the interface, and to 8.4 V of gate voltage.
 - Below 5 MV/cm the stored charge lowers the interface field by 1.53 MV/cm at every point. The tunneling current shifts by this amount. The Poole–Frenkel current also shifts, because its path starts with tunneling from the GaN into near-interface traps, so its electron supply and field follow the interface field. The second sweep is therefore the low-field part of the first sweep, Poole–Frenkel and then tunneling, moved to higher field by 1.53 MV/cm. Above the shifted Poole–Frenkel region it has the steep slope of tunneling (3–4 decades per MV/cm), not the plateau of the first sweep. This slope test does not depend on $\Delta E_C$ or $m_{ox}$.
@@ -212,7 +212,7 @@ The measured breakdown fields are 5.25–7.96 MV/cm, so a first sweep to 6 MV/cm
 
 ### 4.1 Measured result on D1_R2C2 (Figure 6)
 
-`scripts/fig06_two_sweeps_measured.py` plots two measured sweeps on one capacitor. The raw files stay out of the repository. The script reads them from `TWO_SWEEP_DIR`. The field conversion is the same as in Figures 3–5 ($V_{FB}$ = 1.86 V, $\varepsilon_{ox}$ = 8.02). The printed numbers are in `figures/data/fig06_two_sweeps_measured.txt`.
+`scripts/measured/fig06_two_sweeps_measured.py` plots two measured sweeps on one capacitor. The raw files stay out of the repository. The script reads them from `TWO_SWEEP_DIR`. The field conversion is the same as in Figures 3–5 ($V_{FB}$ = 1.86 V, $\varepsilon_{ox}$ = 8.02). The printed numbers are in `figures/data/fig06_two_sweeps_measured.txt`.
 
 **Conditions.** The first sweep goes from 0 to 35 V. The second sweep goes from 0 to 50 V. Both use 50 mV steps with no hold time and no delay time. The second sweep started approximately 4 s after the end of the first sweep (operator). The time stamps in the instrument files are end times (Section 4.2), and they are 28 s apart. The second sweep therefore took approximately 24 s for 845 points, or approximately 28 ms per point. At the same period the first sweep took approximately 20 s, so its mean ramp rate is approximately 1.8 V/s, not the 10 V/s estimated for the six sweeps above. The instrument offset (+0.8 pA in the first sweep, −2.2 pA in the second sweep) is subtracted (Section 1). The second sweep reached the 1 mA current limit at 39.3 V ($F_{axis}$ = 6.62 MV/cm). Hard breakdown followed at 40.2 V while the instrument held the current limit.
 
@@ -253,7 +253,7 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 ### 4.2 Ramp-rate series, 0 to 20 V (Figures 7 and 8)
 
-`scripts/fig07_ramp_rate.py` plots each series in the order measured. The script reads the raw files from `RATE_DIR`. The printed numbers are in `figures/data/fig07_ramp_rate.txt` and `figures/data/fig08_ramp_rate_bracketed.txt`. Both devices were fresh before the first sweep.
+`scripts/measured/fig07_ramp_rate.py` plots each series in the order measured. The script reads the raw files from `RATE_DIR`. The printed numbers are in `figures/data/fig07_ramp_rate.txt` and `figures/data/fig08_ramp_rate_bracketed.txt`. Both devices were fresh before the first sweep.
 
 **Conditions.** All sweeps go from 0 to 20 V in 50 mV steps. They use a fixed 100 nA current range, the high-speed ADC with an integration time of one power-line cycle, and a 100 nA compliance. The time stamps in the instrument files are end times. A sweep with 0.1 s delay needs at least 40 s, and on D5_R3C2 such a sweep has a time stamp only 15 s before the time stamp of the next sweep. Two consecutive sweeps without delay end 13 s apart, so the step period without delay is at most 32 ms. The ramp rates are therefore lower limits of 1.5 V/s (no delay), 0.38 V/s (0.1 s) and 0.094 V/s (0.5 s). The wait between consecutive sweeps was a few seconds or less.
 
@@ -288,7 +288,7 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 5. *Figure 7 needs this correction.* The fast-to-slow order of Figure 7 mixed the ramp rate with the stress history, so the slopes there seemed independent of the ramp rate. At equal current the slope ratios in Figure 7 (0.73, 0.68, 0.61 after sweep 1) follow the same trend as in Figure 8.
 6. *The offset changes with stress.* On both fresh devices the offset starts near −1 to −3 pA and becomes −8 to −9 pA after a few sweeps. It does not depend on the delay. An offset from the instrument should not depend on the stress history. Part of this current may therefore come from the device, for example stored electrons that return to the GaN at low gate voltage. A sweep from 0 to 9 V with the probe lifted, before and after the series, measures the instrument part. The offset stays below the 30 pA analysis level, so it does not change the fields or slopes above.
 
-**Sweeps shifted to a common onset (Figure 9).** `scripts/fig09_onset_aligned.py` shifts each sweep of Figure 8 along the field axis so that its field at $10^{-10}$ A equals that of sweep 1. The shift removes the charge left by earlier sweeps. The remaining differences come from charge that is trapped during each sweep. The table gives the shifted field at $2.5\times10^{-9}$ A ($4.2\times10^{-6}$ A/cm²).
+**Sweeps shifted to a common onset (Figure 9).** `scripts/measured/fig09_onset_aligned.py` shifts each sweep of Figure 8 along the field axis so that its field at $10^{-10}$ A equals that of sweep 1. The shift removes the charge left by earlier sweeps. The remaining differences come from charge that is trapped during each sweep. The table gives the shifted field at $2.5\times10^{-9}$ A ($4.2\times10^{-6}$ A/cm²).
 
 | Sweep | Delay (s) | Shift (MV/cm) | Shifted field at $2.5\times10^{-9}$ A (MV/cm) | Difference from the mean of sweeps 2, 4 and 6 (MV/cm) |
 |---|---|---|---|---|
@@ -310,7 +310,7 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 ### 4.3 Faster sweeps with larger steps (Figure 10)
 
-`scripts/fig10_step_size.py` compares the sweeps of Figure 8 with four later sweeps on D5_R3C2 without delay. These sweeps used 100, 200 and 500 mV steps and then one more 50 mV step. They were measured approximately 12 min after the Figure 8 series. The script reads the raw files from `RATE_DIR` and `STEP_DIR`. The printed numbers are in `figures/data/fig10_step_size.txt`.
+`scripts/measured/fig10_step_size.py` compares the sweeps of Figure 8 with four later sweeps on D5_R3C2 without delay. These sweeps used 100, 200 and 500 mV steps and then one more 50 mV step. They were measured approximately 12 min after the Figure 8 series. The script reads the raw files from `RATE_DIR` and `STEP_DIR`. The printed numbers are in `figures/data/fig10_step_size.txt`.
 
 **Method.** The ramp rates assume a step period of at most 32 ms for every step size, as measured with 50 mV steps. The time stamps of the later sweeps include waits, so they do not test this assumption. The 500 mV sweep has only four points between $3\times10^{-11}$ and $3\times10^{-10}$ A. Each sweep is therefore shifted so that it passes through the first sweep of Figure 8 at $3\times10^{-10}$ A. The slope measure is the field span from $3\times10^{-10}$ to $2.5\times10^{-9}$ A, which every sweep reaches. The slope ratio is the calculated span (0.141 MV/cm) divided by the measured span.
 
@@ -335,7 +335,7 @@ A repeat with a fixed current range, or with a fixed delay per point that is lon
 
 ### 4.4 Current transients at fixed voltage (Figure 11)
 
-`scripts/fig11_transients.py` analyzes I/V-t sampling runs on three different capacitors, one transient per device (the 21 V repeat was on the same device as the first 21 V run). All three devices were fresh before their first run. Each HP SMU run steps the gate from 0 V to a fixed voltage and samples the current every 1 ms for 2 s. Settings: HP SMU, fixed 10 µA range and compliance, high-speed ADC with 10 samples per point, SMU filter off. The script reads the raw files from `SAMPLING_DIR`. The printed numbers are in `figures/data/fig11_transients.txt`. The order was 21 V, 21 V again on the same device, then 25 V on another device.
+`scripts/measured/fig11_transients.py` analyzes I/V-t sampling runs on three different capacitors, one transient per device (the 21 V repeat was on the same device as the first 21 V run). All three devices were fresh before their first run. Each HP SMU run steps the gate from 0 V to a fixed voltage and samples the current every 1 ms for 2 s. Settings: HP SMU, fixed 10 µA range and compliance, high-speed ADC with 10 samples per point, SMU filter off. The script reads the raw files from `SAMPLING_DIR`. The printed numbers are in `figures/data/fig11_transients.txt`. The order was 21 V, 21 V again on the same device, then 25 V on another device.
 
 **Instrument behavior.** The first sample comes 5–6 ms after the start of a run, with a 1 ms interval and also with a 0.1 ms interval. The noise is 5–6 nA rms, and the current resolution is 0.5 nA. With this test, the earliest data are therefore at approximately 5 ms, and the smallest useful current is approximately 20 nA.
 
@@ -384,7 +384,7 @@ The field deficit is $F_{axis}$ minus the field at which the calculated Fowler�
 
 ### 4.5 Temperature series (planned)
 
-`scripts/calc_temperature.py` calculates the tunneling current at 300, 350 and 400 K. Only the temperature in the Fermi functions changes; band gaps, band offsets, masses and permittivities keep their 300 K values. Output: `figures/data/calc_temperature.csv`.
+`scripts/model/calc_temperature.py` calculates the tunneling current at 300, 350 and 400 K. Only the temperature in the Fermi functions changes; band gaps, band offsets, masses and permittivities keep their 300 K values. Output: `figures/data/calc_temperature.csv`.
 
 | $F_{ox}$ (MV/cm) | $J$ at 300 K (A/cm²) | $J$(350 K)/$J$(300 K) | $J$(400 K)/$J$(300 K) | Apparent activation energy (meV) |
 |---|---|---|---|---|

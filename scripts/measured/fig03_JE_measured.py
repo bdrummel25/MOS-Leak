@@ -10,7 +10,7 @@ with eps_ox from a fit of the quasi-static C-V accumulation capacitance (Schroed
 V_FB = 1.86 V (measured value), and no fixed interface charge. The flat-band shift from the calculated value is
 assigned to the metal-semiconductor work-function difference.
 
-Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/fig03_JE_measured.py [--replot]
+Usage:  MEAS_DIR=/path/to/VNA8642C_AndrewData_12012026 python3 scripts/measured/fig03_JE_measured.py [--replot]
 """
 import glob
 import os
@@ -19,7 +19,8 @@ from dataclasses import replace
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))        # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repository root (mosleak)
 import pubstyle as ps  # noqa: E402
 from mosleak import Params, Device, sweep  # noqa: E402
 from mosleak.params import EPS0  # noqa: E402
