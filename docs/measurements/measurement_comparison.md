@@ -476,7 +476,7 @@ The data therefore measure the capture spectrum over about two decades of cross 
 
 **Next measurements.**
 
-- Remove the extra capacitance (Section 3 of `instrument_setup.md`). The cause was non-triaxial cabling on the MCSMU probe (about 0.85 nF with the probe lifted). The triaxial HP SMU path has 72 pF open-circuit capacitance, so with a device the ramp to the trap-free voltage takes about 28 ms at 100 nA. With 77 pF the ramp to 19 V takes 15 ms at 100 nA, so the trap-free voltage can be seen directly as a plateau before the rise.
+- Remove the extra capacitance (Section 3 of `instrument_setup.md`). The cause was non-triaxial cabling on the MCSMU probe (about 0.85 nF with the probe lifted). The triaxial HV SMU path adds at most 5.5 pF (probe lifted: 50 V within 2.73 ms at 100 nA), so with a device the ramp to the trap-free voltage takes about 15 ms at 100 nA. With 77 pF the ramp to 19 V takes 15 ms at 100 nA, so the trap-free voltage can be seen directly as a plateau before the rise.
 - 10 nA and 1 µA on fresh devices: compare $\Delta V_G$ against fluence (capture of injected electrons) and against time (tunneling into border traps from the GaN).
 - The same at 350 and 400 K.
 

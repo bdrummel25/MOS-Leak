@@ -65,7 +65,7 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 | 0.1 ms linear sampling very slow to run | Large number of points | Use 1 ms linear or LOG10 sampling |
 | Base field not editable | Output Sequence was SEQUENTIAL | Use SIMULTANEOUS |
 | Plot shows only part of a noise run | Logarithmic Y axis hides zero and negative currents | Use a linear Y axis for noise runs |
-| Constant-current run on the MCSMU probe: the gate voltage ramps at 80 V/s at 100 nA (1.25 nF on the gate line; the device has 77 pF). Probe lifted: about 0.85 nF. | Non-triaxial cabling on the MCSMU probe | Use the probe with triaxial cabling (HP SMU). Probe-lifted test on that path: linear ramp at 1391 V/s at 100 nA, i.e. 72 pF open-circuit capacitance; with a device about 150 pF, so the ramp from 0 V to the trap-free voltage (about 19 V at 100 nA) takes about 28 ms. |
+| Constant-current run on the MCSMU probe: the gate voltage ramps at 80 V/s at 100 nA (1.25 nF on the gate line; the device has 77 pF). Probe lifted: about 0.85 nF. | Non-triaxial cabling on the MCSMU probe | Use the HV SMU with triaxial cabling. Probe-lifted test on that path: 100 nA reaches 50 V within 2.73 ms, so the path adds at most 5.5 pF. With a device the ramp is set by the device (about 77 pF, about 1300 V/s at 100 nA) and reaches the trap-free voltage (about 19 V) in about 15 ms. An earlier 72 pF result on the HP SMU came from a wrongly connected cable. |
 | Slope change near $1.2\times10^{-7}$ A in early sweeps | Automatic range change (voltage readback leaves the set-point grid) | Fixed range |
 
 ---
@@ -74,9 +74,9 @@ Device: Ni / ALD Al₂O₃ (55 nm) / n-GaN capacitor, 275 µm gate diameter (are
 
 | Setting | Value |
 |---|---|
-| Unit / mode | MCSMU, Mode I |
+| Unit / mode | HV SMU with triaxial cabling, Mode I (the MCSMU probe has non-triaxial cabling) |
 | Base / Base Hold Time / Source | 1 nA / 1 s / stress current (100 nA used) |
-| Compliance | Voltage, 30 V (below breakdown) |
+| Compliance | Voltage, 30 V on devices (below breakdown, about 40 V); 50 V only for probe-lifted tests |
 | Stop condition | V1 > 29 V |
 | Sampling | LOG10, 2 ms interval, 49 points to about 80 s |
 | ADC | HS ADC, manual, factor 19 |
