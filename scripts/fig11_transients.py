@@ -30,7 +30,7 @@ from matplotlib.ticker import LogLocator, NullFormatter  # noqa: E402
 
 Q = 1.602176634e-19
 EPS = 8.8541878128e-14 * f3.EPS_OX / Q * 1e6        # cm^-2 per MV/cm
-T_REPORT = (0.001, 0.002, 0.005, 0.006, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0)
+T_REPORT = (0.0005, 0.001, 0.002, 0.005, 0.006, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0)
 
 
 def settings(path):
@@ -98,16 +98,16 @@ def plot(runs):
     colors = [ps.COLORS['blue'], ps.COLORS['orange'], ps.COLORS['ink'], '#00b894']
     for k, r in enumerate(runs):
         ok = r['I'] > 0
-        ax.loglog(r['t'][ok], r['I'][ok] / f3.AREA, ls='none', marker='o', ms=1.2, color=colors[k], zorder=3,
-                  label=f"{r['base']:.0f} to {r['V']:.0f} V, {'MCSMU' if ':MC' in r['unit'] else 'HP SMU'}")
-    ax.set_xlim(5e-4, 3)
+        ax.loglog(r['t'][ok], r['I'][ok] / f3.AREA, ls='none', marker='o', ms=1.2 if ok.sum() > 200 else 2.5, color=colors[k], zorder=3,
+                  label=f"{r['base']:.0f} to {r['V']:.0f} V, {'MCSMU' if ':MC' in r['unit'] else 'HP SMU'}, {r['t'][-1]:.0f} s")
+    ax.set_xlim(2e-4, 300)
     ax.set_ylim(1e-6, 1e-1)
     ax.set_xlabel('Time after the voltage step (s)')
     ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     ax.yaxis.set_major_locator(LogLocator(base=10, numticks=20))
     ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=100))
     ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.legend(loc='upper right', fontsize=6.5, markerscale=4, handlelength=1.0, borderaxespad=0.4,
+    leg = ax.legend(loc='upper right', fontsize=6.5, handlelength=1.0, borderaxespad=0.4,
               framealpha=0.9, facecolor='white', frameon=True, edgecolor='none')
     fig.tight_layout(pad=0.3)
     ps.save(fig, 'fig11_transients')
@@ -136,7 +136,8 @@ unit. HP SMU runs: step from 0 V, 1 ms sampling,
 fixed 10 µA range, 10 samples per point; the first sample comes 5–6 ms after the step. Between the two HP SMU runs, a
 second run at 21 V on the same device gave a current at the noise floor. MCSMU run (approximately 50 min later): step from 15 V, 1 ms
 sampling, fixed 100 µA range, one sample per point, instrument wait times set to zero; the first valid sample comes
-1 ms after the step. SMU filter off in all runs. Points with zero or negative current are not shown.
+1 ms after the step. Second MCSMU run: logarithmic sampling for 100 s, 19 samples averaged per point, first point
+0.48 ms after the step. SMU filter off in all runs. Points with zero or negative current are not shown.
 """
     with open(os.path.join(ps.OUT, 'fig11_transients_caption.md'), 'w') as fh:
         fh.write(txt)

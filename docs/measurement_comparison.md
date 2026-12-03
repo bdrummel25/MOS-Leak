@@ -365,6 +365,21 @@ The field deficit is $F_{axis}$ minus the field at which the calculated Fowler�
 - *Deficit at 1 ms.* The device was fresh, so the deficit of 0.58 MV/cm at 1 ms ($2.6\times10^{12}$ cm⁻²) is charge trapped within the first millisecond, or a difference between the device and the calculated line. Fresh-device sweeps start on the calculated line at the onset (Figures 7–9), which favors trapping within 1 ms.
 - *Extrapolation to zero deficit.* With the measured rates (0.17 MV/cm per decade at 25 V from 1 ms; 0.08 MV/cm per decade at 21 V from 5 ms), the deficit would reach zero at approximately 0.4 µs (25 V) and 0.1 µs (21 V). The data are therefore consistent with a current that starts on the calculated line and falls as charge is trapped. This extrapolation covers 3–5 decades of time and is not a measurement.
 
+**Long transient, 100 s.** A fourth fresh device was stepped from 15 V to 25 V with the MCSMU and sampled on a logarithmic time scale for 100 s (2 ms interval setting, 19 samples averaged per point, first point at 0.48 ms).
+
+| Time | J (A/cm²) | Field deficit (MV/cm) | Equivalent charge (cm⁻²) | Injected electrons (cm⁻²) |
+|---|---|---|---|---|
+| 0.48 ms | $2.0\times10^{-2}$ | 0.61 | $2.7\times10^{12}$ | $1.4\times10^{14}$ |
+| 0.1 s | $9.8\times10^{-4}$ | 0.94 | $4.2\times10^{12}$ | $1.6\times10^{15}$ |
+| 1.6 s | $1.6\times10^{-4}$ | 1.10 | $4.9\times10^{12}$ | $4.4\times10^{15}$ |
+| 12.6 s | $4.2\times10^{-5}$ | 1.22 | $5.4\times10^{12}$ | $9.4\times10^{15}$ |
+| 100 s | $1.3\times10^{-5}$ | 1.30 | $5.8\times10^{12}$ | $2.1\times10^{16}$ |
+
+- *No plateau.* The deficit grows over 5.3 decades of time. Its rate per decade decreases slowly: 0.15 MV/cm (5–50 ms), 0.14 (0.05–0.5 s), 0.13 (0.5–5 s), 0.11 (5–50 s) and 0.10 (10–100 s). The trapping slows, but the traps are far from full after 100 s.
+- *Agreement between devices.* From 5 ms to 2 s this device agrees with the two other 25 V devices within approximately 0.05 MV/cm.
+- *Why the growth is logarithmic.* Each trapped electron lowers the interface field, and the tunneling current falls exponentially with that field. If capture is proportional to the injected current, the charge then grows as the logarithm of time even for one type of trap. The rate per decade of time is at most $1/s$, where $s$ is the slope of the calculated line in decades per MV/cm. At 25 V the current range here gives $s \approx 4.5$–6, so the limit is 0.17–0.22 MV/cm per decade. The measured rate (0.10–0.15) is below that limit and falls with time. Capture therefore also slows because the available traps are being used up, or because the captured charge repels further electrons. A plateau appears only when the traps that this field can reach are full; this needs more than $5.8\times10^{12}$ cm⁻² at 25 V. The plateau region of the first data set (Section 3) reached approximately $10^{13}$ cm⁻² at 6 MV/cm.
+- *Current decay.* The same relation gives $J \propto t^{-n}$ with $n = s \cdot$(rate per decade) ≈ 0.6–0.7, which matches the measured exponent (0.56–0.66).
+
 **Consequences for the test design.** Each transient leaves charge that stays for minutes or longer. Transients at several voltages on one device are therefore not independent. A clean J–E curve at a fixed early time needs one fresh device for each voltage, or one fresh device with transients in increasing voltage order and the stored charge from each run taken into account. With the MCSMU and a base voltage, data are valid from 1 ms.
 
 ### 4.5 Temperature series (planned)
