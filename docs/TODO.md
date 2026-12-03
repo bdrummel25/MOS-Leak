@@ -14,7 +14,7 @@ Status key. `[ ]` is open. `[~]` has a first version that needs review. `[x]` is
 - [ ] Share of $J$ from each subband against $F_{ox}$.
 - [ ] Sensitivity of $J$ to $\Delta E_C$ and $m_{ox}$ over their literature ranges.
 - [~] Figure 3. Measured $J$ against $F_{ox}$ with the model (`scripts/fig03_JE_measured.py`). Needs `MEAS_DIR` for the raw data, which are not in the repository.
-- [~] Figure 4. Poole–Frenkel fit at low field, calculated Fowler–Nordheim line with a parameter band, and the equivalent trapped charge, for one sweep (R3C1_D9) (`scripts/fig04_trapped_charge.py`). Needs `MEAS_DIR`, the Figure 3 model cache and `figures/data/fig04_fn_band.csv`.
+- [~] Figure 4. Poole–Frenkel fit at low field and calculated Fowler–Nordheim line with a parameter band and field-deficit arrows, for one sweep (R3C1_D9) (`scripts/fig04_trapped_charge.py`). Needs `MEAS_DIR`, the Figure 3 model cache and `figures/data/fig04_fn_band.csv`.
 
 ## 2. Framework document
 
