@@ -98,15 +98,17 @@ def fig_r1(sw, md):
     ax.fill_between(Fg, lo, hi, color=blue, alpha=0.18, lw=0, zorder=1)
     ax.semilogy(md['Fc'], md['Jc'], color=blue, lw=1.5, zorder=2,
                 label=r'Calculated ($\Delta E_C$ ± 0.1 eV, $m_{\mathrm{ox}}$ ± 0.05 $m_0$)')
-    styles = [('1', ps.COLORS['ink'], '-', 1.1, 'First sweeps, 3 fresh devices, 2.25 V/s'),
-              ('3', ps.COLORS['ink'], '-', 1.1, None), ('7a', ps.COLORS['ink'], '-', 1.1, None),
-              ('4', '#00b894', '-', 1.4, 'First sweep, fresh device, 0.096 V/s'),
-              ('2', ps.COLORS['orange'], (0, (4, 1.5)), 1.4, 'Second sweep, same device, 2.25 V/s')]
+    styles = [('1', ps.COLORS['ink'], '-', 1.2, 'First sweep (2.25 V/s)'),
+              ('2', ps.COLORS['ink'], (0, (4, 1.5)), 1.2, 'Second sweep (2.25 V/s)'),
+              ('4', '#00b894', '-', 1.4, 'First sweep (0.096 V/s)')]
     for name, c, ls, lw, lab in styles:
         if name in sw:
             ax.semilogy(sw[name]['F'], sw[name]['J'], color=c, ls=ls, lw=lw, zorder=3, label=lab)
+    floor = sw['1']['noise'] / f3.AREA                    # rms noise of the first sweep below 9 V
+    ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
+    ax.text(5.45, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
     ax.set_xlim(2.0, 5.5)
-    ax.set_ylim(1e-8, 1e-1)
+    ax.set_ylim(1e-9, 1e-1)
     ax.set_xlabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
     ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     ax.xaxis.set_major_locator(MultipleLocator(0.5))
