@@ -36,7 +36,7 @@ GREEN = '#00b894'
 NOTE = 7.0                                                  # pt, annotation text
 
 # Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
-SWEEPS = [('5', '≈12 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
+SWEEPS = [('6', '≈22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
 # Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm), and
 # whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
@@ -90,8 +90,12 @@ def fig1(sw, md, ccs_dir, log):
     floor = sw[first]['noise'] / f3.AREA
     for key, rate, c in SWEEPS:
         if key in sw:
-            ax.semilogy(sw[key]['Fp'], np.clip(sw[key]['Jp'], floor, None), color=c, lw=1.2, zorder=3,
-                        label=f'Sweep, {rate}')
+            Fp, Jp = sw[key]['Fp'], sw[key]['Jp']
+            # Start after the last point within 3 standard deviations plus the size of the subtracted offset. The
+            # offset of the 0.5 V step sweep (-18 pA) drifts to zero near 12 V, so smaller currents are not reliable.
+            low = np.nonzero(Jp * f3.AREA <= 3 * sw[key]['noise'] + abs(sw[key]['off']))[0]
+            i0 = low[-1] if low.size else 0
+            ax.semilogy(Fp[i0:], np.clip(Jp[i0:], floor, None), color=c, lw=1.2, zorder=3, label=f'Sweep, {rate}')
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
     for fname, c, marks, dx, extrap in CC_RUNS:
