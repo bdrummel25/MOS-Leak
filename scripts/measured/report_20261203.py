@@ -124,9 +124,22 @@ def fig_r1(sw, md, tdir=None):
         orange = ps.COLORS['orange']
         ax.plot(Fcc, Jcc, ls='-', lw=0.8, marker='o', ms=2.2, color=orange, zorder=4,
                 label=f'Constant current ({I_set * 1e9:.0f} nA, {t[use][0] * 1e3:.0f} ms to {t[use][-1]:.0f} s)')
-        ax.annotate('', xy=(Fcc[-1], Jcc[-1] * 2.2), xytext=(Fcc[0], Jcc[0] * 2.2),
+        ax.annotate('', xy=(Fcc[-1], Jcc[-1] / 2.2), xytext=(Fcc[0], Jcc[0] / 2.2),
                     arrowprops=dict(arrowstyle='->', color=orange, lw=0.8, shrinkA=0, shrinkB=0))
-        ax.text(0.5 * (Fcc[0] + Fcc[-1]), Jcc[0] * 2.6, 'Time', fontsize=6, color=orange, ha='center', va='bottom')
+        ax.text(Fcc[-1] - 0.25, Jcc[0] / 2.6, 'Time', fontsize=6, color=orange, ha='center', va='top')
+        # Constant-voltage stress: the field from the gate voltage is fixed, the current falls as charge is trapped.
+        cv = read(os.path.join(tdir, 'cvs_25V.txt'))
+        Vset = float(np.median(cv['V1']))
+        okv = (cv['I1'] > 0) & (np.abs(cv['V1'] - Vset) < 0.01)
+        Fcv = np.full(okv.sum(), f3.to_field(Vset, md['m']) / 1e8)
+        Jcv = cv['I1'][okv] / f3.AREA
+        purple = '#7b3294'
+        ax.plot(Fcv, Jcv, ls='-', lw=0.8, marker='s', ms=1.2, color=purple, zorder=4,
+                label=f'Constant voltage ({Vset:.0f} V, {cv["Time"][okv][0] * 1e3:.1f} ms to {cv["Time"][okv][-1]:.0f} s)')
+        xa = Fcv[0] + 0.07
+        ax.annotate('', xy=(xa, Jcv[-1]), xytext=(xa, Jcv[0]),
+                    arrowprops=dict(arrowstyle='->', color=purple, lw=0.8, shrinkA=0, shrinkB=0))
+        ax.text(xa + 0.03, 3e-3, 'Time', fontsize=6, color=purple, ha='left', va='center', rotation=90)
     ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
     ax.text(4.96, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
     ax.set_xlim(2.0, 5.0)
