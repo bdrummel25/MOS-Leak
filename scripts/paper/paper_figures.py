@@ -198,7 +198,7 @@ def fig2(md, ccs_dir, log):
         ax.semilogx(tc, Fch, color=c, lw=1.0, ls=(0, (1, 1.2)), zorder=2)
         keep(f'fig2_charging_{lab}', t_s=tc, F_axis_MVcm=Fch, trap_free_F_MVcm=[F0], trap_free_V_V=[V0], t_on_s=[t_on])
         ax.plot(t_on, F0, ls='none', marker='o', ms=3.5, mfc='white', mec=c, mew=1.0, zorder=5)
-        ax.hlines(F0, t_on, t_range[1], color=c, lw=1.0, ls=(0, (4, 2)), zorder=2)
+        ax.hlines(F0, t_range[0], t_on, color=c, lw=1.0, ls=(0, (4, 2)), zorder=2)
         path = os.path.join(ccs_dir, fname)
         have = bool(ccs_dir) and os.path.exists(path)
         if have:
@@ -209,6 +209,9 @@ def fig2(md, ccs_dir, log):
             gap = np.where(tm[1:] / tm[:-1] > 8)[0] + 1
             tm, Fm = np.insert(tm, gap, np.nan), np.insert(Fm, gap, np.nan)
             ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, markevery=2, zorder=4)
+            fin = np.isfinite(Fm)
+            ax.text(tm[fin][-1] * 1.4, Fm[fin][-1], lab, fontsize=NOTE, fontweight='bold', color=c, ha='left',
+                    va='center', zorder=6)
             keep(f'fig2_measured_{lab}', t_s=d['Time'][ok], V_G_V=d['V1'][ok], F_axis_MVcm=Fm[np.isfinite(Fm)])
         log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}, V_FB shift {dv:+.2f} V')
     ax.set_xlim(*t_range)
@@ -218,12 +221,11 @@ def fig2(md, ccs_dir, log):
     log_axis(ax.xaxis, minor=False)
     ax.yaxis.set_major_locator(MultipleLocator(1))
     ax.yaxis.set_minor_locator(MultipleLocator(0.2))
-    cur = [Line2D([], [], color=c, lw=2.0, label=lab) for (_, _, lab), c in zip(RUNS, RUN_COLORS)][::-1]
     sty = [Line2D([], [], color=INK, lw=1.2, marker='o', ms=1.8, label='Measured'),
            Line2D([], [], color=INK, lw=1.0, ls=(0, (4, 2)), label='Trap-free field'),
            Line2D([], [], color=INK, lw=1.0, ls=(0, (1, 1.2)), label=f'Charging, {C_GATE * 1e12:.0f} pF'),
            Line2D([], [], ls='none', marker='o', ms=3.5, mfc='white', mec=INK, mew=1.0, label='$t = CV_0/I$')]
-    ax.legend(handles=cur + sty, ncol=2, loc='lower right', fontsize=NOTE, handlelength=1.5, handletextpad=0.5,
+    ax.legend(handles=sty, ncol=1, loc='lower right', fontsize=NOTE, handlelength=1.5, handletextpad=0.5,
               borderaxespad=0.3, labelspacing=0.35, columnspacing=0.8)
     fig.tight_layout(pad=0.2)
     ps.save(fig, 'paper/fig2_ccs_onset')

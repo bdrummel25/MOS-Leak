@@ -15,8 +15,8 @@ circles give the time since the start of the current, at 10 ms, 1 s, 10 s, 100 s
 The instrument offset of each sweep is subtracted.
 
 **FIG. 2.** Field from the gate voltage against time for constant-current stress at the currents shown, one fresh
-device per current, 300 K. The color darkens with the current and matches Fig. 1. Solid lines: measured, with a point on every second sample. Three devices use their own flat-band voltage, as in Fig. 1. Their fields, charging lines and onset times use $V_G + 1.85$ V (1 nA), $V_G + 0.65$ V (1 µA) and $V_G - 0.25$ V (100 nA).
-The 1 µA run has no sample between 0.47 ms and 4.5 ms, so its first point is not joined to the others. Dashed lines: calculated trap-free field, at which the
+device per current, 300 K. The color darkens with the current and matches Fig. 1. The current is written at the end of each measured line. Solid lines: measured, with a point on every second sample. Three devices use their own flat-band voltage, as in Fig. 1. Their fields, charging lines and onset times use $V_G + 1.85$ V (1 nA), $V_G + 0.65$ V (1 µA) and $V_G - 0.25$ V (100 nA).
+The 1 µA run has no sample between 0.47 ms and 4.5 ms, so its first point is not joined to the others. Dashed lines: calculated trap-free field, drawn from the left axis to the onset time. At this field the
 calculated Fowler–Nordheim current (Fig. 1) equals the set current. Dotted lines: charging of a 78 pF gate capacitance
 by the set current, $V_G = It/C$. Open circles: onset time $t = CV_0/I$ at which the charging reaches the trap-free
 voltage $V_0$. After the onset the tunneling current carries the set current, and any further rise of the field is the
