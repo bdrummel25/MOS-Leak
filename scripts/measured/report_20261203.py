@@ -60,9 +60,10 @@ def load_sweeps(folder, md):
     for f in glob.glob(os.path.join(folder, 'I_V Sweep_*.txt')):
         if f.endswith('-s.txt'):
             continue
-        name = os.path.basename(f)[len('I_V Sweep_'):].split('_12_3')[0]
+        name = os.path.basename(f)[len('I_V Sweep_'):].split('_')[0]
         d = read(f)
-        V, I, t = d['V1'], d['I1'], d['Time']
+        V, I = d['V1'], d['I1']
+        t = d['Time'] if 'Time' in d else np.full(V.shape, np.nan)   # some exports have no Time column
         drop = np.nonzero(np.diff(V) < -1.0)[0]
         k = drop[0] + 1 if drop.size else len(V)
         broke = bool(drop.size)
@@ -76,7 +77,7 @@ def load_sweeps(folder, md):
         Fp = f3.to_field(V[start:], md['m']) / 1e8
         Jp = np.clip(I[start:], noise, None) / f3.AREA
         out[name] = dict(V=V, I=I, t=t, off=off, noise=noise, broke=broke, V_end=V[-1], I_end=I[-1], Fp=Fp, Jp=Jp,
-                         rate=0.05 / np.median(np.diff(t)), F=f3.to_field(V[keep], md['m']) / 1e8,
+                         rate=np.median(np.diff(V)) / np.median(np.diff(t)), F=f3.to_field(V[keep], md['m']) / 1e8,
                          J=I[keep] / f3.AREA, Ik=I[keep], Vk=V[keep])
     return out
 

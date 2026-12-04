@@ -86,7 +86,7 @@ def fig1(sw, md, ccs_dir, log):
     hi = np.exp(np.interp(Fg, md['band']['high'][0], np.log(md['band']['high'][1]), left=np.nan, right=np.log(1e4)))
     ax.fill_between(Fg, lo, hi, color=BLUE, alpha=0.18, lw=0, zorder=1)
     ax.semilogy(md['Fc'], md['Jc'], color=BLUE, lw=1.5, zorder=2, label='Fowler–Nordheim simulation')
-    first = next(k for k, _, _ in SWEEPS if k in sw)
+    first = '1' if '1' in sw else next(k for k, _, _ in SWEEPS if k in sw)
     floor = sw[first]['noise'] / f3.AREA
     for key, rate, c in SWEEPS:
         if key in sw:
