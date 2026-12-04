@@ -67,7 +67,7 @@ The target journal is J. Appl. Phys. or a journal with a similar format.
    - The relation to Bisi et al., Gonçalez Filho et al. (2026) and Schroeder (2015). Put the onset of Bisi et al. on the simulation after the V_FB and ψ_S correction. Show that the textbook fit of Gonçalez Filho et al. (m_T = 0.18 m₀) gives the same current as the simulation with m_ox = 0.35 m₀.
    - Field-dependent capture at more than about 3.2 MV/cm.
    - Residual difference: the 22 V/s sweep is above the simulation below about 2.4 MV/cm. This is inside the parameter band.
-   - Device-to-device V_FB: the 1 nA device has a flat-band voltage 1.85 V lower than 1.86 V. The 1 µA device has a flat-band voltage 0.45 V lower. With its own V_FB, each line is right of the simulation. State how V_FB was measured for each device, and check V_FB on the 10 nA and 100 nA devices.
+   - Device-to-device V_FB: relative to 1.86 V, the flat-band voltage is 1.85 V lower on the 1 nA device, 0.65 V lower on the 1 µA device and 0.25 V higher on the 100 nA device. With its own V_FB, each line is right of the simulation. State how V_FB was measured for each device, and check V_FB on the 10 nA device.
    - Limitations: device count, and no temperature series.
 7. **Conclusions.**
 
