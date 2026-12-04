@@ -35,8 +35,8 @@ INK, BLUE, ORANGE, GRAY = ps.COLORS['ink'], ps.COLORS['blue'], ps.COLORS['orange
 GREEN = '#00b894'
 NOTE = 7.0                                                  # pt, annotation text
 
-# Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
-SWEEPS = [('7', '22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
+# Sweeps: file name key, ramp rate label, line style. All sweeps are drawn in INK.
+SWEEPS = [('7', '22 V/s', '-'), ('1', '2.25 V/s', (0, (4, 1.5))), ('4', '0.096 V/s', (0, (1, 1.2)))]
 
 # Constant-current runs on Figure 1: file, color, label sides (time in s: 'above' or 'below'; other marks alternate,
 # starting above), label shifts (MV/cm), and the end of the fit window (s) for the extrapolation to CC_EXTRAP_FROM before the first
@@ -46,14 +46,14 @@ SWEEPS = [('7', '22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s',
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
 CC_MARKS = [1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
-    ('ccs_1uA.txt', '#7f2704', {1e-3: 'above', 1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'above'},
+    ('ccs_1uA.txt', '#7f2704', {1e-3: 'above', 1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'below'},
      {1e-3: -0.16, 1e-2: 0.02, 0.1: 0.10}, 45e-3),
     ('ccs_100nA.txt', '#d94801', {1e-3: 'below', 1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below',
                                   'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, 0.1),
     ('ccs_10nA.txt', '#fd8d3c', {1e-3: 'above', 1e-2: 'below', 0.1: 'above', 1.0: 'below', 10.0: 'below',
                                  100.0: 'below', 1000.0: 'below'},
      {1e-3: -0.13, 1e-2: -0.14, 0.1: 0.09, 1.0: -0.03, 10.0: 0.03}, 1.6),
-    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'above', 1000.0: 'below'}, {100.0: 0.09}, None),
+    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'below', 1000.0: 'below'}, {10.0: -0.07, 100.0: 0.02, 1000.0: 0.04}, None),
 ]
 CC_EXTRAP_FROM = 1e-3            # s
 
@@ -112,14 +112,15 @@ def fig1(sw, md, ccs_dir, log):
     ax.semilogy(md['Fc'], md['Jc'], color=BLUE, lw=1.5, zorder=2, label='Fowler–Nordheim simulation')
     first = '1' if '1' in sw else next(k for k, _, _ in SWEEPS if k in sw)
     floor = sw[first]['noise'] / f3.AREA
-    for key, rate, c in SWEEPS:
+    for key, rate, sty in SWEEPS:
         if key in sw:
             Fp, Jp = sw[key]['Fp'], sw[key]['Jp']
             # Start after the last point within 3 standard deviations plus the size of the subtracted offset. The
             # offset of the 0.5 V step sweep (-18 pA) drifts to zero near 12 V, so smaller currents are not reliable.
             low = np.nonzero(Jp * f3.AREA <= 3 * sw[key]['noise'] + abs(sw[key]['off']))[0]
             i0 = low[-1] if low.size else 0
-            ax.semilogy(Fp[i0:], np.clip(Jp[i0:], floor, None), color=c, lw=1.2, zorder=3, label=f'Sweep, {rate}')
+            ax.semilogy(Fp[i0:], np.clip(Jp[i0:], floor, None), color=INK, ls=sty, lw=1.2, zorder=3,
+                        label=f'Sweep, {rate}')
             keep(f'fig1_sweep_{rate}', F_axis_MVcm=Fp[i0:], J_Acm2=Jp[i0:])
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
@@ -145,7 +146,9 @@ def fig1(sw, md, ccs_dir, log):
             note = (f'extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms to {fit_to * 1e3:.0f} ms, '
                     f'F at {CC_EXTRAP_FROM * 1e3:.0f} ms {Fe[0]:.3f} MV/cm')
         lab = f'{I_set * 1e9:.0f} nA' if I_set < 1e-6 else f'{I_set * 1e6:.0f} µA'
-        ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4, label=f'Constant current, {lab}')
+        ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4)
+        ax.text(Fall[-1], Jcc * 1.6, lab, fontsize=NOTE, fontweight='bold', color=c, ha='right', va='bottom', zorder=6,
+                bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
         keep(f'fig1_constant_current_{lab}', t_s=tall, F_axis_MVcm=Fall, J_Acm2=np.full(Fall.shape, Jcc),
              extrapolated=(tall < tc[0]).astype(float))
         marks = [(tm, sides.get(tm)) for tm in CC_MARKS if tall[0] <= tm <= tall[-1] * 1.001]
@@ -170,7 +173,10 @@ def fig1(sw, md, ccs_dir, log):
     ax.xaxis.set_major_locator(MultipleLocator(0.5))
     ax.xaxis.set_minor_locator(MultipleLocator(0.1))
     log_axis(ax.yaxis)
-    ax.legend(loc='lower right', fontsize=NOTE, handlelength=2.0, borderaxespad=0.3, labelspacing=0.3, frameon=True,
+    handles, labels = ax.get_legend_handles_labels()
+    handles.append(Line2D([], [], color='#d94801', lw=1.4, marker='o', ms=3.2, mfc='white', mec='#d94801', mew=0.9))
+    labels.append('Constant current,\nmarked with time')
+    ax.legend(handles, labels, loc='lower right', fontsize=NOTE, handlelength=2.0, borderaxespad=0.3, labelspacing=0.3, frameon=True,
               facecolor='white', edgecolor='none', framealpha=1.0)
     fig.tight_layout(pad=0.2)
     ps.save(fig, 'paper/fig1_JE')
