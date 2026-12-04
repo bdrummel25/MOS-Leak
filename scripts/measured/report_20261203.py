@@ -91,8 +91,11 @@ def at_current(s, md, I0):
     return V, F, F - Fi
 
 
-CC_MARKS = [(0.018, True), (10.0, False), (80.0, False)]                 # time (s), label above the line
-CV_MARKS = [6e-4, 1e-2, 10.0, 100.0]                                     # time (s)
+CC_MARKS = [(1e-3, 'below'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]  # time (s), label side
+CC_LABEL_DX = {1.0: 0.06}  # MV/cm, label shift that keeps the 1 s label off the sweep curve
+CV_MARKS = [(1e-3, 'left'), (1e-2, 'left'), (1.0, 'above'), (10.0, 'left'), (100.0, 'left')]     # time (s), label side
+CC_EXTRAP_FROM = 1e-3      # s, start of the extrapolated constant-current line
+CC_FIT_TO = 0.1            # s, end of the early window used for the extrapolation
 
 
 def fig_r1(sw, md, tdir=None):
@@ -105,7 +108,7 @@ def fig_r1(sw, md, tdir=None):
     lo = np.exp(np.interp(Fg, md['band']['low'][0], np.log(md['band']['low'][1]), left=np.nan, right=np.nan))
     hi = np.exp(np.interp(Fg, md['band']['high'][0], np.log(md['band']['high'][1]), left=np.nan, right=np.log(1e4)))
     ax.fill_between(Fg, lo, hi, color=blue, alpha=0.18, lw=0, zorder=1)
-    ax.semilogy(md['Fc'], md['Jc'], color=blue, lw=1.5, zorder=2, label='Calculated')
+    ax.semilogy(md['Fc'], md['Jc'], color=blue, lw=1.5, zorder=2, label='Fowler–Nordheim Simulation')
     styles = [('1', ps.COLORS['ink'], '-', 1.2, 'Sweep, 2.25 V/s'),
               ('4', '#00b894', '-', 1.4, 'Sweep, 0.096 V/s')]
     floor = sw['1']['noise'] / f3.AREA                    # rms noise of the first sweep below 9 V
@@ -130,12 +133,26 @@ def fig_r1(sw, md, tdir=None):
         orange = ps.COLORS['orange']
         ax.plot(Fcc, np.full(Fcc.shape, Jcc), ls='-', lw=1.4, color=orange, zorder=4,
                 label=f'Constant current, {I_set * 1e9:.0f} nA')
-        for tm, above in CC_MARKS:
-            tm = min(max(tm, tc[0]), tc[-1])
-            fm = float(np.interp(np.log(tm), np.log(tc), Fcc))
+        # Extrapolation to earlier times: the voltage above the trap-free value, V_G - V_0, follows a power law of time
+        # in the first data (fit up to CC_FIT_TO), so it goes to V_0 as t goes to 0.
+        F0 = float(np.interp(np.log(Jcc), np.log(md['Jc']), md['Fc']))
+        V0 = float(np.interp(F0, md['FG'], md['VG']))
+        early = tc <= CC_FIT_TO
+        n_cc, lnA = np.polyfit(np.log(tc[early]), np.log(V[use][early] - V0), 1)
+        te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
+        Fe = f3.to_field(V0 + np.exp(lnA) * te ** n_cc, md['m']) / 1e8
+        ax.plot(Fe, np.full(Fe.shape, Jcc), ls=(0, (2, 1.2)), lw=1.4, color=orange, zorder=4)
+        tcc = np.concatenate([te[:-1], tc])
+        Fall = np.concatenate([Fe[:-1], Fcc])
+        for tm, side in CC_MARKS:
+            fm = float(np.interp(np.log(tm), np.log(tcc), Fall))
             ax.plot(fm, Jcc, ls='none', marker='o', ms=3.0, mfc='white', mec=orange, mew=0.9, zorder=5)
-            ax.text(fm, Jcc * (1.9 if above else 1 / 1.9), tlabel(tm), fontsize=5.5, color=orange, ha='center',
-                    va='bottom' if above else 'top', zorder=6)
+            up = side == 'above'
+            ax.text(fm + CC_LABEL_DX.get(tm, 0.0), Jcc * (1.5 if up else 1 / 1.7), tlabel(tm), fontsize=5.5, color=orange, ha='center',
+                    va='bottom' if up else 'top', zorder=6,
+                    bbox=dict(facecolor='white', edgecolor='none', pad=0.3, alpha=0.85))
+        print(f'CCS extrapolation: V0 {V0:.2f} V, V-V0 ~ t^{n_cc:.2f} (fit {tc[0]*1e3:.0f} ms to {CC_FIT_TO} s), '
+              f'F at {CC_EXTRAP_FROM*1e3:.0f} ms {Fe[0]:.3f} MV/cm, V {V0 + np.exp(lnA) * CC_EXTRAP_FROM ** n_cc:.2f} V')
         # Constant-voltage stress: the field from the gate voltage is fixed, the current falls as charge is trapped.
         cv = read(os.path.join(tdir, 'cvs_25V.txt'))
         Vset = float(np.median(cv['V1']))
@@ -146,15 +163,16 @@ def fig_r1(sw, md, tdir=None):
         purple = '#7b3294'
         ax.plot(np.full(Jcv.shape, Fcv), Jcv, ls='-', lw=1.4, color=purple, zorder=4,
                 label=f'Constant voltage, {Vset:.0f} V')
-        for tm in CV_MARKS:
+        for tm, side in CV_MARKS:
             tm = min(max(tm, tv[0]), tv[-1])
             jm = float(np.exp(np.interp(np.log(tm), np.log(tv), np.log(Jcv))))
             ax.plot(Fcv, jm, ls='none', marker='s', ms=3.0, mfc='white', mec=purple, mew=0.9, zorder=5)
-            ax.text(Fcv - 0.05, jm, tlabel(tm) if tm >= 1e-3 else f'{tm * 1e3:.1f} ms', fontsize=5.5,
-                    color=purple, ha='right', va='center', zorder=6,
+            x, y, ha, va = ((Fcv - 0.05, jm, 'right', 'center') if side == 'left'
+                            else (Fcv + 0.04, jm * 1.25, 'left', 'bottom'))
+            ax.text(x, y, tlabel(tm), fontsize=5.5, color=purple, ha=ha, va=va, zorder=6,
                     bbox=dict(facecolor='white', edgecolor='none', pad=0.3, alpha=0.85))
     ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
-    ax.text(4.96, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
+    ax.text(2.62, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='left', va='bottom')
     ax.set_xlim(2.0, 5.0)
     ax.set_ylim(1e-9, 1e-1)
     ax.set_xlabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
@@ -164,7 +182,7 @@ def fig_r1(sw, md, tdir=None):
     ax.yaxis.set_major_locator(LogLocator(base=10, numticks=20))
     ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=100))
     ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.legend(loc='upper left', fontsize=6.0, handlelength=2.2, borderaxespad=0.4, labelspacing=0.3,
+    ax.legend(loc='lower right', fontsize=6.0, handlelength=2.2, borderaxespad=0.4, labelspacing=0.3,
               framealpha=0.9, facecolor='white', frameon=True, edgecolor='none')
     fig.tight_layout(pad=0.3)
     ps.save(fig, 'report_20261203/figR1_iv_sweeps')
