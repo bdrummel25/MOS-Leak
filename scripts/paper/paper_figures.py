@@ -53,9 +53,13 @@ CC_RUNS = [
     ('ccs_10nA.txt', '#fd8d3c', {1e-3: 'above', 1e-2: 'below', 0.1: 'above', 1.0: 'below', 10.0: 'below',
                                  100.0: 'below', 1000.0: 'below'},
      {1e-3: -0.13, 1e-2: -0.14, 0.1: 0.09, 1.0: -0.03, 10.0: 0.03}, 1.6),
-    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'below', 1000.0: 'below'}, {10.0: -0.07, 100.0: 0.02, 1000.0: 0.04}, None),
+    ('ccs_1nA.txt', '#fdae6b', {1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below', 100.0: 'below',
+                                1000.0: 'below'}, {1e-2: -0.08, 0.1: -0.10, 1.0: 0.07, 10.0: -0.07, 100.0: 0.03, 1000.0: 0.08}, 16.0),
 ]
 CC_EXTRAP_FROM = 1e-2            # s; every line starts here, measured or extrapolated
+# Flat-band voltage of a device minus the V_FB used for the field (1.86 V), from the C-V of that device. The field of
+# such a device at gate voltage V_G equals the model field at V_G - shift.
+VFB_SHIFT = {'ccs_1nA.txt': -1.85}   # V
 
 # Figure 2.
 C_GATE = 78e-12                   # F
@@ -134,6 +138,7 @@ def fig1(sw, md, ccs_dir, log):
         t, V = cc['Time'], cc['V1']
         I_set = float(np.median(cc['I1']))
         use = (CC_C * np.gradient(V, t) / I_set < 0.2) & (V > 15) & (t >= CC_EXTRAP_FROM)
+        V = V - VFB_SHIFT.get(fname, 0.0)
         tc, Vc = t[use], V[use]
         Fcc = f3.to_field(Vc, md['m']) / 1e8
         Jcc = I_set / f3.AREA
@@ -177,7 +182,7 @@ def fig1(sw, md, ccs_dir, log):
     log_axis(ax.yaxis)
     handles, labels = ax.get_legend_handles_labels()
     handles.append(Line2D([], [], color='#d94801', lw=1.4, marker='o', ms=3.2, mfc='white', mec='#d94801', mew=0.9))
-    labels.append('I–V–t (constant current),\nmarked with time')
+    labels.append('I–V–t (constant current)')
     ax.legend(handles, labels, loc='lower right', fontsize=NOTE, handlelength=2.0, borderaxespad=0.3, labelspacing=0.3, frameon=True,
               facecolor='white', edgecolor='none', framealpha=1.0)
     fig.tight_layout(pad=0.2)
@@ -192,9 +197,10 @@ def fig2(md, ccs_dir, log):
     log.append('Current, trap-free field (MV/cm), trap-free V_G (V), onset time C V_0 / I (s), file')
     for (I, fname, lab), c in zip(RUNS, RUN_COLORS):
         F0, V0 = trap_free(I, md)
-        t_on = C_GATE * V0 / I
+        dv = VFB_SHIFT.get(fname, 0.0)
+        t_on = C_GATE * (V0 + dv) / I
         tc = np.logspace(np.log10(t_range[0]), np.log10(t_on), 200)
-        Fch = np.clip(f3.to_field(I * tc / C_GATE, md['m']) / 1e8, 0, None)
+        Fch = np.clip(f3.to_field(I * tc / C_GATE - dv, md['m']) / 1e8, 0, None)
         ax.semilogx(tc, Fch, color=c, lw=1.0, ls=(0, (1, 1.2)), zorder=2)
         keep(f'fig2_charging_{lab}', t_s=tc, F_axis_MVcm=Fch, trap_free_F_MVcm=[F0], trap_free_V_V=[V0], t_on_s=[t_on])
         ax.plot(t_on, F0, ls='none', marker='o', ms=3.5, mfc='white', mec=c, mew=1.0, zorder=5)
@@ -204,13 +210,13 @@ def fig2(md, ccs_dir, log):
         if have:
             d = read(path)
             ok = d['Time'] > 0
-            tm, Fm = d['Time'][ok], np.clip(f3.to_field(d['V1'][ok], md['m']) / 1e8, 0, None)
+            tm, Fm = d['Time'][ok], np.clip(f3.to_field(d['V1'][ok] - dv, md['m']) / 1e8, 0, None)
             # No line across a sampling gap (time ratio > 8): the 1 µA run has no point during its charging ramp.
             gap = np.where(tm[1:] / tm[:-1] > 8)[0] + 1
             tm, Fm = np.insert(tm, gap, np.nan), np.insert(Fm, gap, np.nan)
             ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, zorder=4)
             keep(f'fig2_measured_{lab}', t_s=d['Time'][ok], V_G_V=d['V1'][ok], F_axis_MVcm=Fm[np.isfinite(Fm)])
-        log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}')
+        log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}, V_FB shift {dv:+.2f} V')
     ax.set_xlim(*t_range)
     ax.set_ylim(0, 5.2)
     ax.set_xlabel('Time after the start of the current (s)')
