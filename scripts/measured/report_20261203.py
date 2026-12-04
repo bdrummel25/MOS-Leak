@@ -70,7 +70,12 @@ def load_sweeps(folder, md):
         I, off = f3.remove_offset(V, I)
         noise = float(np.std(I[V <= 9]))
         keep = (I > 10 * max(noise, 3e-12)) & (V > f3.V_FB)
-        out[name] = dict(V=V, I=I, t=t, off=off, noise=noise, broke=broke, V_end=V[-1], I_end=I[-1],
+        # Plotted part: from the last point at or below the noise floor onward, so the curve rises out of the floor.
+        below = np.nonzero((I <= noise) & (V > f3.V_FB))[0]
+        start = below[-1] if below.size else 0
+        Fp = f3.to_field(V[start:], md['m']) / 1e8
+        Jp = np.clip(I[start:], noise, None) / f3.AREA
+        out[name] = dict(V=V, I=I, t=t, off=off, noise=noise, broke=broke, V_end=V[-1], I_end=I[-1], Fp=Fp, Jp=Jp,
                          rate=0.05 / np.median(np.diff(t)), F=f3.to_field(V[keep], md['m']) / 1e8,
                          J=I[keep] / f3.AREA, Ik=I[keep], Vk=V[keep])
     return out
@@ -101,10 +106,11 @@ def fig_r1(sw, md):
     styles = [('1', ps.COLORS['ink'], '-', 1.2, 'First sweep (2.25 V/s)'),
               ('2', ps.COLORS['ink'], (0, (4, 1.5)), 1.2, 'Second sweep (2.25 V/s)'),
               ('4', '#00b894', '-', 1.4, 'First sweep (0.096 V/s)')]
+    floor = sw['1']['noise'] / f3.AREA                    # rms noise of the first sweep below 9 V
     for name, c, ls, lw, lab in styles:
         if name in sw:
-            ax.semilogy(sw[name]['F'], sw[name]['J'], color=c, ls=ls, lw=lw, zorder=3, label=lab)
-    floor = sw['1']['noise'] / f3.AREA                    # rms noise of the first sweep below 9 V
+            ax.semilogy(sw[name]['Fp'], np.clip(sw[name]['Jp'], floor, None), color=c, ls=ls, lw=lw, zorder=3,
+                        label=lab)
     ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
     ax.text(5.45, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
     ax.set_xlim(2.0, 5.5)
