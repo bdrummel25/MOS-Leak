@@ -1,7 +1,7 @@
 """Publication figures (J. Appl. Phys. format: 3.37 in single column, 8 pt text, vector PDF and 600 dpi PNG).
 
 Figure 1: J against the field from the gate voltage. Calculated Fowler-Nordheim line with its parameter band, first
-    I-V sweeps on fresh devices at several ramp rates, and the 100 nA constant-current run with time marks.
+    I-V sweeps on fresh devices at several ramp rates, and constant-current runs with time marks (CC_RUNS).
 Figure 2: field from the gate voltage against time for constant-current runs at several currents, with the calculated
     trap-free field and the ideal charging of the gate capacitance for each current.
 
@@ -38,18 +38,23 @@ NOTE = 7.0                                                  # pt, annotation tex
 # Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
 SWEEPS = [('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
-# Constant-current run on Figure 1.
-CC_FILE = 'ccs_100nA.txt'
+# Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm), and
+# whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
-CC_MARKS = [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]
-CC_LABEL_DX = {1.0: 0.07, 0.1: 0.05}         # MV/cm, keeps the 1 s label off the sweep curve
+CC_RUNS = [
+    ('ccs_100nA.txt', '#d94801',
+     [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')],
+     {1.0: 0.07, 0.1: 0.05}, True),
+    ('ccs_10nA.txt', '#fd8d3c',
+     [(10.0, 'below'), (100.0, 'below'), (1000.0, 'below')], {}, False),
+]
 CC_EXTRAP_FROM, CC_FIT_TO = 1e-3, 0.1   # s; extrapolation V_G - V_0 ~ t^n fitted up to CC_FIT_TO
 
 # Figure 2.
 C_GATE = 78e-12                   # F
 RUNS = [(1e-9, 'ccs_1nA.txt', '1 nA'), (1e-8, 'ccs_10nA.txt', '10 nA'),
         (1e-7, 'ccs_100nA.txt', '100 nA'), (1e-6, 'ccs_1uA.txt', '1 µA')]
-RUN_COLORS = ['#9ecae1', '#4292c6', '#08519c', '#08306b']   # one hue, light to dark with current
+RUN_COLORS = ['#fdae6b', '#fd8d3c', '#d94801', '#7f2704']   # one hue, light to dark with current; same as Fig. 1
 
 OUT = os.path.join(ps.OUT, 'paper')
 
@@ -86,8 +91,10 @@ def fig1(sw, md, ccs_dir, log):
                         label=f'Sweep, {rate}')
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
-    path = os.path.join(ccs_dir, CC_FILE)
-    if ccs_dir and os.path.exists(path):
+    for fname, c, marks, dx, extrap in CC_RUNS:
+        path = os.path.join(ccs_dir, fname)
+        if not (ccs_dir and os.path.exists(path)):
+            continue
         cc = read(path)
         t, V = cc['Time'], cc['V1']
         I_set = float(np.median(cc['I1']))
@@ -96,23 +103,26 @@ def fig1(sw, md, ccs_dir, log):
         Fcc = f3.to_field(Vc, md['m']) / 1e8
         Jcc = I_set / f3.AREA
         F0, V0 = trap_free(I_set, md)
-        early = tc <= CC_FIT_TO
-        n, lnA = np.polyfit(np.log(tc[early]), np.log(Vc[early] - V0), 1)
-        te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
-        Fe = f3.to_field(V0 + np.exp(lnA) * te ** n, md['m']) / 1e8
-        tall, Fall = np.concatenate([te[:-1], tc]), np.concatenate([Fe[:-1], Fcc])
-        ax.plot(Fall, np.full(Fall.shape, Jcc), color=ORANGE, lw=1.4, zorder=4,
-                label=f'Constant current, {I_set * 1e9:.0f} nA')
-        for tm, side in CC_MARKS:
+        tall, Fall, note = tc, Fcc, 'no extrapolation'
+        if extrap:
+            early = tc <= CC_FIT_TO
+            n, lnA = np.polyfit(np.log(tc[early]), np.log(Vc[early] - V0), 1)
+            te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
+            Fe = f3.to_field(V0 + np.exp(lnA) * te ** n, md['m']) / 1e8
+            tall, Fall = np.concatenate([te[:-1], tc]), np.concatenate([Fe[:-1], Fcc])
+            note = (f'extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms to {CC_FIT_TO} s, '
+                    f'F at {CC_EXTRAP_FROM * 1e3:.0f} ms {Fe[0]:.3f} MV/cm')
+        lab = f'{I_set * 1e9:.0f} nA' if I_set < 1e-6 else f'{I_set * 1e6:.0f} µA'
+        ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4, label=f'Constant current, {lab}')
+        for tm, side in marks:
             fm = float(np.interp(np.log(tm), np.log(tall), Fall))
-            ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=ORANGE, mew=0.9, zorder=5)
+            ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=c, mew=0.9, zorder=5)
             up = side == 'above'
-            ax.text(fm + CC_LABEL_DX.get(tm, 0.0), Jcc * (1.6 if up else 1 / 1.75), tlabel(tm), fontsize=NOTE,
-                    color=ORANGE, ha='center', va='bottom' if up else 'top', zorder=6,
+            ax.text(fm + dx.get(tm, 0.0), Jcc * (1.6 if up else 1 / 1.75), tlabel(tm), fontsize=NOTE,
+                    color=c, ha='center', va='bottom' if up else 'top', zorder=6,
                     bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
-        log.append(f'Constant current {I_set * 1e9:.0f} nA: first valid point {tc[0] * 1e3:.1f} ms, '
-                   f'V_0 {V0:.2f} V ({F0:.3f} MV/cm), extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms '
-                   f'to {CC_FIT_TO} s, F at 1 ms {Fe[0]:.3f} MV/cm, F at end {Fcc[-1]:.3f} MV/cm ({tc[-1]:.0f} s)')
+        log.append(f'Constant current {lab}: first valid point {tc[0] * 1e3:.1f} ms at {Fcc[0]:.3f} MV/cm, '
+                   f'V_0 {V0:.2f} V ({F0:.3f} MV/cm), {note}, F at end {Fcc[-1]:.3f} MV/cm ({tc[-1]:.0f} s)')
 
     ax.axhline(floor, color=GRAY, lw=0.8, ls=(0, (1, 2)), alpha=0.8, zorder=1)
     ax.text(2.62, floor * 1.3, 'Noise floor', fontsize=NOTE, color=GRAY, ha='left', va='bottom')
