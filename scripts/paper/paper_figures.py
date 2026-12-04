@@ -39,20 +39,23 @@ NOTE = 7.0                                                  # pt, annotation tex
 SWEEPS = [('7', '22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
 # Constant-current runs on Figure 1: file, color, label sides (time in s: 'above' or 'below'; other marks alternate,
-# starting above), label shifts (MV/cm), and whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
+# starting above), label shifts (MV/cm), and the end of the fit window (s) for the extrapolation to CC_EXTRAP_FROM before the first
+# valid point (None: no extrapolation). The fit is V_G - V_0 ~ t^n from the first valid point to the end of the window.
 # Each line is marked at the times in CC_MARKS that it covers. A line that ends before 1000 s is also marked at its end,
 # rounded to the nearest second.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
 CC_MARKS = [1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
-    ('ccs_1uA.txt', '#7f2704', {1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'above'},
-     {1e-2: -0.05, 0.1: 0.05}, False),
+    ('ccs_1uA.txt', '#7f2704', {1e-3: 'above', 1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'above'},
+     {1e-3: -0.16, 1e-2: 0.02, 0.1: 0.10}, 45e-3),
     ('ccs_100nA.txt', '#d94801', {1e-3: 'below', 1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below',
-                                  'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, True),
-    ('ccs_10nA.txt', '#fd8d3c', {1.0: 'above', 10.0: 'below', 100.0: 'below', 1000.0: 'below'}, {}, False),
-    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'above', 1000.0: 'below'}, {}, False),
+                                  'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, 0.1),
+    ('ccs_10nA.txt', '#fd8d3c', {1e-3: 'above', 1e-2: 'below', 0.1: 'above', 1.0: 'below', 10.0: 'below',
+                                 100.0: 'below', 1000.0: 'below'},
+     {1e-3: -0.13, 1e-2: -0.14, 0.1: 0.09, 1.0: -0.03, 10.0: 0.03}, 1.6),
+    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'above', 1000.0: 'below'}, {100.0: 0.09}, None),
 ]
-CC_EXTRAP_FROM, CC_FIT_TO = 1e-3, 0.1   # s; extrapolation V_G - V_0 ~ t^n fitted up to CC_FIT_TO
+CC_EXTRAP_FROM = 1e-3            # s
 
 # Figure 2.
 C_GATE = 78e-12                   # F
@@ -120,7 +123,7 @@ def fig1(sw, md, ccs_dir, log):
             keep(f'fig1_sweep_{rate}', F_axis_MVcm=Fp[i0:], J_Acm2=Jp[i0:])
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
-    for fname, c, sides, dx, extrap in CC_RUNS:
+    for fname, c, sides, dx, fit_to in CC_RUNS:
         path = os.path.join(ccs_dir, fname)
         if not (ccs_dir and os.path.exists(path)):
             continue
@@ -133,13 +136,13 @@ def fig1(sw, md, ccs_dir, log):
         Jcc = I_set / f3.AREA
         F0, V0 = trap_free(I_set, md)
         tall, Fall, note = tc, Fcc, 'no extrapolation'
-        if extrap:
-            early = tc <= CC_FIT_TO
+        if fit_to:
+            early = tc <= fit_to
             n, lnA = np.polyfit(np.log(tc[early]), np.log(Vc[early] - V0), 1)
             te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
             Fe = f3.to_field(V0 + np.exp(lnA) * te ** n, md['m']) / 1e8
             tall, Fall = np.concatenate([te[:-1], tc]), np.concatenate([Fe[:-1], Fcc])
-            note = (f'extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms to {CC_FIT_TO} s, '
+            note = (f'extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms to {fit_to * 1e3:.0f} ms, '
                     f'F at {CC_EXTRAP_FROM * 1e3:.0f} ms {Fe[0]:.3f} MV/cm')
         lab = f'{I_set * 1e9:.0f} nA' if I_set < 1e-6 else f'{I_set * 1e6:.0f} µA'
         ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4, label=f'Constant current, {lab}')

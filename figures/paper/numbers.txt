@@ -1,9 +1,9 @@
 Sweep 7: 22 V/s, measured rate 22.1 V/s
 Sweep 1: 2.25 V/s, measured rate 2.25 V/s
 Sweep 4: 0.096 V/s, measured rate 0.0958 V/s
-Constant current 1 µA: first valid point 4.5 ms at 3.245 MV/cm, V_0 20.05 V (3.187 MV/cm), no extrapolation, F at end 4.811 MV/cm (6 s)
-Constant current 100 nA: first valid point 18.5 ms at 3.214 MV/cm, V_0 18.84 V (2.971 MV/cm), extrapolation V-V_0 ~ t^0.39 fitted 18 ms to 0.1 s, F at 1 ms 3.056 MV/cm, F at end 4.829 MV/cm (80 s)
-Constant current 10 nA: first valid point 158.5 ms at 2.915 MV/cm, V_0 17.78 V (2.782 MV/cm), no extrapolation, F at end 4.165 MV/cm (1002 s)
+Constant current 1 µA: first valid point 4.5 ms at 3.245 MV/cm, V_0 20.05 V (3.187 MV/cm), extrapolation V-V_0 ~ t^0.67 fitted 4 ms to 45 ms, F at 1 ms 3.213 MV/cm, F at end 4.811 MV/cm (6 s)
+Constant current 100 nA: first valid point 18.5 ms at 3.214 MV/cm, V_0 18.84 V (2.971 MV/cm), extrapolation V-V_0 ~ t^0.39 fitted 18 ms to 100 ms, F at 1 ms 3.056 MV/cm, F at end 4.829 MV/cm (80 s)
+Constant current 10 nA: first valid point 158.5 ms at 2.915 MV/cm, V_0 17.78 V (2.782 MV/cm), extrapolation V-V_0 ~ t^0.34 fitted 158 ms to 1600 ms, F at 1 ms 2.810 MV/cm, F at end 4.165 MV/cm (1002 s)
 Constant current 1 nA: first valid point 1588.5 ms at 2.464 MV/cm, V_0 16.84 V (2.615 MV/cm), no extrapolation, F at end 3.184 MV/cm (1002 s)
 Current, trap-free field (MV/cm), trap-free V_G (V), onset time C V_0 / I (s), file
 1 nA, 2.615, 16.84, 1.31, ccs_1nA.txt

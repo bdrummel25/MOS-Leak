@@ -13,9 +13,10 @@ second fresh device swept at 22 V/s gives the same current within 2.3 % from 16 
 fresh device. The current is fixed, and the field from the gate voltage rises with time as charge is trapped. Open
 circles give the time since the start of the current, at each decade from 1 ms to 1000 s that the line covers. On the
 1 µA and 100 nA lines, the last circle marks the end of the run (6 s and 80 s). Each line starts at the first point after the gate capacitance
-is charged (4.5 ms, 18 ms, 0.16 s and 1.6 s). For 100 nA, the segment from 1 ms to 18 ms, with the 1 ms and 10 ms
-marks, is extrapolated with $V_G - V_0 \propto t^{0.39}$ fitted from 18 ms to 0.1 s, where $V_0$ = 18.84 V is the
-calculated trap-free voltage at 100 nA. The other lines are not extrapolated. Dotted line: noise floor of the sweeps.
+is charged (4.5 ms, 18 ms, 0.16 s and 1.6 s). For 1 µA, 100 nA and 10 nA, the segment from 1 ms to the first point is extrapolated
+with $V_G - V_0 \propto t^{n}$, where $V_0$ is the calculated trap-free voltage. The fits give $n$ = 0.67 (4.5 ms to
+45 ms), 0.39 (18 ms to 0.1 s) and 0.34 (0.16 s to 1.6 s). The 1 nA line is not extrapolated, because its voltage
+stays below $V_0$ until 5.7 s. Dotted line: noise floor of the sweeps.
 The instrument offset of each sweep is subtracted.
 
 **FIG. 2.** Field from the gate voltage against time for constant-current stress at the currents shown, one fresh
