@@ -47,7 +47,7 @@ CC_C = 75e-12                     # F, gate capacitance from the charging ramp, 
 CC_MARKS = [1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
     ('ccs_1uA.txt', '#7f2704', {1e-3: 'above', 1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'below'},
-     {1e-2: -0.05, 0.1: 0.05}, None),
+     {1e-2: -0.05, 0.1: 0.05, 6.0: -0.12}, None),
     ('ccs_100nA.txt', '#d94801', {1e-3: 'below', 1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below',
                                   'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, 0.1),
     ('ccs_10nA.txt', '#fd8d3c', {1e-3: 'above', 1e-2: 'below', 0.1: 'above', 1.0: 'below', 10.0: 'below',
@@ -59,7 +59,7 @@ CC_RUNS = [
 CC_EXTRAP_FROM = 1e-2            # s; every line starts here, measured or extrapolated
 # Flat-band voltage of a device minus the V_FB used for the field (1.86 V), from the C-V of that device. The field of
 # such a device at gate voltage V_G equals the model field at V_G - shift.
-VFB_SHIFT = {'ccs_1nA.txt': -1.85}   # V
+VFB_SHIFT = {'ccs_1nA.txt': -1.85, 'ccs_1uA.txt': -0.45}   # V
 
 # Figure 2.
 C_GATE = 78e-12                   # F
