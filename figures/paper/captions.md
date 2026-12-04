@@ -7,8 +7,9 @@ calculated from the gate voltage with no oxide charge ($V_{FB}$ = 1.86 V and $\v
 C–V). Blue line: Fowler–Nordheim current calculated from a self-consistent Schrödinger–Poisson solution of the GaN
 accumulation layer, with Franz two-band dispersion in the oxide and conserved in-plane momentum,
 $\Delta E_C$ = 2.1 eV and $m_{ox}$ = 0.35 $m_0$; no parameters are fitted. The band shows
-$\Delta E_C$ ± 0.1 eV and $m_{ox}$ ± 0.05 $m_0$. Black and green lines: first I–V sweeps on fresh devices at
-2.25 V/s and 0.096 V/s. Orange lines: constant-current stress at 1 µA, 100 nA, 10 nA and 1 nA (dark to light), each on another
+$\Delta E_C$ ± 0.1 eV and $m_{ox}$ ± 0.05 $m_0$. Purple, black and green lines: first I–V sweeps on fresh devices at
+about 12 V/s, 2.25 V/s and 0.096 V/s. The 12 V/s rate (0.5 V steps, 2 PLC integration) is estimated from the
+integration time; the other two are measured. Orange lines: constant-current stress at 1 µA, 100 nA, 10 nA and 1 nA (dark to light), each on another
 fresh device. The current is fixed, and the field from the gate voltage rises with time as charge is trapped. Open
 circles give the time since the start of the current. Each line starts at the first point after the gate capacitance
 is charged (4.5 ms, 18 ms, 0.16 s and 1.6 s). For 100 nA, the segment from 1 ms to 18 ms, with the 1 ms and 10 ms

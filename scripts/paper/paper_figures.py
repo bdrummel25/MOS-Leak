@@ -36,7 +36,7 @@ GREEN = '#00b894'
 NOTE = 7.0                                                  # pt, annotation text
 
 # Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
-SWEEPS = [('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
+SWEEPS = [('5', '≈12 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
 # Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm), and
 # whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
