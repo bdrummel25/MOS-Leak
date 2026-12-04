@@ -43,12 +43,12 @@ SWEEPS = [('7', '22 V/s', '-'), ('1', '2.25 V/s', (0, (4, 1.5))), ('4', '0.096 V
 # Each line is marked at the times in CC_MARKS that it covers. A line that ends before 1000 s is also marked at its end,
 # rounded to the nearest second.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
-CC_MARKS = [1e-2, 1.0, 100.0, 1000.0]
+CC_MARKS = [1e-2, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
     ('ccs_1uA.txt', '#7f2704', {}, {6.0: -0.07}, None),
     ('ccs_100nA.txt', '#d94801', {}, {}, 0.1),
-    ('ccs_10nA.txt', '#fd8d3c', {}, {1e-2: -0.07, 1.0: 0.05}, 1.6),
-    ('ccs_1nA.txt', '#fdae6b', {}, {1e-2: -0.10, 1.0: 0.07, 100.0: -0.04, 1000.0: 0.06}, 16.0),
+    ('ccs_10nA.txt', '#fd8d3c', {1e-2: 'above'}, {1e-2: -0.05, 1.0: -0.02, 10.0: 0.04}, 1.6),
+    ('ccs_1nA.txt', '#fdae6b', {1.0: 'above'}, {1e-2: -0.08, 10.0: -0.04, 100.0: 0.05, 1000.0: 0.08}, 16.0),
 ]
 CC_EXTRAP_FROM = 1e-2            # s; every line starts here, measured or extrapolated
 # Flat-band voltage of a device minus the V_FB used for the field (1.86 V), from the C-V of that device. The field of
@@ -208,7 +208,7 @@ def fig2(md, ccs_dir, log):
             # No line across a sampling gap (time ratio > 8): the 1 µA run has no point during its charging ramp.
             gap = np.where(tm[1:] / tm[:-1] > 8)[0] + 1
             tm, Fm = np.insert(tm, gap, np.nan), np.insert(Fm, gap, np.nan)
-            ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, markevery=3, zorder=4)
+            ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, markevery=2, zorder=4)
             keep(f'fig2_measured_{lab}', t_s=d['Time'][ok], V_G_V=d['V1'][ok], F_axis_MVcm=Fm[np.isfinite(Fm)])
         log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}, V_FB shift {dv:+.2f} V')
     ax.set_xlim(*t_range)
