@@ -1,0 +1,190 @@
+"""Publication figures (J. Appl. Phys. format: 3.37 in single column, 8 pt text, vector PDF and 600 dpi PNG).
+
+Figure 1: J against the field from the gate voltage. Calculated Fowler-Nordheim line with its parameter band, first
+    I-V sweeps on fresh devices at several ramp rates, and the 100 nA constant-current run with time marks.
+Figure 2: field from the gate voltage against time for constant-current runs at several currents, with the calculated
+    trap-free field and the ideal charging of the gate capacitance for each current.
+
+Field conversion: V_FB = 1.86 V and eps_ox = 8.02 from quasi-static C-V, t_ox = 55 nm, no oxide charge.
+
+Inputs (raw data stay outside the repository):
+    PAPER_IV_DIR   I/V Sweep files (names as in SWEEPS)
+    PAPER_CCS_DIR  ccs_1nA.txt, ccs_10nA.txt, ccs_100nA.txt, ccs_1uA.txt (missing files are skipped)
+Usage:  PAPER_IV_DIR=... PAPER_CCS_DIR=... python3 scripts/paper/paper_figures.py
+Writes figures/paper/fig1_JE.{pdf,png,svg}, figures/paper/fig2_ccs_onset.{pdf,png,svg} and
+figures/paper/numbers.txt.
+"""
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))                 # scripts/ (pubstyle)
+sys.path.insert(0, os.path.join(HERE, '..', 'measured'))     # measured-data helpers
+sys.path.insert(0, os.path.join(HERE, '..', '..'))           # repository root (mosleak)
+import pubstyle as ps  # noqa: E402
+import fig03_JE_measured as f3  # noqa: E402
+from report_20261203 import read, model, load_sweeps  # noqa: E402
+
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.ticker import LogLocator, NullFormatter, MultipleLocator  # noqa: E402
+
+INK, BLUE, ORANGE, GRAY = ps.COLORS['ink'], ps.COLORS['blue'], ps.COLORS['orange'], ps.COLORS['gray']
+GREEN = '#00b894'
+NOTE = 7.0                                                  # pt, annotation text
+
+# Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
+SWEEPS = [('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
+
+# Constant-current run on Figure 1.
+CC_FILE = 'ccs_100nA.txt'
+CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
+CC_MARKS = [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]
+CC_LABEL_DX = {1.0: 0.07, 0.1: 0.05}         # MV/cm, keeps the 1 s label off the sweep curve
+CC_EXTRAP_FROM, CC_FIT_TO = 1e-3, 0.1   # s; extrapolation V_G - V_0 ~ t^n fitted up to CC_FIT_TO
+
+# Figure 2.
+C_GATE = 78e-12                   # F
+RUNS = [(1e-9, 'ccs_1nA.txt', '1 nA'), (1e-8, 'ccs_10nA.txt', '10 nA'),
+        (1e-7, 'ccs_100nA.txt', '100 nA'), (1e-6, 'ccs_1uA.txt', '1 µA')]
+RUN_COLORS = ['#9ecae1', '#4292c6', '#08519c', '#08306b']   # one hue, light to dark with current
+
+OUT = os.path.join(ps.OUT, 'paper')
+
+
+def tlabel(t):
+    return f'{t * 1e3:.0f} ms' if t < 1 else f'{t:.0f} s'
+
+
+def trap_free(I, md):
+    F0 = float(np.interp(np.log(I / f3.AREA), np.log(md['Jc']), md['Fc']))
+    return F0, float(np.interp(F0, md['FG'], md['VG']))
+
+
+def log_axis(axis, minor=True):
+    axis.set_major_locator(LogLocator(base=10, numticks=20))
+    if minor:
+        axis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=100))
+    axis.set_minor_formatter(NullFormatter())
+
+
+def fig1(sw, md, ccs_dir, log):
+    ps.use()
+    fig, ax = plt.subplots(figsize=(ps.WIDTH_1COL, 3.1))
+    Fg = np.linspace(2.0, 5.5, 400)
+    lo = np.exp(np.interp(Fg, md['band']['low'][0], np.log(md['band']['low'][1]), left=np.nan, right=np.nan))
+    hi = np.exp(np.interp(Fg, md['band']['high'][0], np.log(md['band']['high'][1]), left=np.nan, right=np.log(1e4)))
+    ax.fill_between(Fg, lo, hi, color=BLUE, alpha=0.18, lw=0, zorder=1)
+    ax.semilogy(md['Fc'], md['Jc'], color=BLUE, lw=1.5, zorder=2, label='Fowler–Nordheim simulation')
+    first = next(k for k, _, _ in SWEEPS if k in sw)
+    floor = sw[first]['noise'] / f3.AREA
+    for key, rate, c in SWEEPS:
+        if key in sw:
+            ax.semilogy(sw[key]['Fp'], np.clip(sw[key]['Jp'], floor, None), color=c, lw=1.2, zorder=3,
+                        label=f'Sweep, {rate}')
+            log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
+
+    path = os.path.join(ccs_dir, CC_FILE)
+    if ccs_dir and os.path.exists(path):
+        cc = read(path)
+        t, V = cc['Time'], cc['V1']
+        I_set = float(np.median(cc['I1']))
+        use = (CC_C * np.gradient(V, t) / I_set < 0.2) & (V > 15)
+        tc, Vc = t[use], V[use]
+        Fcc = f3.to_field(Vc, md['m']) / 1e8
+        Jcc = I_set / f3.AREA
+        F0, V0 = trap_free(I_set, md)
+        early = tc <= CC_FIT_TO
+        n, lnA = np.polyfit(np.log(tc[early]), np.log(Vc[early] - V0), 1)
+        te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
+        Fe = f3.to_field(V0 + np.exp(lnA) * te ** n, md['m']) / 1e8
+        tall, Fall = np.concatenate([te[:-1], tc]), np.concatenate([Fe[:-1], Fcc])
+        ax.plot(Fall, np.full(Fall.shape, Jcc), color=ORANGE, lw=1.4, zorder=4,
+                label=f'Constant current, {I_set * 1e9:.0f} nA')
+        for tm, side in CC_MARKS:
+            fm = float(np.interp(np.log(tm), np.log(tall), Fall))
+            ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=ORANGE, mew=0.9, zorder=5)
+            up = side == 'above'
+            ax.text(fm + CC_LABEL_DX.get(tm, 0.0), Jcc * (1.6 if up else 1 / 1.75), tlabel(tm), fontsize=NOTE,
+                    color=ORANGE, ha='center', va='bottom' if up else 'top', zorder=6,
+                    bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
+        log.append(f'Constant current {I_set * 1e9:.0f} nA: first valid point {tc[0] * 1e3:.1f} ms, '
+                   f'V_0 {V0:.2f} V ({F0:.3f} MV/cm), extrapolation V-V_0 ~ t^{n:.2f} fitted {tc[0] * 1e3:.0f} ms '
+                   f'to {CC_FIT_TO} s, F at 1 ms {Fe[0]:.3f} MV/cm, F at end {Fcc[-1]:.3f} MV/cm ({tc[-1]:.0f} s)')
+
+    ax.axhline(floor, color=GRAY, lw=0.8, ls=(0, (1, 2)), alpha=0.8, zorder=1)
+    ax.text(2.62, floor * 1.3, 'Noise floor', fontsize=NOTE, color=GRAY, ha='left', va='bottom')
+    ax.set_xlim(2.0, 5.0)
+    ax.set_ylim(1e-9, 1e-1)
+    ax.set_xlabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
+    ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
+    ax.xaxis.set_major_locator(MultipleLocator(0.5))
+    ax.xaxis.set_minor_locator(MultipleLocator(0.1))
+    log_axis(ax.yaxis)
+    ax.legend(loc='lower right', fontsize=NOTE, handlelength=2.0, borderaxespad=0.3, labelspacing=0.3, frameon=True,
+              facecolor='white', edgecolor='none', framealpha=1.0)
+    fig.tight_layout(pad=0.2)
+    ps.save(fig, 'paper/fig1_JE')
+    plt.close(fig)
+
+
+def fig2(md, ccs_dir, log):
+    ps.use()
+    fig, ax = plt.subplots(figsize=(ps.WIDTH_1COL, 2.9))
+    t_range = (1e-4, 1e4)
+    log.append('Current, trap-free field (MV/cm), trap-free V_G (V), onset time C V_0 / I (s), file')
+    for (I, fname, lab), c in zip(RUNS, RUN_COLORS):
+        F0, V0 = trap_free(I, md)
+        t_on = C_GATE * V0 / I
+        tc = np.logspace(np.log10(t_range[0]), np.log10(t_on), 200)
+        Fch = np.clip(f3.to_field(I * tc / C_GATE, md['m']) / 1e8, 0, None)
+        ax.semilogx(tc, Fch, color=c, lw=1.0, ls=(0, (1, 1.2)), zorder=2)
+        ax.plot(t_on, F0, ls='none', marker='o', ms=3.5, mfc='white', mec=c, mew=1.0, zorder=5)
+        ax.hlines(F0, t_on, t_range[1], color=c, lw=1.0, ls=(0, (4, 2)), zorder=2)
+        path = os.path.join(ccs_dir, fname)
+        have = bool(ccs_dir) and os.path.exists(path)
+        if have:
+            d = read(path)
+            ok = d['Time'] > 0
+            ax.semilogx(d['Time'][ok], np.clip(f3.to_field(d['V1'][ok], md['m']) / 1e8, 0, None), color=c, lw=1.2,
+                        marker='o', ms=1.8, zorder=4)
+        log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}')
+    ax.set_xlim(*t_range)
+    ax.set_ylim(0, 5.2)
+    ax.set_xlabel('Time after the start of the current (s)')
+    ax.set_ylabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
+    log_axis(ax.xaxis, minor=False)
+    ax.yaxis.set_major_locator(MultipleLocator(1))
+    ax.yaxis.set_minor_locator(MultipleLocator(0.2))
+    cur = [Line2D([], [], color=c, lw=2.0, label=lab) for (_, _, lab), c in zip(RUNS, RUN_COLORS)][::-1]
+    sty = [Line2D([], [], color=INK, lw=1.2, marker='o', ms=1.8, label='Measured'),
+           Line2D([], [], color=INK, lw=1.0, ls=(0, (4, 2)), label='Trap-free field'),
+           Line2D([], [], color=INK, lw=1.0, ls=(0, (1, 1.2)), label=f'Charging, {C_GATE * 1e12:.0f} pF'),
+           Line2D([], [], ls='none', marker='o', ms=3.5, mfc='white', mec=INK, mew=1.0, label='$t = CV_0/I$')]
+    ax.legend(handles=cur + sty, ncol=2, loc='lower right', fontsize=NOTE, handlelength=1.5, handletextpad=0.5,
+              borderaxespad=0.3, labelspacing=0.35, columnspacing=0.8)
+    fig.tight_layout(pad=0.2)
+    ps.save(fig, 'paper/fig2_ccs_onset')
+    plt.close(fig)
+
+
+def main():
+    iv_dir = os.environ.get('PAPER_IV_DIR', '')
+    ccs_dir = os.environ.get('PAPER_CCS_DIR', '')
+    if not iv_dir:
+        sys.exit('Set PAPER_IV_DIR (and PAPER_CCS_DIR).')
+    md = model()
+    sw = load_sweeps(iv_dir, md)
+    log = []
+    fig1(sw, md, ccs_dir, log)
+    fig2(md, ccs_dir, log)
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, 'numbers.txt'), 'w') as fh:
+        fh.write('\n'.join(log) + '\n')
+    print('\n'.join(log))
+
+
+if __name__ == '__main__':
+    main()
