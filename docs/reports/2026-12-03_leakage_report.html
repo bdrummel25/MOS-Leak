@@ -1,0 +1,139 @@
+<title>Al₂O₃/GaN gate leakage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a document to read
+   IDEA a lab report page: finding first, the overlay figure as the evidence, tables of exact numbers
+   PICTURE Figure 1, measured sweeps on the calculated Fowler-Nordheim line, full column width
+   COLOUR white ground, near-black ink, one sober blue (the model line's colour), vermilion only for the key result
+   TYPE Sofia Sans Condensed 800 for headings, Instrument Sans for text
+   LAYOUT laptop: title and finding left, key figures right, Figure 1 below at full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#14161a,#e9ebee);--soft:light-dark(#5a606b,#a3a9b3);--rule:light-dark(#dfe2e7,#2a2e35);--blue:light-dark(#1f6fd1,#6aa8f0);--tint:light-dark(#eef4fc,#162232);--hot:light-dark(#d9411e,#ff7a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-top:36px;margin-bottom:10px}
+p{margin:.5em 0;max-width:70ch}
+.meta{color:var(--soft);font-size:14px;margin-top:8px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:8px}
+.finding{font-size:18px;margin-top:14px}
+.finding b{color:var(--hot)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.kpis div{background:var(--bg);padding:12px 14px}
+.kpis strong{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1.1;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--soft)}
+figure{margin:22px 0 0}
+figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.key td{background:var(--tint)}
+ul{padding-left:1.2em;max-width:72ch}li{margin:.3em 0}
+.note{border-left:3px solid var(--blue);padding:4px 0 4px 12px;color:var(--soft);font-size:15px}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--soft)}.stack td.n{white-space:normal}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Gate leakage of ALD Al₂O₃ on n-GaN: ideal tunneling suppressed by trapped charge</h1>
+<p class="meta">Short report, 3 December 2026. Ni / ALD Al₂O₃ (55 nm) / n-GaN (0001) capacitors, 275 µm diameter, 300 K, accumulation. Working results, not for citation.</p>
+<div class="top">
+<div>
+<p class="finding">On fresh devices, the leakage current starts <b>on the calculated Fowler–Nordheim line</b> (no fitted parameters) and then falls below it. The deviation grows with slower sweeps and with earlier stress, and at fixed bias the current falls with time while the trapped charge grows. The data point to ideal tunneling that is suppressed by negative charge trapped during the measurement, not to a different conduction mechanism.</p>
+<p>Consequence: a classical Fowler–Nordheim line fitted to such sweeps returns a barrier and an effective mass that depend on the ramp rate and the stress history of the device, not only on the material.</p>
+</div>
+<div class="kpis">
+<div><strong>±0.05</strong><span>MV/cm, onset of three fresh devices against the calculated line</span></div>
+<div><strong>1.20</strong><span>MV/cm, shift of a second sweep on the same device</span></div>
+<div><strong>2.1×</strong><span>larger field deficit at 10⁻⁸ A for a 23× slower sweep</span></div>
+<div><strong>8.4×10¹²</strong><span>cm⁻² trapped after 80 s at 100 nA (equivalent, at the interface)</span></div>
+</div>
+</div>
+<figure>
+<img src="figR1.png" alt="Current density against oxide field for three fresh first sweeps, a slow sweep and a second sweep, with the calculated Fowler–Nordheim line and its parameter band">
+<figcaption><b>Figure 1.</b> Measured current density against the oxide field calculated from the gate voltage with no oxide charge (V<sub>FB</sub> = 1.86 V and ε<sub>ox</sub> = 8.02 from quasi-static C–V, t<sub>ox</sub> = 55 nm). Blue: calculated Fowler–Nordheim current from the quantized GaN accumulation layer (Schrödinger–Poisson, Franz dispersion, conserved in-plane momentum), ΔE<sub>C</sub> = 2.1 eV and m<sub>ox</sub> = 0.35 m<sub>0</sub>; the band shows ΔE<sub>C</sub> ± 0.1 eV and m<sub>ox</sub> ± 0.05 m<sub>0</sub>. Not fitted. Black: first sweeps on three fresh devices at 2.25 V/s. Green: first sweep on a fresh device at 0.096 V/s. Orange: second sweep on one of the black devices, started about 20 s after the first. The instrument offset of each sweep (median current over 0–9 V) is subtracted.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>The sweeps start on the line and leave it as charge is trapped</h2>
+<p>The table gives the field at fixed currents and the field deficit, which is the measured field minus the field at which the calculated line gives the same current. One MV/cm of deficit corresponds to 4.4×10¹² cm⁻² of negative charge at the interface.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Run</th><th>Device</th><th class="n">Ramp (V/s)</th><th class="n">Deficit at 10⁻¹⁰ A</th><th class="n">at 10⁻⁸ A</th><th class="n">at 10⁻⁶ A</th><th>End of sweep</th></tr></thead>
+<tbody>
+<tr class="key"><td data-l="Run">1</td><td data-l="Device">A, fresh</td><td class="n" data-l="Ramp (V/s)">2.25</td><td class="n" data-l="At 10⁻¹⁰ A">+0.04</td><td class="n" data-l="At 10⁻⁸ A">+0.23</td><td class="n" data-l="At 10⁻⁶ A">+1.10</td><td data-l="End">30 V, 3.1 µA</td></tr>
+<tr class="key"><td data-l="Run">3</td><td data-l="Device">B, fresh</td><td class="n" data-l="Ramp (V/s)">2.25</td><td class="n" data-l="At 10⁻¹⁰ A">+0.04</td><td class="n" data-l="At 10⁻⁸ A">+0.22</td><td class="n" data-l="At 10⁻⁶ A">+1.09</td><td data-l="End">30 V, 3.2 µA</td></tr>
+<tr class="key"><td data-l="Run">7a</td><td data-l="Device">D, fresh</td><td class="n" data-l="Ramp (V/s)">2.25</td><td class="n" data-l="At 10⁻¹⁰ A">−0.02</td><td class="n" data-l="At 10⁻⁸ A">+0.21</td><td class="n" data-l="At 10⁻⁶ A">+1.08</td><td data-l="End">10 µA limit at 32.8 V (5.46 MV/cm)</td></tr>
+<tr><td data-l="Run">4</td><td data-l="Device">C, fresh</td><td class="n" data-l="Ramp (V/s)">0.096</td><td class="n" data-l="At 10⁻¹⁰ A">+0.13</td><td class="n" data-l="At 10⁻⁸ A">+0.48</td><td class="n" data-l="At 10⁻⁶ A">not reached</td><td data-l="End">30 V, 0.53 µA</td></tr>
+<tr><td data-l="Run">2</td><td data-l="Device">A, second sweep</td><td class="n" data-l="Ramp (V/s)">2.25</td><td class="n" data-l="At 10⁻¹⁰ A">+1.20</td><td class="n" data-l="At 10⁻⁸ A">+1.31</td><td class="n" data-l="At 10⁻⁶ A">+1.57</td><td data-l="End">30 V, 2.3 µA</td></tr>
+<tr><td data-l="Run">7b</td><td data-l="Device">E, fresh</td><td class="n" data-l="Ramp (V/s)">2.25</td><td class="n" data-l="At 10⁻¹⁰ A">−0.45</td><td class="n" data-l="At 10⁻⁸ A">−0.01</td><td class="n" data-l="At 10⁻⁶ A">+0.99</td><td data-l="End">Hard breakdown at 31.15 V (5.17 MV/cm)</td></tr>
+</tbody></table></div>
+<p class="meta">Deficits in MV/cm. Field axis from the gate voltage with V<sub>FB</sub> = 1.86 V.</p>
+<ul>
+<li><b>Reproducible onset on the calculated line.</b> Three fresh devices cross 10⁻¹⁰ A at 15.9–16.2 V and agree with the calculated line within ±0.05 MV/cm. Above the onset the deficit grows to about 1.1 MV/cm at 10⁻⁶ A, identically in all three.</li>
+<li><b>Slower sweep, larger deficit.</b> At 0.096 V/s the deficit is already 0.13 MV/cm at the onset and about twice the fast value at 10⁻⁸ A. Slow traps have more time to fill.</li>
+<li><b>Memory.</b> The second sweep on device A starts 1.20 MV/cm to the right, about 5×10¹² cm⁻² of charge left by the first sweep, and then rises with nearly the slope of the calculated line.</li>
+<li><b>Device E is an outlier.</b> It carries excess current from about 12 V (current above the calculated line at low field) and broke down at 31.15 V. It is excluded from Figure 1. No other device was taken to breakdown in this set; the 10 µA limit stopped run 7a at 5.46 MV/cm.</li>
+</ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>At fixed current or fixed voltage, the trapped charge grows with time</h2>
+<div class="two">
+<figure style="margin-top:0">
+<img src="figR2.png" alt="Gate voltage against time at 100 nA, and current density against time at 25 V, each with the calculated trap-free value">
+<figcaption><b>Figure 2.</b> Fresh devices, HV SMU on the triaxial probe. (a) Constant current of 100 nA (1.68×10⁻⁴ A/cm²) from 0 A. Dashed: gate voltage at which the calculated line gives this current with no trapped charge. (b) Constant voltage of 25 V (4.07 MV/cm), stepped from a 2 V base held for 1 s. Dashed: calculated trap-free current at this field.</figcaption>
+</figure>
+<div>
+<p><b>Constant current, 100 nA.</b> The gate charges at the device capacitance (75 pF from the ramp) and reaches the tunneling regime after about 15 ms. With no trapped charge it would then hold at 18.84 V. Instead it is already 1.5 V above that at 20 ms and keeps rising, by about 1.7 V per decade of time up to 1 s and about 3.7 V per decade near 80 s:</p>
+<div class="scroll"><table>
+<thead><tr><th class="n">Time</th><th class="n">V<sub>G</sub></th><th class="n">Shift</th><th class="n">Equivalent charge</th></tr></thead>
+<tbody>
+<tr><td class="n">20 ms</td><td class="n">20.30 V</td><td class="n">1.46 V</td><td class="n">1.2×10¹² cm⁻²</td></tr>
+<tr><td class="n">1 s</td><td class="n">23.17 V</td><td class="n">4.33 V</td><td class="n">3.5×10¹² cm⁻²</td></tr>
+<tr><td class="n">10 s</td><td class="n">25.90 V</td><td class="n">7.06 V</td><td class="n">5.7×10¹² cm⁻²</td></tr>
+<tr><td class="n">80 s</td><td class="n">29.26 V</td><td class="n">10.42 V</td><td class="n">8.4×10¹² cm⁻²</td></tr>
+</tbody></table></div>
+<p><b>Constant voltage, 25 V.</b> The calculated trap-free current is 1.7 A/cm². The first sample (0.6 ms) is already near 1.6×10⁻² A/cm², and the current then falls as a power of time, to 2.1×10⁻⁴ A/cm² at 1 s and 7×10⁻⁶ A/cm² at 100 s, with no plateau. At fixed voltage, each trapped electron lowers the interface field and so the tunneling current; the decay follows from that feedback.</p>
+<p>The voltage rise at constant current matches an earlier device measured on another instrument within 0.13 V from 4 s to 80 s, so the charge build-up is reproducible between devices.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Method</h2>
+<div class="two">
+<div>
+<p><b>Model.</b> Self-consistent Schrödinger–Poisson solution of the GaN accumulation layer on a non-uniform mesh (no triangular-well approximation); tunneling from each subband with the WKB transmission through Al₂O₃ using the Franz two-band dispersion and conservation of the in-plane momentum. Literature parameters: ΔE<sub>C</sub> = 2.1 eV, m<sub>ox</sub> = 0.35 m<sub>0</sub>, E<sub>g,ox</sub> = 6.7 eV; ε<sub>ox</sub> = 8.02 from C–V. No parameter is fitted to the I–V data. Image-force lowering is not included yet.</p>
+<p><b>Field axis.</b> Gate voltage converted with the model's relation between V<sub>G</sub> and the oxide field, using V<sub>FB</sub> = 1.86 V from quasi-static C–V on the same sample (earlier set). F<sub>axis</sub> is the field the device would have with no oxide charge.</p>
+</div>
+<div>
+<p><b>Measurement.</b> Keysight B1500A, HV SMU on a triaxial probe (path capacitance below 6 pF), back contact grounded.</p>
+<ul>
+<li>Sweeps: 0 to 30 V (50 V for runs 7a and 7b), 50 mV steps, no delay (one 0.5 s delay run), HS ADC at one power-line cycle, limited auto-ranging from 100 nA, 10 µA compliance with stop, filter on.</li>
+<li>Offset and noise from a probe-lifted sweep: −5.8 pA and 1.2 pA rms; device sweeps have 2–8 pA offsets and 4–7 pA noise.</li>
+<li>Transients: I/V-t sampling, logarithmic time scale, 19 samples per point, instrument waits off, filter off.</li>
+</ul>
+</div>
+</div>
+<p class="note">Limits of this set: one device per condition except the fast first sweep (three devices). V<sub>FB</sub> comes from the earlier C–V set, not from these devices. Part of the early trapped charge can be border traps that fill by tunneling from the GaN already below the onset (C–V hysteresis of 0.6–1.2 V at +10 V). The constant-voltage run started from a 2 V base.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Next</h2>
+<ul>
+<li>Repeat the fast first sweep and both transients on two more fresh devices each, with C–V on neighbours of the same area for V<sub>FB</sub>.</li>
+<li>Constant current at 10 nA and 1 µA: compare the voltage rise against injected charge and against time to separate capture of injected electrons from border-trap filling.</li>
+<li>Temperature series at 300, 350 and 400 K: the calculated tunneling current rises by at most 3.6× from 300 to 400 K at the onset, while a thermally activated path would rise far more.</li>
+<li>Breakdown on separate fresh devices with a 1 mA limit.</li>
+</ul>
+</div></section>
