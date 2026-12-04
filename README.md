@@ -15,6 +15,8 @@ The model solves the GaN accumulation layer with a self-consistent Schr√∂dinger‚
 | `scripts/pubstyle.py` | Shared figure style |
 | `figures/` | Figures, captions and plotted data; index in `figures/README.md` |
 | `docs/` | Documentation; index in `docs/README.md` |
+| `paper/` | Paper plan, outline, figure plan and literature list (`paper/README.md`) |
+| `scripts/paper/` | Publication figures (`figures/paper/`) |
 
 ## Documentation
 

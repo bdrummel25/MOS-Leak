@@ -12,7 +12,7 @@ Inputs (raw data stay outside the repository):
     PAPER_CCS_DIR  ccs_1nA.txt, ccs_10nA.txt, ccs_100nA.txt, ccs_1uA.txt (missing files are skipped)
 Usage:  PAPER_IV_DIR=... PAPER_CCS_DIR=... python3 scripts/paper/paper_figures.py
 Writes figures/paper/fig1_JE.{pdf,png,svg}, figures/paper/fig2_ccs_onset.{pdf,png,svg} and
-figures/paper/numbers.txt.
+figures/paper/numbers.txt. The plotted data are written to figures/paper/data/*.csv.
 """
 import os
 import sys
@@ -60,6 +60,24 @@ RUNS = [(1e-9, 'ccs_1nA.txt', '1 nA'), (1e-8, 'ccs_10nA.txt', '10 nA'),
 RUN_COLORS = ['#fdae6b', '#fd8d3c', '#d94801', '#7f2704']   # one hue, light to dark with current; same as Fig. 1
 
 OUT = os.path.join(ps.OUT, 'paper')
+EXPORT = {}                       # plotted data, written to figures/paper/data/<name>.csv
+
+
+def keep(name, **cols):
+    EXPORT[name] = cols
+
+
+def write_export():
+    d = os.path.join(OUT, 'data')
+    os.makedirs(d, exist_ok=True)
+    for name, cols in EXPORT.items():
+        n = max(len(np.atleast_1d(v)) for v in cols.values())
+        a = np.full((n, len(cols)), np.nan)
+        for j, v in enumerate(cols.values()):
+            v = np.atleast_1d(np.asarray(v, float))
+            a[:len(v), j] = v
+        safe = ''.join(ch if ch.isalnum() or ch in '_-.' else '_' for ch in name.replace('µ', 'u').replace('/', 'per'))
+        np.savetxt(os.path.join(d, safe + '.csv'), a, delimiter=',', header=','.join(cols), comments='', fmt='%.6e')
 
 
 def tlabel(t):
@@ -85,6 +103,8 @@ def fig1(sw, md, ccs_dir, log):
     lo = np.exp(np.interp(Fg, md['band']['low'][0], np.log(md['band']['low'][1]), left=np.nan, right=np.nan))
     hi = np.exp(np.interp(Fg, md['band']['high'][0], np.log(md['band']['high'][1]), left=np.nan, right=np.log(1e4)))
     ax.fill_between(Fg, lo, hi, color=BLUE, alpha=0.18, lw=0, zorder=1)
+    keep('fig1_fn_band', F_axis_MVcm=Fg, J_low_Acm2=lo, J_high_Acm2=hi)
+    keep('fig1_fn_simulation', F_axis_MVcm=md['Fc'], J_Acm2=md['Jc'])
     ax.semilogy(md['Fc'], md['Jc'], color=BLUE, lw=1.5, zorder=2, label='Fowler–Nordheim simulation')
     first = '1' if '1' in sw else next(k for k, _, _ in SWEEPS if k in sw)
     floor = sw[first]['noise'] / f3.AREA
@@ -96,6 +116,7 @@ def fig1(sw, md, ccs_dir, log):
             low = np.nonzero(Jp * f3.AREA <= 3 * sw[key]['noise'] + abs(sw[key]['off']))[0]
             i0 = low[-1] if low.size else 0
             ax.semilogy(Fp[i0:], np.clip(Jp[i0:], floor, None), color=c, lw=1.2, zorder=3, label=f'Sweep, {rate}')
+            keep(f'fig1_sweep_{rate}', F_axis_MVcm=Fp[i0:], J_Acm2=Jp[i0:])
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
     for fname, c, marks, dx, extrap in CC_RUNS:
@@ -121,6 +142,8 @@ def fig1(sw, md, ccs_dir, log):
                     f'F at {CC_EXTRAP_FROM * 1e3:.0f} ms {Fe[0]:.3f} MV/cm')
         lab = f'{I_set * 1e9:.0f} nA' if I_set < 1e-6 else f'{I_set * 1e6:.0f} µA'
         ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4, label=f'Constant current, {lab}')
+        keep(f'fig1_constant_current_{lab}', t_s=tall, F_axis_MVcm=Fall, J_Acm2=np.full(Fall.shape, Jcc),
+             extrapolated=(tall < tc[0]).astype(float))
         for tm, side in marks:
             fm = float(np.interp(np.log(tm), np.log(tall), Fall))
             ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=c, mew=0.9, zorder=5)
@@ -158,6 +181,7 @@ def fig2(md, ccs_dir, log):
         tc = np.logspace(np.log10(t_range[0]), np.log10(t_on), 200)
         Fch = np.clip(f3.to_field(I * tc / C_GATE, md['m']) / 1e8, 0, None)
         ax.semilogx(tc, Fch, color=c, lw=1.0, ls=(0, (1, 1.2)), zorder=2)
+        keep(f'fig2_charging_{lab}', t_s=tc, F_axis_MVcm=Fch, trap_free_F_MVcm=[F0], trap_free_V_V=[V0], t_on_s=[t_on])
         ax.plot(t_on, F0, ls='none', marker='o', ms=3.5, mfc='white', mec=c, mew=1.0, zorder=5)
         ax.hlines(F0, t_on, t_range[1], color=c, lw=1.0, ls=(0, (4, 2)), zorder=2)
         path = os.path.join(ccs_dir, fname)
@@ -170,6 +194,7 @@ def fig2(md, ccs_dir, log):
             gap = np.where(tm[1:] / tm[:-1] > 8)[0] + 1
             tm, Fm = np.insert(tm, gap, np.nan), np.insert(Fm, gap, np.nan)
             ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, zorder=4)
+            keep(f'fig2_measured_{lab}', t_s=d['Time'][ok], V_G_V=d['V1'][ok], F_axis_MVcm=Fm[np.isfinite(Fm)])
         log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}')
     ax.set_xlim(*t_range)
     ax.set_ylim(0, 5.2)
@@ -200,6 +225,7 @@ def main():
     log = []
     fig1(sw, md, ccs_dir, log)
     fig2(md, ccs_dir, log)
+    write_export()
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'numbers.txt'), 'w') as fh:
         fh.write('\n'.join(log) + '\n')
