@@ -8,8 +8,8 @@ C–V). Blue line: Fowler–Nordheim current calculated from a self-consistent S
 accumulation layer, with Franz two-band dispersion in the oxide and conserved in-plane momentum,
 $\Delta E_C$ = 2.1 eV and $m_{ox}$ = 0.35 $m_0$; no parameters are fitted. The band shows
 $\Delta E_C$ ± 0.1 eV and $m_{ox}$ ± 0.05 $m_0$. Purple, black and green lines: first I–V sweeps on fresh devices at
-about 22 V/s, 2.25 V/s and 0.096 V/s. The 22 V/s sweep uses 0.5 V steps with the ADC setting of the
-2.25 V/s sweep (0.05 V steps, 22.25 ms per point); its rate is calculated from that time per point. Each sweep starts
+22 V/s (0.5 V steps), 2.25 V/s and 0.096 V/s (0.05 V steps); the rates are measured from the time stamps.
+Each sweep starts
 where its current exceeds three standard deviations of its noise plus its subtracted offset. Orange lines: constant-current stress at 1 µA, 100 nA, 10 nA and 1 nA (dark to light), each on another
 fresh device. The current is fixed, and the field from the gate voltage rises with time as charge is trapped. Open
 circles give the time since the start of the current. Each line starts at the first point after the gate capacitance
