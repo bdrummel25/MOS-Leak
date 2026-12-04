@@ -91,7 +91,7 @@ def at_current(s, md, I0):
     return V, F, F - Fi
 
 
-def fig_r1(sw, md):
+def fig_r1(sw, md, tdir=None):
     ps.use()
     fig, ax = plt.subplots(figsize=(ps.WIDTH_1COL, 3.0))
     ax.grid(True, which='major', color='#e6e6e6', lw=0.5, zorder=0)
@@ -111,9 +111,25 @@ def fig_r1(sw, md):
         if name in sw:
             ax.semilogy(sw[name]['Fp'], np.clip(sw[name]['Jp'], floor, None), color=c, ls=ls, lw=lw, zorder=3,
                         label=lab)
+    if tdir:
+        # Constant-current stress: J is fixed, the field from the gate voltage rises as charge is trapped.
+        cc = read(os.path.join(tdir, 'ccs_100nA.txt'))
+        t, V = cc['Time'], cc['V1']
+        I_set = float(np.median(cc['I1']))
+        C = 75e-12                                       # F, from the charging ramp
+        frac = C * np.gradient(V, t) / I_set
+        use = (frac < 0.2) & (V > 15)
+        Fcc = f3.to_field(V[use], md['m']) / 1e8
+        Jcc = np.full(Fcc.shape, I_set / f3.AREA)
+        orange = ps.COLORS['orange']
+        ax.plot(Fcc, Jcc, ls='-', lw=0.8, marker='o', ms=2.2, color=orange, zorder=4,
+                label=f'Constant current ({I_set * 1e9:.0f} nA, {t[use][0] * 1e3:.0f} ms to {t[use][-1]:.0f} s)')
+        ax.annotate('', xy=(Fcc[-1], Jcc[-1] * 2.2), xytext=(Fcc[0], Jcc[0] * 2.2),
+                    arrowprops=dict(arrowstyle='->', color=orange, lw=0.8, shrinkA=0, shrinkB=0))
+        ax.text(0.5 * (Fcc[0] + Fcc[-1]), Jcc[0] * 2.6, 'Time', fontsize=6, color=orange, ha='center', va='bottom')
     ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
-    ax.text(5.45, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
-    ax.set_xlim(2.0, 5.5)
+    ax.text(4.96, floor * 1.25, 'Noise floor', fontsize=6, color=ps.COLORS['gray'], ha='right', va='bottom')
+    ax.set_xlim(2.0, 5.0)
     ax.set_ylim(1e-9, 1e-1)
     ax.set_xlabel(r'Field from gate voltage, $F_{\mathrm{axis}}$ (MV/cm)')
     ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
@@ -195,7 +211,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     md = model()
     sw = load_sweeps(ivdir, md)
-    fig_r1(sw, md)
+    fig_r1(sw, md, tdir)
     tr = fig_r2(tdir, md)
     lines = ['I-V sweeps (offset subtracted; F_axis with V_FB 1.86 V, eps_ox 8.02)',
              'run, description, ramp (V/s), offset (pA), noise (pA), end, then V / F_axis / deficit at 1e-10..1e-6 A']
