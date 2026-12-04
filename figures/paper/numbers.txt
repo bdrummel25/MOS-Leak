@@ -1,10 +1,10 @@
 Sweep 7: 22 V/s, measured rate 22.1 V/s
 Sweep 1: 2.25 V/s, measured rate 2.25 V/s
 Sweep 4: 0.096 V/s, measured rate 0.0958 V/s
-Constant current 1 µA: first point 6.6 ms at 3.281 MV/cm, V_0 20.05 V (3.187 MV/cm), start 3 x C V_0 / I = 4.7 ms, F at end 4.811 MV/cm (6 s)
-Constant current 100 nA: first point 46.5 ms at 3.357 MV/cm, V_0 18.84 V (2.971 MV/cm), start 3 x C V_0 / I = 44.1 ms, F at end 4.829 MV/cm (80 s)
-Constant current 10 nA: first point 502.5 ms at 3.020 MV/cm, V_0 17.78 V (2.782 MV/cm), start 3 x C V_0 / I = 416.1 ms, F at end 4.165 MV/cm (1002 s)
-Constant current 1 nA: first point 3990.5 ms at 2.584 MV/cm, V_0 16.84 V (2.615 MV/cm), start 3 x C V_0 / I = 3940.9 ms, F at end 3.184 MV/cm (1002 s)
+Constant current 1 µA: first point 6.6 ms at 3.281 MV/cm, V_0 20.05 V (3.187 MV/cm), start 4.7 ms (3.00 C V_0 / I), F at end 4.811 MV/cm (6 s)
+Constant current 100 nA: first point 22.5 ms at 3.257 MV/cm, V_0 18.84 V (2.971 MV/cm), start 20.0 ms (1.36 C V_0 / I), F at end 4.829 MV/cm (80 s)
+Constant current 10 nA: first point 502.5 ms at 3.020 MV/cm, V_0 17.78 V (2.782 MV/cm), start 416.1 ms (3.00 C V_0 / I), F at end 4.165 MV/cm (1002 s)
+Constant current 1 nA: first point 3990.5 ms at 2.584 MV/cm, V_0 16.84 V (2.615 MV/cm), start 3940.9 ms (3.00 C V_0 / I), F at end 3.184 MV/cm (1002 s)
 Current, trap-free field (MV/cm), trap-free V_G (V), onset time C V_0 / I (s), file
 1 nA, 2.615, 16.84, 1.31, ccs_1nA.txt
 10 nA, 2.782, 17.78, 0.139, ccs_10nA.txt

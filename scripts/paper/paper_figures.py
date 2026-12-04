@@ -38,16 +38,16 @@ NOTE = 7.0                                                  # pt, annotation tex
 # Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
 SWEEPS = [('7', '22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
-# Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm). Each line
-# starts at CC_START_FACTOR times the onset time C_GATE V_0 / I, when the gate capacitance is charged. No point is
-# extrapolated.
+# Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm), start time
+# (s). A start time of None means CC_START_FACTOR times the onset time C_GATE V_0 / I, when the gate capacitance is
+# charged. No point is extrapolated.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
 CC_START_FACTOR = 3.0
 CC_RUNS = [
-    ('ccs_1uA.txt', '#7f2704', [(1e-2, 'above'), (0.1, 'above'), (1.0, 'above')], {1e-2: -0.05, 0.1: 0.05}),
-    ('ccs_100nA.txt', '#d94801', [(0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')], {}),
-    ('ccs_10nA.txt', '#fd8d3c', [(10.0, 'below'), (100.0, 'below'), (1000.0, 'below')], {}),
-    ('ccs_1nA.txt', '#fdae6b', [(10.0, 'below'), (100.0, 'above'), (1000.0, 'below')], {}),
+    ('ccs_1uA.txt', '#7f2704', [(1e-2, 'above'), (0.1, 'above'), (1.0, 'above')], {1e-2: -0.05, 0.1: 0.05}, None),
+    ('ccs_100nA.txt', '#d94801', [(0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')], {}, 20e-3),
+    ('ccs_10nA.txt', '#fd8d3c', [(10.0, 'below'), (100.0, 'below'), (1000.0, 'below')], {}, None),
+    ('ccs_1nA.txt', '#fdae6b', [(10.0, 'below'), (100.0, 'above'), (1000.0, 'below')], {}, None),
 ]
 
 # Figure 2.
@@ -116,7 +116,7 @@ def fig1(sw, md, ccs_dir, log):
             keep(f'fig1_sweep_{rate}', F_axis_MVcm=Fp[i0:], J_Acm2=Jp[i0:])
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
-    for fname, c, marks, dx in CC_RUNS:
+    for fname, c, marks, dx, t_set in CC_RUNS:
         path = os.path.join(ccs_dir, fname)
         if not (ccs_dir and os.path.exists(path)):
             continue
@@ -124,7 +124,7 @@ def fig1(sw, md, ccs_dir, log):
         t, V = cc['Time'], cc['V1']
         I_set = float(np.median(cc['I1']))
         F0, V0 = trap_free(I_set, md)
-        t_start = CC_START_FACTOR * C_GATE * V0 / I_set
+        t_start = t_set if t_set else CC_START_FACTOR * C_GATE * V0 / I_set
         use = (CC_C * np.gradient(V, t) / I_set < 0.2) & (V > 15) & (t >= t_start)
         tc, Vc = t[use], V[use]
         Fcc = f3.to_field(Vc, md['m']) / 1e8
@@ -141,7 +141,7 @@ def fig1(sw, md, ccs_dir, log):
                     color=c, ha='center', va='bottom' if up else 'top', zorder=6,
                     bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
         log.append(f'Constant current {lab}: first point {tc[0] * 1e3:.1f} ms at {Fcc[0]:.3f} MV/cm, '
-                   f'V_0 {V0:.2f} V ({F0:.3f} MV/cm), start {CC_START_FACTOR:g} x C V_0 / I = {t_start * 1e3:.1f} ms, F at end {Fcc[-1]:.3f} MV/cm ({tc[-1]:.0f} s)')
+                   f'V_0 {V0:.2f} V ({F0:.3f} MV/cm), start {t_start * 1e3:.1f} ms ({t_start * I_set / (C_GATE * V0):.2f} C V_0 / I), F at end {Fcc[-1]:.3f} MV/cm ({tc[-1]:.0f} s)')
 
     ax.axhline(floor, color=GRAY, lw=0.8, ls=(0, (1, 2)), alpha=0.8, zorder=1)
     ax.text(2.62, floor * 1.3, 'Noise floor', fontsize=NOTE, color=GRAY, ha='left', va='bottom')

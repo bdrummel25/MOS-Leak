@@ -11,9 +11,9 @@ $\Delta E_C$ ± 0.1 eV and $m_{ox}$ ± 0.05 $m_0$. Purple, black and green lines
 22 V/s (0.5 V steps), 2.25 V/s and 0.096 V/s (0.05 V steps); the rates are measured from the time stamps. A
 second fresh device swept at 22 V/s gives the same current within 2.3 % from 16 V to 29.5 V. Each sweep starts where its current exceeds three standard deviations of its noise plus its subtracted offset. Orange lines: constant-current stress at 1 µA, 100 nA, 10 nA and 1 nA (dark to light), each on another
 fresh device. The current is fixed, and the field from the gate voltage rises with time as charge is trapped. Open
-circles give the time since the start of the current. Each line starts at three times the onset time $CV_0/I$
-of Fig. 2, when the gate capacitance is charged. The first points are at 6.6 ms, 47 ms, 0.50 s and 4.0 s. No point is
-extrapolated. Dotted line: noise floor of the sweeps.
+circles give the time since the start of the current. Each line starts after the gate capacitance is charged, at
+three times the onset time $CV_0/I$ of Fig. 2 (1.4 times for 100 nA). The first points are at 6.6 ms, 22.5 ms, 0.50 s
+and 4.0 s. No point is extrapolated. Dotted line: noise floor of the sweeps.
 The instrument offset of each sweep is subtracted.
 
 **FIG. 2.** Field from the gate voltage against time for constant-current stress at the currents shown, one fresh
