@@ -42,11 +42,14 @@ SWEEPS = [('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 # whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
 CC_RUNS = [
+    ('ccs_1uA.txt', '#7f2704', [(1e-2, 'above'), (0.1, 'above'), (1.0, 'above')], {1e-2: -0.05, 0.1: 0.05},
+     False),
     ('ccs_100nA.txt', '#d94801',
      [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')],
      {1.0: 0.07, 0.1: 0.05}, True),
     ('ccs_10nA.txt', '#fd8d3c',
      [(10.0, 'below'), (100.0, 'below'), (1000.0, 'below')], {}, False),
+    ('ccs_1nA.txt', '#fdae6b', [(10.0, 'below'), (100.0, 'above'), (1000.0, 'below')], {}, False),
 ]
 CC_EXTRAP_FROM, CC_FIT_TO = 1e-3, 0.1   # s; extrapolation V_G - V_0 ~ t^n fitted up to CC_FIT_TO
 
@@ -158,8 +161,11 @@ def fig2(md, ccs_dir, log):
         if have:
             d = read(path)
             ok = d['Time'] > 0
-            ax.semilogx(d['Time'][ok], np.clip(f3.to_field(d['V1'][ok], md['m']) / 1e8, 0, None), color=c, lw=1.2,
-                        marker='o', ms=1.8, zorder=4)
+            tm, Fm = d['Time'][ok], np.clip(f3.to_field(d['V1'][ok], md['m']) / 1e8, 0, None)
+            # No line across a sampling gap (time ratio > 8): the 1 µA run has no point during its charging ramp.
+            gap = np.where(tm[1:] / tm[:-1] > 8)[0] + 1
+            tm, Fm = np.insert(tm, gap, np.nan), np.insert(Fm, gap, np.nan)
+            ax.semilogx(tm, Fm, color=c, lw=1.2, marker='o', ms=1.8, zorder=4)
         log.append(f'{lab}, {F0:.3f}, {V0:.2f}, {t_on:.3g}, {fname if have else "none"}')
     ax.set_xlim(*t_range)
     ax.set_ylim(0, 5.2)
