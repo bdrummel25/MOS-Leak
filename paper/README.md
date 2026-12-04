@@ -66,10 +66,8 @@ The target journal is J. Appl. Phys. or a journal with a similar format.
    - Why a single J–E curve is not a material property.
    - The relation to Bisi et al., Gonçalez Filho et al. (2026) and Schroeder (2015). Put the onset of Bisi et al. on the simulation after the V_FB and ψ_S correction. Show that the textbook fit of Gonçalez Filho et al. (m_T = 0.18 m₀) gives the same current as the simulation with m_ox = 0.35 m₀.
    - Field-dependent capture at more than about 3.2 MV/cm.
-   - Residual differences:
-     - The 1 nA run is up to 0.15 MV/cm left of the simulation before 5.7 s.
-     - The 22 V/s sweep is above the simulation below about 2.4 MV/cm.
-     - Both are inside the parameter band.
+   - Residual difference: the 22 V/s sweep is above the simulation below about 2.4 MV/cm. This is inside the parameter band.
+   - Device-to-device V_FB: the 1 nA device has a flat-band voltage 1.85 V lower than 1.86 V. With its own V_FB, it is right of the simulation like the other runs. State how V_FB was measured for each device, and check V_FB on the other constant-current devices.
    - Limitations: device count, and no temperature series.
 7. **Conclusions.**
 
