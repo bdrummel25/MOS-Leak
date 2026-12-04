@@ -91,7 +91,7 @@ def at_current(s, md, I0):
     return V, F, F - Fi
 
 
-CC_MARKS = [(1e-3, 'below'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]  # time (s), label side
+CC_MARKS = [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]  # time (s), label side
 CC_LABEL_DX = {1.0: 0.06}  # MV/cm, label shift that keeps the 1 s label off the sweep curve
 CV_MARKS = [(1e-3, 'left'), (1e-2, 'left'), (1.0, 'above'), (10.0, 'left'), (100.0, 'left')]     # time (s), label side
 CC_EXTRAP_FROM = 1e-3      # s, start of the extrapolated constant-current line
