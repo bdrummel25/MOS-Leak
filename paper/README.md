@@ -25,6 +25,13 @@ The target journal is J. Appl. Phys. or a journal with a similar format.
 
 - A J–E curve from a single slow sweep does not give a material property, so fits of barriers, masses or Poole–Frenkel trap depths to such curves are biased.
 - FN-onset or FN-plot extraction with the textbook equation is not valid for n-GaN in accumulation.
+- A textbook FN fit can match the measured current, but its parameters are not material values. Gonçalez Filho et al. (2026) fit PEALD Al₂O₃ (50 nm) on n-GaN with φ_b = 2.0 eV and m_T = 0.18 m₀. The textbook equation with these values is within a factor of 0.5–4 of our simulation from 2 to 3 MV/cm. Our simulation uses ΔE_C = 2.1 eV and m_ox = 0.35 m₀. The low fitted mass therefore takes the place of the degenerate accumulation layer.
+
+**Position against the closest papers.** The PDFs are in `papers/` in the package.
+
+- Bisi et al. (2016) report the same phenomena on MOCVD Al₂O₃ (25 nm). They call the current above 3.3 MV/cm (V_G/t_ox) a "parasitic" conduction and do not identify it. With V_FB and ψ_S subtracted, their onset is at about 2.4–3.0 MV/cm and 10⁻⁸·⁵ A/cm². Our trap-free simulation gives 10⁻⁸ A/cm² at 2.3 MV/cm. Their ΔV_FB follows I_G, as H1 predicts.
+- Gonçalez Filho et al. (2026) state that FN dominates in Al₂O₃ up to about 3 MV/cm, and that trapping flattens the J–E curve at average fields. This is H1 in qualitative form, so H1 alone is not new. Our new results are the trap-free FN calculation with no fitted parameters, the sweep-rate dependence, and the constant-current analysis. Their current is almost independent of temperature from 25 °C to 150 °C below 3 MV/cm. This supports tunneling and our decision to omit a temperature series.
+- Gonçalez Filho et al. also find Poole–Frenkel emission in Al₂O₃ above 5.5 MV/cm (φ_T = 0.87 eV). Our data stop at about 4.3 MV/cm, so we do not contest this. Schroeder (2015) shows that a straight Poole–Frenkel plot alone does not identify the mechanism. We cite it where we argue against Poole–Frenkel fits at lower fields.
 
 **Scope decision.** This paper has no measurements at more than one temperature. The FN model explains the data within its parameter band, so there is no reason to look for other mechanisms. The discussion must state this decision and the residual differences (Section 6).
 
@@ -33,8 +40,9 @@ The target journal is J. Appl. Phys. or a journal with a similar format.
 1. **Introduction.**
    - ALD Al₂O₃ is the common gate dielectric on GaN.
    - Published leakage analyses use Poole–Frenkel conduction, trap-assisted tunneling, or textbook FN fits.
-   - Trapping in Al₂O₃ on GaN is well known: positive-bias instability, Bisi et al. (2016), and the AlON/Al₂O₃ paper (JAP 139, 2026).
-   - The question: is the "extra" behavior of the leakage only FN current reduced by charge that the measurement traps?
+   - Trapping in Al₂O₃ on GaN is well known: positive-bias instability, Bisi et al. (2016), and Gonçalez Filho et al. (2026).
+   - Bisi et al. attribute the high-field current to an unidentified "parasitic" conduction. Gonçalez Filho et al. fit the textbook FN equation and state that trapping flattens the curve.
+   - The question: is the "extra" behavior of the leakage only FN current reduced by charge that the measurement traps? Can a model with no fitted parameters show this quantitatively?
 2. **Devices and methods.**
    - Ni / ALD Al₂O₃ 55 nm / n-GaN (0001), N_D = 1×10¹⁶ cm⁻³, area 5.94×10⁻⁴ cm².
    - Quasi-static C–V, I–V sweeps at three rates, and constant-current stress at four currents, all on fresh devices.
@@ -56,7 +64,7 @@ The target journal is J. Appl. Phys. or a journal with a similar format.
 6. **Discussion.**
    - H1 (trap-limited FN) against H2 (an additional conduction path).
    - Why a single J–E curve is not a material property.
-   - The relation to Bisi et al., the AlON paper (2026) and Schroeder (2015).
+   - The relation to Bisi et al., Gonçalez Filho et al. (2026) and Schroeder (2015). Put the onset of Bisi et al. on the simulation after the V_FB and ψ_S correction. Show that the textbook fit of Gonçalez Filho et al. (m_T = 0.18 m₀) gives the same current as the simulation with m_ox = 0.35 m₀.
    - Field-dependent capture at more than about 3.2 MV/cm.
    - Residual differences:
      - The 1 nA run is up to 0.15 MV/cm left of the simulation before 5.7 s.
@@ -89,6 +97,7 @@ Raw data stay outside the repository. The package `paper_package.zip` holds them
 | Sweep 22 V/s, second device | `raw_data/iv_sweeps_repeat/I_V Sweep_6_12_4_2026 10_18_50 AM_.txt` | Repeat; agrees within 2.3 % |
 | Constant current 1 nA, 10 nA, 100 nA, 1 µA | `raw_data/constant_current/ccs_*.txt` (the original names are in `raw_data/README.md`) | Figures D and E |
 | Quasi-static C–V | `raw_data/cv/`: 20 sweeps, devices R1C3, R2C2, R3C1, R4C2 (12/1/2026) | Figure C, ε_ox |
+| Papers | `papers/`: Bisi et al. (2016), Gonçalez Filho et al. (2026), Schroeder (2015). Not in the repository. | Literature, Section 6 |
 | Not used | `raw_data/iv_sweeps_not_used/`: 12 V/s sweep (2 PLC, 1 nA range boundary), sweep on a pre-stressed device, other sweeps from 12/3, 25 V constant-voltage run | Kept for reference |
 
 **Representative C–V device.** R1C3, device DCP_1, sweeps at 3:15:57 PM and 3:18:09 PM. Of the nine devices with two consecutive sweeps, it changes least between them: the up sweep moves +0.21 V and the hysteresis is 0.97 V, then 0.81 V. It also has the largest accumulation capacitance (C_max = 0.99 C_ox). The first sweep covers ±9.8 V, and the second covers ±10 V.
