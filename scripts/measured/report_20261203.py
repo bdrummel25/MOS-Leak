@@ -93,7 +93,8 @@ def at_current(s, md, I0):
 
 CC_MARKS = [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')]  # time (s), label side
 CC_LABEL_DX = {1.0: 0.06}  # MV/cm, label shift that keeps the 1 s label off the sweep curve
-CV_MARKS = [(1e-3, 'left'), (1e-2, 'left'), (1.0, 'above'), (10.0, 'left'), (100.0, 'left')]     # time (s), label side
+CV_MARKS = [(1e-3, 'left'), (1e-2, 'left'), (0.1, 'below'), (1.0, 'above'), (10.0, 'left'), (100.0, 'left')]     # time (s), label side
+CC_EXTRAPOLATE = True     # draw the extrapolation before the first valid point (solid; the caption states it)
 CC_EXTRAP_FROM = 1e-3      # s, start of the extrapolated constant-current line
 CC_FIT_TO = 0.1            # s, end of the early window used for the extrapolation
 
@@ -141,10 +142,14 @@ def fig_r1(sw, md, tdir=None):
         n_cc, lnA = np.polyfit(np.log(tc[early]), np.log(V[use][early] - V0), 1)
         te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
         Fe = f3.to_field(V0 + np.exp(lnA) * te ** n_cc, md['m']) / 1e8
-        ax.plot(Fe, np.full(Fe.shape, Jcc), ls=(0, (2, 1.2)), lw=1.4, color=orange, zorder=4)
-        tcc = np.concatenate([te[:-1], tc])
-        Fall = np.concatenate([Fe[:-1], Fcc])
+        if CC_EXTRAPOLATE:
+            ax.plot(Fe, np.full(Fe.shape, Jcc), ls='-', lw=1.4, color=orange, zorder=4)
+            tcc = np.concatenate([te[:-1], tc])
+            Fall = np.concatenate([Fe[:-1], Fcc])
+        else:
+            tcc, Fall = tc, Fcc
         for tm, side in CC_MARKS:
+            tm = max(tm, tcc[0])
             fm = float(np.interp(np.log(tm), np.log(tcc), Fall))
             ax.plot(fm, Jcc, ls='none', marker='o', ms=3.0, mfc='white', mec=orange, mew=0.9, zorder=5)
             up = side == 'above'
@@ -167,8 +172,10 @@ def fig_r1(sw, md, tdir=None):
             tm = min(max(tm, tv[0]), tv[-1])
             jm = float(np.exp(np.interp(np.log(tm), np.log(tv), np.log(Jcv))))
             ax.plot(Fcv, jm, ls='none', marker='s', ms=3.0, mfc='white', mec=purple, mew=0.9, zorder=5)
-            x, y, ha, va = ((Fcv - 0.05, jm, 'right', 'center') if side == 'left'
-                            else (Fcv + 0.04, jm * 1.25, 'left', 'bottom'))
+            x, y, ha, va = {'left': (Fcv - 0.05, jm, 'right', 'center'),
+                            'right': (Fcv + 0.05, jm, 'left', 'center'),
+                            'above': (Fcv + 0.04, jm * 1.1, 'left', 'bottom'),
+                            'below': (Fcv + 0.04, jm / 1.1, 'left', 'top')}[side]
             ax.text(x, y, tlabel(tm), fontsize=5.5, color=purple, ha=ha, va=va, zorder=6,
                     bbox=dict(facecolor='white', edgecolor='none', pad=0.3, alpha=0.85))
     ax.axhline(floor, color=ps.COLORS['gray'], lw=0.8, ls=(0, (1, 2)), alpha=0.7, zorder=1)
