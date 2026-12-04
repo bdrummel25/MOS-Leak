@@ -38,18 +38,19 @@ NOTE = 7.0                                                  # pt, annotation tex
 # Sweeps: file name key, ramp rate label, color. Add the third ramp rate here when its file exists.
 SWEEPS = [('7', '22 V/s', '#8e44ad'), ('1', '2.25 V/s', INK), ('4', '0.096 V/s', GREEN)]
 
-# Constant-current runs on Figure 1: file, color, time marks (time in s, label side), label shifts (MV/cm), and
-# whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
+# Constant-current runs on Figure 1: file, color, label sides (time in s: 'above' or 'below'; other marks alternate,
+# starting above), label shifts (MV/cm), and whether to extrapolate to CC_EXTRAP_FROM before the first valid point.
+# Each line is marked at the times in CC_MARKS that it covers. A line that ends before 1000 s is also marked at its end,
+# rounded to the nearest second.
 CC_C = 75e-12                     # F, gate capacitance from the charging ramp, used to drop charging points
+CC_MARKS = [1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
-    ('ccs_1uA.txt', '#7f2704', [(1e-2, 'above'), (0.1, 'above'), (1.0, 'above')], {1e-2: -0.05, 0.1: 0.05},
-     False),
-    ('ccs_100nA.txt', '#d94801',
-     [(1e-3, 'below'), (1e-2, 'above'), (0.1, 'below'), (1.0, 'above'), (10.0, 'below'), (80.0, 'below')],
-     {1.0: 0.07, 0.1: 0.05}, True),
-    ('ccs_10nA.txt', '#fd8d3c',
-     [(10.0, 'below'), (100.0, 'below'), (1000.0, 'below')], {}, False),
-    ('ccs_1nA.txt', '#fdae6b', [(10.0, 'below'), (100.0, 'above'), (1000.0, 'below')], {}, False),
+    ('ccs_1uA.txt', '#7f2704', {1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'above'},
+     {1e-2: -0.05, 0.1: 0.05}, False),
+    ('ccs_100nA.txt', '#d94801', {1e-3: 'below', 1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below',
+                                  'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, True),
+    ('ccs_10nA.txt', '#fd8d3c', {1.0: 'above', 10.0: 'below', 100.0: 'below', 1000.0: 'below'}, {}, False),
+    ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'above', 1000.0: 'below'}, {}, False),
 ]
 CC_EXTRAP_FROM, CC_FIT_TO = 1e-3, 0.1   # s; extrapolation V_G - V_0 ~ t^n fitted up to CC_FIT_TO
 
@@ -119,7 +120,7 @@ def fig1(sw, md, ccs_dir, log):
             keep(f'fig1_sweep_{rate}', F_axis_MVcm=Fp[i0:], J_Acm2=Jp[i0:])
             log.append(f'Sweep {key}: {rate}, measured rate {sw[key]["rate"]:.3g} V/s')
 
-    for fname, c, marks, dx, extrap in CC_RUNS:
+    for fname, c, sides, dx, extrap in CC_RUNS:
         path = os.path.join(ccs_dir, fname)
         if not (ccs_dir and os.path.exists(path)):
             continue
@@ -144,10 +145,13 @@ def fig1(sw, md, ccs_dir, log):
         ax.plot(Fall, np.full(Fall.shape, Jcc), color=c, lw=1.4, zorder=4, label=f'Constant current, {lab}')
         keep(f'fig1_constant_current_{lab}', t_s=tall, F_axis_MVcm=Fall, J_Acm2=np.full(Fall.shape, Jcc),
              extrapolated=(tall < tc[0]).astype(float))
-        for tm, side in marks:
+        marks = [(tm, sides.get(tm)) for tm in CC_MARKS if tall[0] <= tm <= tall[-1] * 1.001]
+        if tall[-1] < CC_MARKS[-1] * 0.999:
+            marks.append((float(np.round(tall[-1])), sides.get('end')))
+        for k, (tm, side) in enumerate(marks):
             fm = float(np.interp(np.log(tm), np.log(tall), Fall))
             ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=c, mew=0.9, zorder=5)
-            up = side == 'above'
+            up = (side or ('above' if k % 2 == 0 else 'below')) == 'above'
             ax.text(fm + dx.get(tm, 0.0), Jcc * (1.6 if up else 1 / 1.75), tlabel(tm), fontsize=NOTE,
                     color=c, ha='center', va='bottom' if up else 'top', zorder=6,
                     bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
