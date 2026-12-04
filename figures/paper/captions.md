@@ -9,14 +9,9 @@ accumulation layer, with Franz two-band dispersion in the oxide and conserved in
 $\Delta E_C$ = 2.1 eV and $m_{ox}$ = 0.35 $m_0$; no parameters are fitted. The band shows
 $\Delta E_C$ ± 0.1 eV and $m_{ox}$ ± 0.05 $m_0$. Black solid, dashed and dotted lines: first I–V sweeps on fresh devices
 at 22 V/s (0.5 V steps), 2.25 V/s and 0.096 V/s (0.05 V steps); the rates are measured from the time stamps. A
-second fresh device swept at 22 V/s gives the same current within 2.3 % from 16 V to 29.5 V. Each sweep starts where its current exceeds three standard deviations of its noise plus its subtracted offset. Orange lines: constant-current stress at the current written on each line (1 µA, 100 nA, 10 nA and 1 nA, dark to light), each on another
+second fresh device swept at 22 V/s gives the same current within 2.3 % from 16 V to 29.5 V. The 2.25 V/s and 0.096 V/s sweeps start at the noise floor. The 22 V/s sweep starts where its current exceeds three standard deviations of its noise plus its subtracted offset, because that offset (−18 pA) drifts to zero near 12 V. Orange lines: I–V–t measurements (constant-current stress) at the current written on each line (1 µA, 100 nA, 10 nA and 1 nA, dark to light), each on another
 fresh device. The current is fixed, and the field from the gate voltage rises with time as charge is trapped. Open
-circles give the time since the start of the current, at each decade from 1 ms to 1000 s that the line covers. On the
-1 µA and 100 nA lines, the last circle marks the end of the run (6 s and 80 s). Each line starts at the first point after the gate capacitance
-is charged (4.5 ms, 18 ms, 0.16 s and 1.6 s). For 1 µA, 100 nA and 10 nA, the segment from 1 ms to the first point is extrapolated
-with $V_G - V_0 \propto t^{n}$, where $V_0$ is the calculated trap-free voltage. The fits give $n$ = 0.67 (4.5 ms to
-45 ms), 0.39 (18 ms to 0.1 s) and 0.34 (0.16 s to 1.6 s). The 1 nA line is not extrapolated, because its voltage
-stays below $V_0$ until 5.7 s. Gray dotted line: noise floor of the sweeps.
+circles give the time since the start of the current, at each decade from 10 ms to 1000 s that the line covers. On the 1 µA and 100 nA lines, the last circle marks the end of the run (6 s and 80 s). Each line starts at 10 ms. The 1 µA line starts at its first point after 10 ms (10.5 ms), and the 1 nA line starts at its first point after the gate capacitance is charged (1.6 s). For 100 nA and 10 nA, the segment from 10 ms to the first point after charging (18 ms and 0.16 s) is extrapolated with $V_G - V_0 \propto t^{n}$, where $V_0$ is the calculated trap-free voltage. The fits give $n$ = 0.39 (18 ms to 0.1 s) and 0.34 (0.16 s to 1.6 s). The 1 nA line is not extrapolated, because its voltage stays below $V_0$ until 5.7 s. Gray dotted line: noise floor of the sweeps.
 The instrument offset of each sweep is subtracted.
 
 **FIG. 2.** Field from the gate voltage against time for constant-current stress at the currents shown, one fresh

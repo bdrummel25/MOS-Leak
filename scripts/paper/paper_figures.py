@@ -47,7 +47,7 @@ CC_C = 75e-12                     # F, gate capacitance from the charging ramp, 
 CC_MARKS = [1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0]
 CC_RUNS = [
     ('ccs_1uA.txt', '#7f2704', {1e-3: 'above', 1e-2: 'above', 0.1: 'above', 1.0: 'above', 'end': 'below'},
-     {1e-3: -0.16, 1e-2: 0.02, 0.1: 0.10}, 45e-3),
+     {1e-2: -0.05, 0.1: 0.05}, None),
     ('ccs_100nA.txt', '#d94801', {1e-3: 'below', 1e-2: 'above', 0.1: 'below', 1.0: 'above', 10.0: 'below',
                                   'end': 'below'}, {1.0: 0.07, 0.1: 0.05}, 0.1),
     ('ccs_10nA.txt', '#fd8d3c', {1e-3: 'above', 1e-2: 'below', 0.1: 'above', 1.0: 'below', 10.0: 'below',
@@ -55,7 +55,7 @@ CC_RUNS = [
      {1e-3: -0.13, 1e-2: -0.14, 0.1: 0.09, 1.0: -0.03, 10.0: 0.03}, 1.6),
     ('ccs_1nA.txt', '#fdae6b', {10.0: 'below', 100.0: 'below', 1000.0: 'below'}, {10.0: -0.07, 100.0: 0.02, 1000.0: 0.04}, None),
 ]
-CC_EXTRAP_FROM = 1e-3            # s
+CC_EXTRAP_FROM = 1e-2            # s; every line starts here, measured or extrapolated
 
 # Figure 2.
 C_GATE = 78e-12                   # F
@@ -115,9 +115,11 @@ def fig1(sw, md, ccs_dir, log):
     for key, rate, sty in SWEEPS:
         if key in sw:
             Fp, Jp = sw[key]['Fp'], sw[key]['Jp']
-            # Start after the last point within 3 standard deviations plus the size of the subtracted offset. The
-            # offset of the 0.5 V step sweep (-18 pA) drifts to zero near 12 V, so smaller currents are not reliable.
-            low = np.nonzero(Jp * f3.AREA <= 3 * sw[key]['noise'] + abs(sw[key]['off']))[0]
+            # Start at the last point at or below the noise floor. The 22 V/s sweep never falls to the floor, because
+            # its subtracted offset (-18 pA) drifts to zero near 12 V; it starts where its current exceeds three
+            # standard deviations of its noise plus the size of that offset.
+            lim = floor * f3.AREA if key != '7' else 3 * sw[key]['noise'] + abs(sw[key]['off'])
+            low = np.nonzero(Jp * f3.AREA <= lim)[0]
             i0 = low[-1] if low.size else 0
             ax.semilogy(Fp[i0:], np.clip(Jp[i0:], floor, None), color=INK, ls=sty, lw=1.2, zorder=3,
                         label=f'Sweep, {rate}')
@@ -131,13 +133,13 @@ def fig1(sw, md, ccs_dir, log):
         cc = read(path)
         t, V = cc['Time'], cc['V1']
         I_set = float(np.median(cc['I1']))
-        use = (CC_C * np.gradient(V, t) / I_set < 0.2) & (V > 15)
+        use = (CC_C * np.gradient(V, t) / I_set < 0.2) & (V > 15) & (t >= CC_EXTRAP_FROM)
         tc, Vc = t[use], V[use]
         Fcc = f3.to_field(Vc, md['m']) / 1e8
         Jcc = I_set / f3.AREA
         F0, V0 = trap_free(I_set, md)
         tall, Fall, note = tc, Fcc, 'no extrapolation'
-        if fit_to:
+        if fit_to and tc[0] > CC_EXTRAP_FROM:
             early = tc <= fit_to
             n, lnA = np.polyfit(np.log(tc[early]), np.log(Vc[early] - V0), 1)
             te = np.logspace(np.log10(CC_EXTRAP_FROM), np.log10(tc[0]), 30)
@@ -151,11 +153,11 @@ def fig1(sw, md, ccs_dir, log):
                 bbox=dict(facecolor='white', edgecolor='none', pad=0.2, alpha=0.85))
         keep(f'fig1_constant_current_{lab}', t_s=tall, F_axis_MVcm=Fall, J_Acm2=np.full(Fall.shape, Jcc),
              extrapolated=(tall < tc[0]).astype(float))
-        marks = [(tm, sides.get(tm)) for tm in CC_MARKS if tall[0] <= tm <= tall[-1] * 1.001]
+        marks = [(tm, sides.get(tm)) for tm in CC_MARKS if tall[0] <= tm * 1.06 and tm <= tall[-1] * 1.001]
         if tall[-1] < CC_MARKS[-1] * 0.999:
             marks.append((float(np.round(tall[-1])), sides.get('end')))
         for k, (tm, side) in enumerate(marks):
-            fm = float(np.interp(np.log(tm), np.log(tall), Fall))
+            fm = float(np.interp(np.log(max(tm, tall[0])), np.log(tall), Fall))
             ax.plot(fm, Jcc, ls='none', marker='o', ms=3.2, mfc='white', mec=c, mew=0.9, zorder=5)
             up = (side or ('above' if k % 2 == 0 else 'below')) == 'above'
             ax.text(fm + dx.get(tm, 0.0), Jcc * (1.6 if up else 1 / 1.75), tlabel(tm), fontsize=NOTE,
@@ -175,7 +177,7 @@ def fig1(sw, md, ccs_dir, log):
     log_axis(ax.yaxis)
     handles, labels = ax.get_legend_handles_labels()
     handles.append(Line2D([], [], color='#d94801', lw=1.4, marker='o', ms=3.2, mfc='white', mec='#d94801', mew=0.9))
-    labels.append('Constant current,\nmarked with time')
+    labels.append('I–V–t (constant current),\nmarked with time')
     ax.legend(handles, labels, loc='lower right', fontsize=NOTE, handlelength=2.0, borderaxespad=0.3, labelspacing=0.3, frameon=True,
               facecolor='white', edgecolor='none', framealpha=1.0)
     fig.tight_layout(pad=0.2)
