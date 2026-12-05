@@ -95,7 +95,7 @@ Raw data stay outside the repository. The package `paper_package.zip` holds them
 | Sweep 22 V/s, second device | `raw_data/iv_sweeps_repeat/I_V Sweep_6_12_4_2026 10_18_50 AM_.txt` | Repeat; agrees within 2.3 % |
 | Constant current 1 nA, 10 nA, 100 nA, 1 µA | `raw_data/constant_current/ccs_*.txt` (the original names are in `raw_data/README.md`) | Figures D and E |
 | Quasi-static C–V | `raw_data/cv/`: 20 sweeps, devices R1C3, R2C2, R3C1, R4C2 (12/1/2026) | Figure C, ε_ox |
-| Papers | `papers/`: Bisi et al. (2016), Gonçalez Filho et al. (2026), Schroeder (2015). Not in the repository. | Literature, Section 6 |
+| Papers | `papers/`: Bisi et al. (2016), Gonçalez Filho et al. (2026), Schroeder (2015), Lenzlinger and Snow (1969). Not in the repository. | Literature, Section 6 |
 | Not used | `raw_data/iv_sweeps_not_used/`: 12 V/s sweep (2 PLC, 1 nA range boundary), sweep on a pre-stressed device, other sweeps from 12/3, 25 V constant-voltage run | Kept for reference |
 
 **Representative C–V device.** R1C3, device DCP_1, sweeps at 3:15:57 PM and 3:18:09 PM. Of the nine devices with two consecutive sweeps, it changes least between them: the up sweep moves +0.21 V and the hysteresis is 0.97 V, then 0.81 V. It also has the largest accumulation capacitance (C_max = 0.99 C_ox). The first sweep covers ±9.8 V, and the second covers ±10 V.
