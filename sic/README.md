@@ -64,7 +64,7 @@ The values are typical literature values. They are in `SIC` at the top of `fn_si
 
 ## Figure style
 
-`sic/ieee_style.py` holds the common style of `fn_compare.py` and `band_diagram.py`: 7.16 in wide, serif text at 8 pt (7 pt in the inset tables), 600 dpi PNG, and one color for each model (quantized blue, classical gray, textbook orange).
+`sic/ieee_style.py` holds the common style of `fn_compare.py` and `band_diagram.py`: 7.16 in wide, serif text at 8 pt (7 pt in the inset tables), 600 dpi PNG, and one color for each model (quantized blue, classical dark gray, textbook teal). Warm colors are kept for the measured constant-current runs in `scripts/paper/paper_figures.py` (crimson ramp).
 
 ## Code change in `mosleak`
 

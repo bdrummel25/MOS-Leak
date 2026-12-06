@@ -7,8 +7,8 @@ WIDTH = 7.16          # in, IEEE double column
 FS = 8                # pt, text
 FS_TABLE = 7          # pt, inset tables
 C_Q = '#1f5fbf'       # quantized accumulation layer
-C_TB = '#d9541e'      # textbook FN model
-C_CL = '#6e6e6e'      # classical accumulation layer
+C_TB = '#1f9e89'      # textbook FN model (teal; warm colors are kept for the measured constant-current runs)
+C_CL = '#4a4a4a'      # classical accumulation layer (dark gray, apart from the teal for normal and CVD vision)
 INK = '#000000'
 OX = '#ececec'        # dielectric shading
 LABELS = dict(q='Quantized accumulation layer', c='Classical accumulation layer',
