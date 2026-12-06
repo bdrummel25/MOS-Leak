@@ -1,7 +1,7 @@
 """Band diagrams in accumulation: textbook FN model against the quantized accumulation layer (IEEE double-column).
 
 (a) and (b) are general and carry no numbers. They are drawn to scale from a self-consistent solution for an n-type
-accumulation layer, with the parameters of Al2O3 / n-GaN at F_ox = 3 MV/cm (default). (c) is the calculated example
+accumulation layer, with the parameters of SiO2 / n-4H-SiC at F_ox = 6 MV/cm (default). (c) is the calculated example
 for that material system, with numbers. The caption is in sic/figures/band_diagram_caption.md.
 
 (a) Textbook model on the same bands as (b). With phi_B = Delta E_C, all electrons tunnel from E_C(0).
@@ -27,13 +27,13 @@ from ieee_style import WIDTH, C_Q, C_TB, INK, OX, use as ieee, panel_label as la
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MultipleLocator  # noqa: E402
 
-F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
-X_RANGE = (-6.0, 6.0)      # nm, (a) and (b)
-E_RANGE = (-1.0, 1.75)     # eV, (a) and (b)
-ZOOM_X = (-0.6, 6.0)       # nm, (c)
-ZOOM_TOP = 0.10            # eV, (c)
+F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
+X_RANGE = (-8.0, 8.0)      # nm, (a) and (b)
+E_RANGE = (-0.6, 2.7)      # eV, (a) and (b)
+ZOOM_X = (-0.8, 8.0)       # nm, (c)
+ZOOM_TOP = 0.13            # eV, (c)
 N_STATES = 2               # subbands drawn (bound in the well)
-PSI_SCALE = 0.18           # eV per nm^-1 of |xi|^2
+PSI_SCALE = 0.07           # eV per nm^-1 of |xi|^2
 LW = 1.0                   # band edges
 
 
@@ -74,8 +74,8 @@ def bands(ax, p, F, dev, sol):
     xs, Us = dev.xs * 1e9, dev.zeta - sol['psi']
     ax.plot(xs, Us, color=INK, lw=LW, zorder=3)
     ax.axhline(0, color=INK, lw=0.6, ls=(0, (4, 2)), zorder=2)
-    ax.text(X_RANGE[1] - 0.15, 0.03, '$E_F$', ha='right', va='bottom')
-    ax.text(X_RANGE[1] - 0.15, np.interp(X_RANGE[1] - 0.15, xs, Us) - 0.05, '$E_C$', ha='right', va='top')
+    ax.text(X_RANGE[1] - 0.2, -0.04, '$E_F$', ha='right', va='top')
+    ax.text(X_RANGE[1] - 0.2, np.interp(X_RANGE[1] - 0.2, xs, Us) + 0.05, '$E_C$', ha='right', va='bottom')
     ax.text(-0.25, E_RANGE[1] - 0.07, 'Dielectric', ha='right', va='top')
     ax.text(0.25, E_RANGE[1] - 0.07, 'Semiconductor', ha='left', va='top')
     ax.set_xlim(*X_RANGE)
@@ -105,10 +105,11 @@ def quantized(ax, p, F, dev, sol, Ji):
         ax.plot([0, 1.0], [E[i], E[i]], color=C_Q, lw=0.8, zorder=4)
         arrow(ax, 0, -(Uox0 - E[i]) / Fn, E[i], 0.4 + 2.6 * share[i], C_Q)
     for k, i in enumerate(order):
-        ax.text(1.15, E[i], f'$E_{k}$', ha='left', va='center', color=C_Q)
+        ax.text(1.15, E[i] + (0.06 if k else -0.06), f'$E_{k}$', ha='left', va='bottom' if k else 'top',
+                color=C_Q)
     bracket(ax, -0.4, E[order[0]], Uox0, r'$\phi_0$', side='left', color=C_Q)
     bracket(ax, 0.4, U0, Uox0, r'$\Delta E_C$')
-    ylo = U0 - 0.06
+    ylo = U0 - 0.03
     ax.add_patch(plt.Rectangle((ZOOM_X[0], ylo), ZOOM_X[1] - ZOOM_X[0], ZOOM_TOP - ylo, fill=False, ec='#666666',
                                lw=0.5, ls=(0, (3, 2)), zorder=6))
     return U0, Uox0, E[order], share[order]
@@ -126,8 +127,8 @@ def well(ax, dev, sol, Ji):
     ax.plot(xs[m], Us[m], color=INK, lw=LW, zorder=3)
     ax.plot([0, 0], [U0, 1.0], color=INK, lw=LW, zorder=3)
     ax.axhline(0, color=INK, lw=0.6, ls=(0, (4, 2)), zorder=2)
-    ax.text(0.5 * ZOOM_X[0], 0.006, '$E_F$', ha='center', va='bottom')
-    ax.text(3.4, np.interp(3.4, xs, Us) - 0.03, '$E_C(x)$', ha='left', va='top')
+    ax.text(0.5 * ZOOM_X[0], 0.004, '$E_F$', ha='center', va='bottom')
+    ax.text(5.5, np.interp(5.5, xs, Us) - 0.01, '$E_C(x)$', ha='left', va='top')
     peak = None
     for k, i in enumerate(order):
         Ei = E[i]
@@ -140,25 +141,25 @@ def well(ax, dev, sol, Ji):
         ax.plot([0, x_t], [Ei, Ei], color=C_Q, lw=0.8, zorder=4)
         lab = f'$E_{k}$ ({100 * share[i]:.0f}%)'
         if k == 0:
-            ax.text(x_t + 0.1, Ei - 0.015, lab, ha='left', va='top', color=C_Q, zorder=6)
+            ax.text(x_t + 0.7, Ei - 0.004, lab, ha='left', va='top', color=C_Q, zorder=6)
         else:
-            ax.text(0.95, 0.008, lab, ha='left', va='bottom', color=C_Q, zorder=6)
+            ax.text(0.2, Ei + 0.004, lab, ha='left', va='bottom', color=C_Q, zorder=6)
         if k == 0:
             j = np.argmax(np.where(mm, dens, 0))
             peak = (xb[j], Ei + PSI_SCALE * dens[j])
-    ax.annotate(r'$|\xi_0(x)|^2$', xy=(peak[0] + 0.3, peak[1] - 0.01), xytext=(peak[0] + 1.2, peak[1] + 0.02),
+    ax.annotate(r'$|\xi_0(x)|^2$', xy=(peak[0] + 0.3, peak[1] - 0.01), xytext=(peak[0] + 0.6, 0.058),
                 ha='left', va='center', arrowprops=dict(arrowstyle='-', lw=0.4, color=INK, shrinkA=1, shrinkB=0))
-    ax.plot([0, 5.6], [U0, U0], color=INK, lw=0.5, ls=(0, (1, 1.5)), zorder=2)
-    ax.annotate('', xy=(5.6, 0.0), xytext=(5.6, U0),
+    ax.plot([0, 7.4], [U0, U0], color=INK, lw=0.5, ls=(0, (1, 1.5)), zorder=2)
+    ax.annotate('', xy=(7.4, 0.0), xytext=(7.4, U0),
                 arrowprops=dict(arrowstyle='<|-|>', lw=0.5, color=INK, mutation_scale=5, shrinkA=0, shrinkB=0))
-    ax.text(5.45, 0.62 * U0, f'$E_F - E_C(0)$\n$=$ {-U0:.2f} eV', ha='right', va='center')
-    ax.text(3.0, U0 + 0.025, f'Al$_2$O$_3$/n-GaN, {F_MV:g} MV/cm', ha='center', va='bottom')
+    ax.text(7.25, 0.55 * U0, f'$E_F - E_C(0)$\n$=$ {-U0:.2f} eV', ha='right', va='center')
+    ax.text(3.6, U0 + 0.012, f'SiO$_2$/n-4H-SiC, {F_MV:g} MV/cm', ha='center', va='bottom')
     ax.set_xlim(*ZOOM_X)
-    ax.set_ylim(U0 - 0.06, ZOOM_TOP)
+    ax.set_ylim(U0 - 0.03, ZOOM_TOP)
     ax.xaxis.set_major_locator(MultipleLocator(2))
     ax.xaxis.set_minor_locator(MultipleLocator(1))
-    ax.yaxis.set_major_locator(MultipleLocator(0.2))
-    ax.yaxis.set_minor_locator(MultipleLocator(0.05))
+    ax.yaxis.set_major_locator(MultipleLocator(0.1))
+    ax.yaxis.set_minor_locator(MultipleLocator(0.025))
     ax.yaxis.tick_right()
     ax.yaxis.set_label_position('right')
     ax.tick_params(which='both', left=True)
@@ -174,7 +175,7 @@ $\\phi_B = \\Delta E_C$. The model does not use the band bending, the position o
 (b) Quantized accumulation layer. The band bending confines the electrons in subbands $E_i$ above $E_C(0)$. Each
 subband tunnels through its own barrier, $\\phi_i = \\Delta E_C - [E_i - E_C(0)]$, which is lower than $\\Delta E_C$.
 The arrow widths are proportional to the share of the tunneling current from each subband. (c) Enlarged view of the
-dashed region in (b), calculated self-consistently (Schrödinger–Poisson) for Al₂O₃/n-GaN ($N_D$ = 10¹⁶ cm⁻³,
+dashed region in (b), calculated self-consistently (Schrödinger–Poisson) for SiO₂/n-4H-SiC ($N_D$ = 10¹⁶ cm⁻³,
 300 K) at $F_{{ox}}$ = {F} MV/cm. The shaded curves are $|\\xi_i(x)|^2$. The percentages give the share of the
 tunneling current from each subband. The higher states are not bound in the well and carry the remaining {R}% of the
 current. Panels (a) and (b) are drawn to scale from the solution in (c).
@@ -182,7 +183,7 @@ current. Panels (a) and (b) are drawn to scale from the solution in (c).
 
 
 def main():
-    p = Params(eps_ox=8.02)
+    p = fs.params()
     F = F_MV * 1e8
     dev, sol, J, Ji = solve(p, F)
     ieee()
