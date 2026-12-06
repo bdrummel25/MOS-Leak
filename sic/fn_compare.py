@@ -29,6 +29,9 @@ from matplotlib.patches import Rectangle  # noqa: E402
 from matplotlib.ticker import LogLocator, NullFormatter, MultipleLocator  # noqa: E402
 
 J_RANGE = (1e-10, 1e3)       # A/cm^2
+# Breakdown field ranges (MV/cm). Al2O3/GaN: measured hard breakdown of six capacitors in this work (5.25-7.96).
+# SiO2/Si and SiO2/4H-SiC: typical reported ranges for thermal oxides (literature; add the citations in the caption).
+BREAKDOWN = {'si': (10.0, 12.0), 'sic': (9.0, 11.0), 'gan': (5.25, 7.96)}
 GAN = dict(eps_ox=8.02)      # all other GaN values are the mosleak defaults
 
 
@@ -66,7 +69,10 @@ def table(ax, rows, corner='nw', w=0.30, h=0.052, size=st.FS_TABLE, pad=0.03):
             ax.text(x0 + w - 0.015, y, val, ha='right', va='center', fontsize=size, **kw)
 
 
-def panel(ax, p, q, c, F_range, name, tag, major, rows, corner='nw', w=0.30):
+def panel(ax, p, q, c, F_range, name, tag, major, rows, corner='nw', w=0.30, bd=None):
+    if bd is not None:
+        ax.axvspan(*bd, facecolor='#f1f1f1', edgecolor='#bdbdbd', hatch='////', lw=0.0, zorder=0,
+                   label='Breakdown field')
     F_fn = np.linspace(max(F_range[0], 0.5), F_range[1], 600)
     ax.semilogy(q['F_ox'] / 1e8, q['J'] / 1e4, color=st.C_Q, ls='-', lw=1.2, label=st.LABELS['q'], zorder=3)
     ax.semilogy(c['F_ox'] / 1e8, c['J'] / 1e4, color=st.C_CL, ls=(0, (5, 2)), lw=1.2, label=st.LABELS['c'], zorder=2)
@@ -95,36 +101,48 @@ def gan_data():
 
 
 CAPTION = """**Fig. Y.** Calculated gate current density $J$ against the oxide field at the interface $F_{ox}$ for n-type MOS
-capacitors in accumulation. (a) SiO₂/Si(100). (b) SiO₂/4H-SiC. (c) Al₂O₃/GaN. Quantized accumulation layer:
-self-consistent Schrödinger–Poisson solution, with the current summed over the subbands. Classical accumulation layer:
-Poisson solution with Fermi–Dirac statistics and a three-dimensional electron gas. Both use the same tunneling model
-(WKB transmission, Franz dispersion in the dielectric, conserved in-plane momentum). Textbook FN model:
-Lenzlinger–Snow formula with $\\phi_B = \\Delta E_C$. The inset tables give the parameters. $m_z$ is the confinement
-mass, $m_\\parallel$ the in-plane mass, $g_v$ the valley degeneracy and $E_{g,ox}$ the dielectric band gap used in the
-Franz dispersion. For Si(100), the two values are for the $\\Delta_2$ and $\\Delta_4$ valleys.
+capacitors in accumulation. (a) SiO₂/Si(100). (b) SiO₂/4H-SiC. (c) Al₂O₃/GaN. Quantized: quantized accumulation
+layer from a self-consistent Schrödinger–Poisson solution, with the current summed over the subbands. Classical:
+classical accumulation layer from a Poisson solution with Fermi–Dirac statistics and a three-dimensional electron gas.
+Quantized and Classical use the same tunneling model (WKB transmission, Franz dispersion in the dielectric, conserved
+in-plane momentum). Textbook FN: Lenzlinger–Snow formula with $\\phi_B = \\Delta E_C$. The hatched bands mark the
+breakdown field. For Al₂O₃/GaN, the band is the measured hard breakdown of six capacitors (5.3–8.0 MV/cm). For
+SiO₂/Si (10–12 MV/cm) and SiO₂/4H-SiC (9–11 MV/cm), the bands are typical reported values for thermal oxides [refs].
+The inset tables give the parameters. $m_z$ is the confinement mass, $m_\\parallel$ the in-plane mass, $g_v$ the
+valley degeneracy and $E_{g,ox}$ the dielectric band gap used in the Franz dispersion. For Si(100), the two values are
+for the $\\Delta_2$ and $\\Delta_4$ valleys.
 """
 
 
 def main():
     import fn_si as fsi
     st.use()
+    plt.rcParams['hatch.linewidth'] = 0.5
     ps.OUT = fs.OUT
     p_i = fsi.params()
     q_i, c_i = fs.read_data('fn_si')
     p_s = fs.params()
     q_s, c_s = fs.read_data('fn_sic')
     p_g, q_g, c_g = gan_data()
-    fig, (a, b, g) = plt.subplots(1, 3, figsize=(st.WIDTH, 3.0), sharey=True)
+    fig, (a, b, g) = plt.subplots(1, 3, figsize=(st.WIDTH, 2.8), sharey=True)
     F = (0.0, 12.0)
-    panel(a, p_i, q_i, c_i, F, 'SiO$_2$/Si(100)', 'a', 2, fsi.table_rows(p_i, 'SiO$_2$', 'Si(100)'), w=0.40)
-    panel(b, p_s, q_s, c_s, F, 'SiO$_2$/4H-SiC', 'b', 2, table_rows(p_s, 'SiO$_2$', '4H-SiC'), w=0.32)
-    panel(g, p_g, q_g, c_g, F, 'Al$_2$O$_3$/GaN', 'c', 2, table_rows(p_g, 'Al$_2$O$_3$', 'GaN'), 'se', w=0.32)
+    panel(a, p_i, q_i, c_i, F, 'SiO$_2$/Si(100)', 'a', 2, fsi.table_rows(p_i, 'SiO$_2$', 'Si(100)'), w=0.40, bd=BREAKDOWN['si'])
+    panel(b, p_s, q_s, c_s, F, 'SiO$_2$/4H-SiC', 'b', 2, table_rows(p_s, 'SiO$_2$', '4H-SiC'), w=0.32,
+          bd=BREAKDOWN['sic'])
+    panel(g, p_g, q_g, c_g, F, 'Al$_2$O$_3$/GaN', 'c', 2, table_rows(p_g, 'Al$_2$O$_3$', 'GaN'), 'se', w=0.30,
+          bd=BREAKDOWN['gan'])
     fig.supxlabel(r'Oxide field at the interface, $F_{ox}$ (MV/cm)', y=0.03, fontsize=st.FS)
     a.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     h, lab = a.get_legend_handles_labels()
-    fig.legend(h, lab, loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.01), handlelength=2.6, frameon=False,
-               columnspacing=2.0)
-    fig.subplots_adjust(left=0.075, right=0.995, top=0.86, bottom=0.13, wspace=0.07)
+    order = [1, 2, 3, 0]                                  # models first, breakdown last
+    h = [h[k] for k in order]
+    lab = ['Quantized', 'Classical', 'Textbook FN', 'Breakdown']
+    leg = b.legend(h, lab, loc='lower right', handlelength=1.7, borderaxespad=0.4, labelspacing=0.2,
+                   handletextpad=0.4, borderpad=0.3,
+                   frameon=True, framealpha=1.0, edgecolor='#999999', fancybox=False)
+    leg.get_frame().set_linewidth(0.4)
+    leg.set_zorder(10)
+    fig.subplots_adjust(left=0.075, right=0.995, top=0.93, bottom=0.14, wspace=0.07)
     ps.save(fig, 'fn_compare')
     plt.close(fig)
     with open(os.path.join(fs.OUT, 'fn_compare_caption.md'), 'w') as fh:
