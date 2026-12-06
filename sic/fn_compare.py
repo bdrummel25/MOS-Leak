@@ -112,7 +112,7 @@ def main():
     for ax in (b, g):
         ax.set_xlabel('')
     a.set_xlabel('')
-    fig.supxlabel(r'Oxide field at the interface, $F_{\mathrm{ox}}$ (MV/cm)', y=0.075, fontsize=plt.rcParams['axes.labelsize'])
+    fig.supxlabel(r'Oxide field at the interface, $F_{\mathrm{ox}}$ (MV/cm)', y=0.05, fontsize=plt.rcParams['axes.labelsize'])
     a.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     h, lab = a.get_legend_handles_labels()
     fig.legend(h, lab, loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), handlelength=2.6, frameon=False)
