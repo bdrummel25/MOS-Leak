@@ -62,3 +62,15 @@ The values are typical literature values. They are in `SIC` at the top of `fn_si
 
 The parameter `g_v` (valley degeneracy) was added to `mosleak.Params`, with a default of 1. It multiplies the 3D
 and 2D densities of states and the current prefactors. With `g_v = 1`, the GaN results do not change.
+
+## Results (default parameters)
+
+| F_ox (MV/cm) | E_F − E_C (eV) | J quantized (A/cm²) | J classical (A/cm²) | J textbook (A/cm²) | Quantized / classical | Quantized / textbook |
+|---|---|---|---|---|---|---|
+| 6 | 0.33 | 1.5×10⁻³ | 1.1×10⁻⁴ | 3.0×10⁻⁷ | 13.6 | 5.2×10³ |
+| 7 | 0.36 | 1.0×10⁻¹ | 9.2×10⁻³ | 4.4×10⁻⁵ | 11.1 | 2.3×10³ |
+| 8 | 0.40 | 2.4 | 2.6×10⁻¹ | 1.9×10⁻³ | 9.3 | 1.3×10³ |
+| 9 | 0.43 | 2.8×10¹ | 3.5 | 3.7×10⁻² | 7.9 | 7.6×10² |
+| 10 | 0.46 | 2.0×10² | 2.9×10¹ | 4.0×10⁻¹ | 6.9 | 5.0×10² |
+
+E_F − E_C is at the interface. The lowest subband is 0.01–0.03 eV below E_F over this range.
