@@ -29,6 +29,7 @@ class Params:
     chi_s: float = 4.1        # electron affinity (eV)
     m_z: float = 0.20         # confinement mass along c (m0)
     m_d: float = 0.20         # in-plane (2D density-of-states) mass (m0)
+    g_v: float = 1.0          # number of equivalent conduction-band valleys (GaN: 1)
     N_D_cm3: float = 1e16     # Si donor concentration (cm^-3)
     E_d: float = 0.017        # donor ionization energy (eV)
     g_D: float = 2.0          # donor degeneracy factor
@@ -76,8 +77,8 @@ class Params:
 
     @property
     def N_C(self):
-        """Effective density of states of the GaN conduction band (m^-3)."""
-        return 2 * (self.m_dos * M0 * KB * self.T / (2 * np.pi * HBAR ** 2)) ** 1.5
+        """Effective density of states of the conduction band, all valleys (m^-3)."""
+        return 2 * self.g_v * (self.m_dos * M0 * KB * self.T / (2 * np.pi * HBAR ** 2)) ** 1.5
 
     @property
     def L_D(self):

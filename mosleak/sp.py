@@ -78,7 +78,7 @@ class Device:
         self.hs = np.diff(self.xs)
         self.m_cell = np.where(np.arange(len(self.x) - 1) < self.i0, p.m_ox, p.m_z)
         self.E_max = n_kT_max * self.kT
-        self.N2D = p.m_d * M0 * self.kT * Q / (np.pi * HBAR ** 2)   # m^-2 per unit log term
+        self.N2D = p.g_v * p.m_d * M0 * self.kT * Q / (np.pi * HBAR ** 2)   # m^-2 per unit log term, all valleys
         # classical density within d_wall of the Neumann wall at x = L (Section 5.3)
         self.wall = self.xs > self.xs[-1] - d_wall
 

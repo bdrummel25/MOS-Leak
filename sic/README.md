@@ -1,0 +1,64 @@
+# FN leakage in SiO₂ / 4H-SiC
+
+This directory is separate from the GaN paper. It applies the same simulator to a Ni / SiO₂ / n-4H-SiC (0001)
+capacitor in accumulation. It shows how much the leakage changes when the accumulation layer is quantized
+instead of classical, and how both compare with the textbook Fowler–Nordheim formula.
+
+## Run
+
+```bash
+python3 sic/fn_sic.py
+```
+
+The full sweep takes a few minutes. `python3 sic/fn_sic.py --replot` redraws the figure from
+`sic/figures/fn_sic.csv`.
+
+## Output
+
+| File | Content |
+|---|---|
+| `sic/figures/fn_sic.{png,pdf,svg}` | (a) J against the oxide field for the three calculations. (b) Ratio of the quantized current to the classical and textbook currents. |
+| `sic/figures/fn_sic.csv` | ψ_S, F_ox, J, V_G, E_F − E_C at the interface and E₀ − E_F for each bias point |
+
+## The three calculations
+
+1. **Quantized accumulation layer.** A self-consistent Schrödinger–Poisson solution gives the subbands. The
+   current is a sum over subbands of the impact frequency, the 2D density of states and the WKB transmission.
+2. **Classical accumulation layer.** A Poisson solution with Fermi–Dirac statistics gives a 3D electron gas. The
+   tunneling model is the same as in calculation 1.
+3. **Textbook formula.** The Lenzlinger–Snow FN formula with φ_B = ΔE_C, a parabolic band and a free-electron
+   emitter.
+
+Calculations 1 and 2 use Franz two-band dispersion in SiO₂ and conserve the in-plane momentum.
+
+## Parameters
+
+The values are typical literature values. They are in `SIC` at the top of `fn_sic.py`.
+
+| Parameter | Value | Note |
+|---|---|---|
+| ΔE_C (SiO₂/4H-SiC) | 2.7 eV | Internal photoemission |
+| m_ox | 0.42 m₀ | Lenzlinger–Snow |
+| E_g (SiO₂) | 8.9 eV | Franz dispersion |
+| ε_ox | 3.9 | |
+| t_ox | 50 nm | |
+| ε_SiC (along c) | 10.0 | |
+| Mass along c (M–L) | 0.33 m₀ | Confinement mass |
+| In-plane mass | 0.42 m₀ | √(0.58 × 0.31) |
+| Valley degeneracy g_v | 3 | Three M valleys |
+| N_D | 10¹⁶ cm⁻³ | N donors, E_d = 0.07 eV |
+
+## Assumptions specific to SiC
+
+- For the (0001) surface, the mass along c is the same in all three M valleys. So the three valleys give one
+  ladder of subbands with a degeneracy of 3.
+- The in-plane mass is anisotropic (0.58 m₀ and 0.31 m₀). The model uses the geometric mean for the density of
+  states and for the in-plane momentum term.
+- The in-plane wave vector is counted from the valley minimum. The M valleys are at the zone boundary, so this is
+  the envelope-function approximation. It is the same approach that is usual for the X valleys of Si.
+- No interface traps, no fixed charge and no image force.
+
+## Code change in `mosleak`
+
+The parameter `g_v` (valley degeneracy) was added to `mosleak.Params`, with a default of 1. It multiplies the 3D
+and 2D densities of states and the current prefactors. With `g_v = 1`, the GaN results do not change.

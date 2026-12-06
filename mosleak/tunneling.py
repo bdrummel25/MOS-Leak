@@ -115,7 +115,7 @@ def subband_current(E, nu, U0, F, p, V_G):
     else:
         T = np.exp(-wkb_exponent(U0 + p.dEc - E, F, p.t_ox, p.m_ox, 0.0, p.Eg_ox, p.franz))
         integral = T * kT * (np.logaddexp(0, -E / kT) - np.logaddexp(0, (EFG - E) / kT))
-    dos2d = p.m_d * M0 / (np.pi * HBAR ** 2)                 # 1/(J m^2), spin included
+    dos2d = p.g_v * p.m_d * M0 / (np.pi * HBAR ** 2)         # 1/(J m^2), spin and valleys included
     return Q * nu * dos2d * integral * Q
 
 
@@ -144,7 +144,7 @@ def current_3d(U0, F, p, V_G, E_top=None, n=320):
     else:
         T = np.exp(-wkb_exponent(U0 + p.dEc - Ez, F, p.t_ox, p.m_ox, 0.0, p.Eg_ox, p.franz))
         inner = T * kT * (np.logaddexp(0, -Ez / kT) - np.logaddexp(0, (EFG - Ez) / kT))
-    pref = p.m_d * M0 / (2 * np.pi ** 2 * HBAR ** 3)
+    pref = p.g_v * p.m_d * M0 / (2 * np.pi ** 2 * HBAR ** 3)
     return Q * pref * np.sum(inner * wz) * Q ** 2
 
 
