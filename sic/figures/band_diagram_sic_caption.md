@@ -1,5 +1,5 @@
 **Fig. X.** Conduction-band diagrams of an n-type MOS capacitor in accumulation at the same oxide field. The gate
-is to the left and is not shown. (a) Textbook Fowler–Nordheim model. The emitter is treated as a free-electron gas at 0 K, and all electrons tunnel
+is to the left and is not shown. (a) Conventional Fowler–Nordheim model. The emitter is treated as a free-electron gas at 0 K, and all electrons tunnel
 from the conduction-band edge at the interface, $E_C(0)$, through a triangular barrier of height
 $\phi_B = \Delta E_C$. The model does not use the band bending, the position of $E_F$ or the quantized states.
 (b) Quantized accumulation layer. The band bending confines the electrons in subbands $E_i$ above $E_C(0)$. Each

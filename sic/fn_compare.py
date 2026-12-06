@@ -1,7 +1,7 @@
 """Three-panel comparison of FN leakage: (a) SiO2 / Si (100), (b) SiO2 / 4H-SiC, (c) Al2O3 / GaN.
 
 Each panel shows the current density against the oxide field at the semiconductor interface for a quantized
-accumulation layer, a classical accumulation layer and the textbook Fowler-Nordheim formula, with an inset table of the
+accumulation layer, a classical accumulation layer and the conventional Fowler-Nordheim formula, with an inset table of the
 values used. In the table, m_z is the confinement mass, m_par the in-plane mass, g_v the valley degeneracy
 (for Si, the values of the Delta-2 and Delta-4 ladders) and
 E_g,ox the oxide band gap for the Franz dispersion. The gate metal does not affect J(F_ox) in accumulation, so it is not stated.
@@ -105,7 +105,7 @@ capacitors in accumulation. (a) SiO₂/Si(100). (b) SiO₂/4H-SiC. (c) Al₂O₃
 layer from a self-consistent Schrödinger–Poisson solution, with the current summed over the subbands. Classical:
 classical accumulation layer from a Poisson solution with Fermi–Dirac statistics and a three-dimensional electron gas.
 Quantized and Classical use the same tunneling model (WKB transmission, Franz dispersion in the dielectric, conserved
-in-plane momentum). Textbook FN: Lenzlinger–Snow formula with $\\phi_B = \\Delta E_C$. The hatched bands mark the
+in-plane momentum). Conventional: Lenzlinger–Snow Fowler–Nordheim formula with $\\phi_B = \\Delta E_C$. The hatched bands mark the
 breakdown field. For Al₂O₃/GaN, the band is the measured hard breakdown of six capacitors (5.3–8.0 MV/cm). For
 SiO₂/Si (10–12 MV/cm) and SiO₂/4H-SiC (9–11 MV/cm), the bands are typical reported values for thermal oxides [refs].
 The inset tables give the parameters. $m_z$ is the confinement mass, $m_\\parallel$ the in-plane mass, $g_v$ the
@@ -136,7 +136,7 @@ def main():
     h, lab = a.get_legend_handles_labels()
     order = [1, 2, 3, 0]                                  # models first, breakdown last
     h = [h[k] for k in order]
-    lab = ['Quantized', 'Classical', 'Textbook FN', 'Breakdown']
+    lab = ['Quantized', 'Classical', 'Conventional', 'Breakdown']
     leg = b.legend(h, lab, loc='lower right', handlelength=1.7, borderaxespad=0.4, labelspacing=0.2,
                    handletextpad=0.4, borderpad=0.3,
                    frameon=True, framealpha=1.0, edgecolor='#999999', fancybox=False)
@@ -152,7 +152,7 @@ def main():
                               ('GaN', p_g, q_g, c_g, (2.5, 3.0, 3.5))):
         for F in Fs:
             jq, jc, jf = fs.at(q, F), fs.at(c, F), fn_reference(p, F * 1e8) / 1e4
-            print(f'{name} {F:4.1f} MV/cm: quantized/classical {jq / jc:6.1f}, quantized/textbook {jq / jf:9.3g}')
+            print(f'{name} {F:4.1f} MV/cm: quantized/classical {jq / jc:6.1f}, quantized/conventional {jq / jf:9.3g}')
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@ Compares three calculations of the gate current density against the oxide field 
   1. Quantized accumulation layer: self-consistent Schroedinger-Poisson solution, current summed over subbands.
   2. Classical accumulation layer: Poisson solution with Fermi-Dirac statistics and a 3D electron gas.
      Same tunneling model (WKB, Franz dispersion, conserved in-plane momentum) as curve 1.
-  3. Textbook Fowler-Nordheim formula (Lenzlinger-Snow) with phi_B = Delta E_C.
+  3. Conventional Fowler-Nordheim formula (Lenzlinger-Snow) with phi_B = Delta E_C.
 
 The solver is the mosleak package (written for GaN). Only the parameters below are specific to SiC.
 4H-SiC has three equivalent conduction-band minima at the M points. For the (0001) surface, the mass along c
@@ -106,7 +106,7 @@ def plot(p, q, c):
     ax.semilogy(c['F_ox'] / 1e8, c['J'] / 1e4, color=ps.COLORS['orange'], ls=(0, (5, 2)),
                 label='Classical accumulation layer', zorder=2)
     ax.semilogy(F_fn, J_fn, color=ps.COLORS['gray'], ls=(0, (1, 1.6)), lw=1.4,
-                label=r'Textbook FN, $\phi_B = \Delta E_C$', zorder=1)
+                label=r'Conventional FN, $\phi_B = \Delta E_C$', zorder=1)
     ax.set_ylim(*J_RANGE)
     ax.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     ax.yaxis.set_major_locator(LogLocator(base=10, numticks=20))
@@ -118,7 +118,7 @@ def plot(p, q, c):
     F = F[(F >= F_RANGE[0]) & (F <= F_RANGE[1])]
     bx.semilogy(F, at(q, F) / at(c, F), color=ps.COLORS['blue'], ls='-', label='Quantized / classical')
     bx.semilogy(F, at(q, F) / (fn_reference(p, F * 1e8) / 1e4), color=ps.COLORS['gray'], ls=(0, (1, 1.6)),
-                lw=1.4, label='Quantized / textbook')
+                lw=1.4, label='Quantized / conventional')
     bx.set_ylabel('Ratio of $J$')
     bx.set_xlabel(r'Oxide field at the SiC interface, $F_{\mathrm{ox}}$ (MV/cm)')
     bx.set_xlim(*F_RANGE)
@@ -136,8 +136,8 @@ def report(p, q, c):
         jq, jc, jf = at(q, F), at(c, F), fn_reference(p, F * 1e8) / 1e4
         ef = np.interp(F, q['F_ox'] / 1e8, q['EF'] if 'EF' in q else q['psi_S'] - p.zeta)
         e0 = np.interp(F, q['F_ox'] / 1e8, q['E0'])
-        print(f'F_ox {F:4.1f} MV/cm: J quantized {jq:.2e}, classical {jc:.2e}, textbook {jf:.2e} A/cm2; '
-              f'quantized/classical {jq / jc:5.2f}, quantized/textbook {jq / jf:8.1f}; '
+        print(f'F_ox {F:4.1f} MV/cm: J quantized {jq:.2e}, classical {jc:.2e}, conventional {jf:.2e} A/cm2; '
+              f'quantized/classical {jq / jc:5.2f}, quantized/conventional {jq / jf:8.1f}; '
               f'E_F - E_C {ef:.3f} eV, E_0 - E_C {e0 + ef:.3f} eV')
 
 

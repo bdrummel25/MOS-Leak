@@ -1,7 +1,7 @@
 """FN leakage of SiO2 / n-Si (100) in accumulation, for comparison with SiC and GaN.
 
 Same three calculations as sic/fn_sic.py: quantized accumulation layer, classical accumulation layer and the
-textbook Lenzlinger-Snow formula with phi_B = Delta E_C.
+conventional Lenzlinger-Snow formula with phi_B = Delta E_C.
 
 Si (100) has six X valleys. They form two ladders of subbands:
   Delta-2: 2 valleys, confinement mass m_l = 0.916, in-plane mass m_t = 0.19 (isotropic).
@@ -142,8 +142,8 @@ def main():
     q, c = fs.read_data('fn_si')
     for F in (8.0, 9.0, 10.0, 11.0, 12.0):
         jq, jc, jf = fs.at(q, F), fs.at(c, F), swmod.fn_reference(p, F * 1e8) / 1e4
-        print(f'Si {F:4.1f} MV/cm: J quantized {jq:.2e}, classical {jc:.2e}, textbook {jf:.2e} A/cm2; '
-              f'quantized/classical {jq / jc:6.1f}, quantized/textbook {jq / jf:9.3g}')
+        print(f'Si {F:4.1f} MV/cm: J quantized {jq:.2e}, classical {jc:.2e}, conventional {jf:.2e} A/cm2; '
+              f'quantized/classical {jq / jc:6.1f}, quantized/conventional {jq / jf:9.3g}')
 
 
 if __name__ == '__main__':

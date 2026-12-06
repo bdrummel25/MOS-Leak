@@ -1,10 +1,10 @@
-"""Band diagrams in accumulation: textbook FN model against the quantized accumulation layer (IEEE double-column).
+"""Band diagrams in accumulation: conventional FN model against the quantized accumulation layer (IEEE double-column).
 
 (a) and (b) are general and carry no numbers. They are drawn to scale from a self-consistent solution for an n-type
 accumulation layer, with the parameters of the chosen example (Al2O3 / n-GaN at 3 MV/cm or SiO2 / n-4H-SiC at 4 MV/cm). (c) is the calculated example
 for that material system, with numbers. The caption is in sic/figures/band_diagram_{gan,sic}_caption.md.
 
-(a) Textbook model on the same bands as (b). With phi_B = Delta E_C, all electrons tunnel from E_C(0).
+(a) Conventional FN model on the same bands as (b). With phi_B = Delta E_C, all electrons tunnel from E_C(0).
 (b) Quantized accumulation layer. Each subband E_i tunnels through its own barrier. Arrow width ~ share of J.
 (c) The dashed region in (b): E_C(x), the subbands, |xi_i|^2 and the share of J from each subband.
 
@@ -197,7 +197,7 @@ def well(ax, dev, sol, Ji):
 
 
 CAPTION = """**Fig. X.** Conduction-band diagrams of an n-type MOS capacitor in accumulation at the same oxide field. The gate
-is to the left and is not shown. (a) Textbook Fowler–Nordheim model. The emitter is treated as a free-electron gas at 0 K, and all electrons tunnel
+is to the left and is not shown. (a) Conventional Fowler–Nordheim model. The emitter is treated as a free-electron gas at 0 K, and all electrons tunnel
 from the conduction-band edge at the interface, $E_C(0)$, through a triangular barrier of height
 $\\phi_B = \\Delta E_C$. The model does not use the band bending, the position of $E_F$ or the quantized states.
 (b) Quantized accumulation layer. The band bending confines the electrons in subbands $E_i$ above $E_C(0)$. Each
