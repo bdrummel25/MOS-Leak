@@ -18,7 +18,7 @@ The full sweep takes a few minutes. `python3 sic/fn_sic.py --replot` redraws the
 | File | Content |
 |---|---|
 | `sic/figures/fn_sic.{png,pdf,svg}` | (a) J against the oxide field for the three calculations. (b) Ratio of the quantized current to the classical and textbook currents. |
-| `sic/figures/fn_compare.{png,pdf,svg}` | J against the oxide field for (a) SiO₂/Si (100), (b) SiO₂/4H-SiC and (c) Al₂O₃/GaN. Each panel has an inset table of the values used. Run `python3 sic/fn_compare.py` after `fn_si.py` and `fn_sic.py`. |
+| `sic/figures/fn_compare.{png,pdf,svg}`, `fn_compare_caption.md` | IEEE double-column figure and its caption. J against the oxide field for (a) SiO₂/Si (100), (b) SiO₂/4H-SiC and (c) Al₂O₃/GaN. Each panel has an inset table of the values used. Run `python3 sic/fn_compare.py` after `fn_si.py` and `fn_sic.py`. |
 | `sic/figures/band_diagram.{png,pdf,svg}`, `band_diagram_caption.md` | IEEE double-column figure (7.16 in, serif, 8 pt, 600 dpi PNG) and its caption. (a) Textbook FN model: all electrons tunnel from E_C(0) through φ_B = ΔE_C. (b) Quantized accumulation layer: one barrier per subband. (a) and (b) are general and have no numbers. (c) Calculated example for Al₂O₃/n-GaN at 3 MV/cm with the share of J from each subband. Run `python3 sic/band_diagram.py [F_ox in MV/cm]`. |
 | `sic/figures/fn_si.csv` | Si sweep from `fn_si.py`. Si (100) is calculated with two ladders of subbands (Δ₂: g_v = 2, m_z = 0.92, m_∥ = 0.19; Δ₄: g_v = 4, m_z = 0.19, m_∥ = 0.42) that share one self-consistent potential. ΔE_C = 3.15 eV, same SiO₂ values as for SiC. |
 | `sic/figures/fn_gan.csv` | GaN sweep for `fn_compare.py`, with ε_ox = 8.02 |
@@ -61,6 +61,10 @@ The values are typical literature values. They are in `SIC` at the top of `fn_si
 - The in-plane wave vector is counted from the valley minimum. The M valleys are at the zone boundary, so this is
   the envelope-function approximation. It is the same approach that is usual for the X valleys of Si.
 - No interface traps, no fixed charge and no image force.
+
+## Figure style
+
+`sic/ieee_style.py` holds the common style of `fn_compare.py` and `band_diagram.py`: 7.16 in wide, serif text at 8 pt (7 pt in the inset tables), 600 dpi PNG, and one color for each model (quantized blue, classical gray, textbook orange).
 
 ## Code change in `mosleak`
 

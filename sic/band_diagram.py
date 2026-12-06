@@ -22,35 +22,19 @@ sys.path.insert(0, HERE)
 import fn_sic as fs  # noqa: E402
 from fn_sic import ps, Params  # noqa: E402
 from mosleak import Device  # noqa: E402
+from ieee_style import WIDTH, C_Q, C_TB, INK, OX, use as ieee, panel_label as label  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MultipleLocator  # noqa: E402
 
 F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0
-WIDTH = 7.16               # in, IEEE double column
 X_RANGE = (-8.0, 6.0)      # nm, (a) and (b)
 E_RANGE = (-0.85, 2.0)     # eV, (a) and (b)
 ZOOM_X = (-0.6, 6.0)       # nm, (c)
 ZOOM_TOP = 0.22            # eV, (c)
 N_STATES = 3               # subbands drawn
 PSI_SCALE = 0.25           # eV per nm^-1 of |xi|^2
-FS = 8                     # pt, all text
 LW = 1.0                   # band edges
-C_Q = '#1f5fbf'            # quantized
-C_TB = '#d9541e'           # textbook
-INK = '#000000'
-OX = '#ececec'             # dielectric shading
-
-
-def ieee():
-    ps.use()
-    plt.rcParams.update({
-        'font.family': 'serif',
-        'font.serif': ['Times New Roman', 'Liberation Serif', 'DejaVu Serif'],
-        'mathtext.fontset': 'stix',
-        'font.size': FS, 'axes.labelsize': FS, 'xtick.labelsize': FS, 'ytick.labelsize': FS,
-        'axes.linewidth': 0.5, 'savefig.dpi': 600,
-    })
 
 
 def solve(p, F):
@@ -103,10 +87,6 @@ def bands(ax, p, F, dev, sol):
     ax.minorticks_off()
     ax.set_xlabel('Position, $x$')
     return U0, Uox0
-
-
-def label(ax, tag):
-    ax.text(-0.02, 1.015, f'({tag})', transform=ax.transAxes, ha='left', va='bottom')
 
 
 def textbook(ax, p, F, dev, sol):

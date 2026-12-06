@@ -120,10 +120,10 @@ def table_rows(p, ox, sc):
             (r'$\Delta E_C$', f'{p.dEc:g} eV'), (r'$m_{ox}$', f'{p.m_ox:.2f} $m_0$'),
             (r'$E_{g,ox}$', f'{p.Eg_ox:g} eV'), (r'$\varepsilon_{ox}$', f'{p.eps_ox:g}'),
             (r'$t_{ox}$', f'{p.t_ox_nm:g} nm'),
-            (sc + r', $\Delta_2$ / $\Delta_4$', None),
-            (r'$g_v$', ' / '.join(f'{g:g}' for g, _, _ in LADDERS)),
-            (r'$m_z$', ' / '.join(f'{mz:.2f}' for _, mz, _ in LADDERS) + ' $m_0$'),
-            (r'$m_\parallel$', ' / '.join(f'{md:.2f}' for _, _, md in LADDERS) + ' $m_0$'),
+            (sc + r', $\Delta_2$/$\Delta_4$', None),
+            (r'$g_v$', '/'.join(f'{g:g}' for g, _, _ in LADDERS)),
+            (r'$m_z$', '/'.join(f'{mz:.2f}' for _, mz, _ in LADDERS) + ' $m_0$'),
+            (r'$m_\parallel$', '/'.join(f'{md:.2f}' for _, _, md in LADDERS) + ' $m_0$'),
             (r'$\varepsilon_s$', f'{p.eps_s:g}'),
             (r'$N_D$', '10$^{' + f'{np.log10(p.N_D_cm3):.0f}' + '}$ cm$^{-3}$'), (r'$T$', f'{p.T:g} K')]
 
