@@ -10,4 +10,4 @@ Current, trap-free field (MV/cm), trap-free V_G (V), onset time C V_0 / I (s), f
 10 nA, 2.782, 17.78, 0.139, ccs_10nA.txt, V_FB shift +0.00 V
 100 nA, 2.971, 18.84, 0.0149, ccs_100nA.txt, V_FB shift +0.25 V
 1 µA, 3.187, 20.05, 0.00151, ccs_1uA.txt, V_FB shift -0.65 V
-Sweep 22 V/s: V_FB shift -1.10 V, field from V_G - (-1.10 V)
+Sweep 22 V/s: V_FB shift -0.55 V, field from V_G - (-0.55 V)

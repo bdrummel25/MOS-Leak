@@ -51,7 +51,7 @@ EXTRAP = (0, (3, 1, 1, 1))        # line style of the extrapolation to 10 ms
 # Sweeps: file name key, ramp rate label, line style. All sweeps are drawn in INK.
 SWEEPS = [('7', '22 V/s', '-'), ('1', '2.25 V/s', (0, (4, 1.5))), ('4', '0.096 V/s', (0, (1, 1.2)))]
 # Flat-band voltage of a swept device minus 1.86 V, from the C-V of that device (V).
-SWEEP_VFB_SHIFT = {'22 V/s': -1.10}
+SWEEP_VFB_SHIFT = {'22 V/s': -0.55}
 
 # Constant-current runs: one hue (purple), light to dark with the current. Orange is the textbook model in this paper.
 RUN_COLOR = {'ccs_1nA.txt': '#a294cc', 'ccs_10nA.txt': '#7a68b3', 'ccs_100nA.txt': '#553c96', 'ccs_1uA.txt': '#2f1868'}
