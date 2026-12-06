@@ -1,7 +1,7 @@
 """Band diagrams in accumulation: textbook FN model against the quantized accumulation layer (IEEE double-column).
 
 (a) and (b) are general and carry no numbers. They are drawn to scale from a self-consistent solution for an n-type
-accumulation layer, with the parameters of SiO2 / n-4H-SiC at F_ox = 6 MV/cm (default). (c) is the calculated example
+accumulation layer, with the parameters of SiO2 / n-4H-SiC at F_ox = 5 MV/cm (default). (c) is the calculated example
 for that material system, with numbers. The caption is in sic/figures/band_diagram_caption.md.
 
 (a) Textbook model on the same bands as (b). With phi_B = Delta E_C, all electrons tunnel from E_C(0).
@@ -27,7 +27,7 @@ from ieee_style import WIDTH, C_Q, C_TB, INK, OX, use as ieee, panel_label as la
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MultipleLocator  # noqa: E402
 
-F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
+F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
 X_RANGE = (-8.0, 8.0)      # nm, (a) and (b)
 E_RANGE = (-0.6, 2.7)      # eV, (a) and (b)
 ZOOM_X = (-0.8, 8.0)       # nm, (c)
