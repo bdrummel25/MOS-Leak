@@ -1,7 +1,8 @@
 """Band diagrams in accumulation: textbook FN assumption against the quantized accumulation layer.
 
-Both panels are for Al2O3 / n-GaN at the same oxide field F_ox (default 3 MV/cm), with energies relative to the
-semiconductor Fermi level E_F. The gate is at x = -t_ox and is not shown.
+Panels (a) and (b) are general schematics with no numbers. They are drawn to scale from a self-consistent solution for
+Al2O3 / n-GaN at F_ox = 3 MV/cm (default), but the material is not named. Panel (c) is the example with numbers: the
+accumulation well for that material system and the share of J from each subband. The gate is not shown.
 
 (a) Textbook assumption, drawn on the same accumulated bands as (b). With phi_B = Delta E_C, the formula takes all
     emitting electrons at the conduction-band edge at the interface, E_C(0), as a free-electron gas at T = 0. It does
@@ -69,19 +70,17 @@ def frame(ax, tag, title):
     ax.axvline(0, color='#999999', lw=0.5, zorder=1)
     ax.axhline(0, color=INK, lw=0.8, ls=(0, (4, 2)), zorder=2)
     ax.text(X_RANGE[1] - 0.15, 0.03, '$E_F$', ha='right', va='bottom', fontsize=7)
-    ax.text(-0.25, E_RANGE[1] - 0.08, 'Al$_2$O$_3$', ha='right', va='top', fontsize=7)
-    ax.text(0.25, E_RANGE[1] - 0.08, 'n-GaN', ha='left', va='top', fontsize=7)
+    ax.text(-0.25, E_RANGE[1] - 0.08, 'Dielectric', ha='right', va='top', fontsize=7)
+    ax.text(0.25, E_RANGE[1] - 0.08, 'Semiconductor', ha='left', va='top', fontsize=7)
     ax.annotate('to gate\n($x = -t_{ox}$)', xy=(X_RANGE[0], E_RANGE[1] - 0.35),
                 xytext=(X_RANGE[0] + 1.6, E_RANGE[1] - 0.35), ha='left', va='center', fontsize=6.5,
                 arrowprops=dict(arrowstyle='-|>', lw=0.6, color=INK, mutation_scale=6))
-    ax.text(-5.0, 1.45, f'$F_{{ox}}$ = {F_MV:g} MV/cm', ha='center', va='center', fontsize=6.5)
     ax.set_xlim(*X_RANGE)
     ax.set_ylim(*E_RANGE)
-    ax.set_xlabel('Distance from the interface, $x$ (nm)')
-    ax.xaxis.set_major_locator(MultipleLocator(2))
-    ax.xaxis.set_minor_locator(MultipleLocator(1))
-    ax.yaxis.set_major_locator(MultipleLocator(0.5))
-    ax.yaxis.set_minor_locator(MultipleLocator(0.1))
+    ax.set_xlabel('Position, $x$')
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.minorticks_off()
     ax.text(0.02, 1.02, f'({tag}) {title}', transform=ax.transAxes, ha='left', va='bottom', fontweight='bold')
 
 
@@ -100,7 +99,7 @@ def textbook(ax, p, F, dev, sol):
     x_exit = -p.dEc / Fn
     arrow(ax, 0, x_exit, U0, 2.0, C_TB)
     ax.text(-2.9, U0 - 0.06, 'one barrier at $E_C(0)$', ha='center', va='top', fontsize=6.5, color=C_TB)
-    bracket(ax, 0.35, U0, Uox0, rf'$\phi_B = \Delta E_C$ = {p.dEc:g} eV', color=C_TB)
+    bracket(ax, 0.35, U0, Uox0, r'$\phi_B = \Delta E_C$', color=C_TB)
     ax.text(3.6, 1.40, 'Textbook formula:\nall electrons\nemitted at $E_C(0)$\nand $T$ = 0\n\n'
             '$E_F$, band bending\nand subbands\nnot used', ha='center', va='center', fontsize=6.5, linespacing=1.1)
 
@@ -124,8 +123,8 @@ def quantized(ax, p, F, dev, sol, Ji):
         ax.plot([0, 1.0], [E[i], E[i]], color=C_EMIT, lw=1.0, zorder=4)
         arrow(ax, 0, -(Uox0 - E[i]) / Fn, E[i], 0.5 + 3.0 * share[i], C_EMIT)
     i0 = order[0]
-    bracket(ax, -0.35, E[i0], Uox0, rf'$\phi_0$ = {Uox0 - E[i0]:.2f} eV', side='left', color=C_EMIT)
-    bracket(ax, 0.35, U0, Uox0, rf'$\Delta E_C$ = {p.dEc:g} eV')
+    bracket(ax, -0.35, E[i0], Uox0, r'$\phi_0$', side='left', color=C_EMIT)
+    bracket(ax, 0.35, U0, Uox0, r'$\Delta E_C$')
     ax.text(-2.9, -0.62, 'one barrier per subband', ha='center', va='center', fontsize=6.5, color=C_EMIT)
     ylo = U0 - 0.06
     ax.add_patch(plt.Rectangle((ZOOM_X[0], ylo), ZOOM_X[1] - ZOOM_X[0], 0.22 - ylo, fill=False, ec='#888888',
@@ -148,7 +147,7 @@ def well(ax, dev, sol, Ji):
     ax.plot([0, 0], [U0, 1.0], color=INK, lw=1.4, zorder=3)
     ax.axhline(0, color=INK, lw=0.8, ls=(0, (4, 2)), zorder=2)
     ax.text(3.3, -0.008, '$E_F$', ha='left', va='top', fontsize=7)
-    ax.text(ZOOM_X[1] - 0.1, np.interp(ZOOM_X[1] - 0.1, xs, Us) - 0.06, '$E_C(x)$', ha='right', va='top', fontsize=7)
+    ax.text(2.0, -0.25, '$E_C(x)$', ha='left', va='center', fontsize=7)
     for k, i in enumerate(order):
         Ei = E[i]
         dens = xi[:, i] ** 2 * 1e-9
@@ -158,13 +157,13 @@ def well(ax, dev, sol, Ji):
         ax.plot(xb[mm], Ei + PSI_SCALE * dens[mm], color=C_EMIT, lw=0.5, zorder=2)
         ax.plot([0, ZOOM_X[1]], [Ei, Ei], color=C_EMIT, lw=1.0, zorder=4)
         dy = {0: -0.012, 1: 0.006, 2: 0.012}[k]
-        ax.text(0.15, Ei + dy, f'$E_{k}$: {100 * share[i]:.0f} % of $J$', ha='left',
-                va='top' if dy < 0 else 'bottom', fontsize=6.5, color=C_EMIT, zorder=6)
-    ax.plot([0, 4.3], [U0, U0], color=INK, lw=0.6, ls=(0, (1, 1.5)), zorder=2)
-    ax.annotate('', xy=(4.3, 0.0), xytext=(4.3, U0),
+        ax.text(1.1 if k == 1 else 0.15, Ei + dy, f'$E_{k}$: {100 * share[i]:.0f} % of $J$', ha='left',
+                va='top' if dy < 0 else 'bottom', fontsize=6.5, color=C_EMIT, zorder=6,
+                bbox=dict(fc='white', ec='none', pad=0.3) if k == 1 else None)
+    ax.plot([0, 5.6], [U0, U0], color=INK, lw=0.6, ls=(0, (1, 1.5)), zorder=2)
+    ax.annotate('', xy=(5.6, 0.0), xytext=(5.6, U0),
                 arrowprops=dict(arrowstyle='<|-|>', lw=0.7, color=INK, mutation_scale=6, shrinkA=0, shrinkB=0))
-    ax.text(4.15, 0.55 * U0, f'$E_F - E_C(0)$\n= {-U0:.2f} eV', ha='right', va='center', fontsize=6.5)
-    ax.text(2.4, U0 + 0.02, r'shading: $|\xi_i(x)|^2$', ha='center', va='bottom', fontsize=6.5, color=C_EMIT)
+    ax.text(5.45, 0.50 * U0, f'$E_F - E_C(0)$\n= {-U0:.2f} eV', ha='right', va='center', fontsize=6.5)
     ax.set_xlim(*ZOOM_X)
     ax.set_ylim(U0 - 0.06, 0.22)
     ax.xaxis.set_major_locator(MultipleLocator(2))
@@ -172,7 +171,11 @@ def well(ax, dev, sol, Ji):
     ax.yaxis.set_major_locator(MultipleLocator(0.1))
     ax.yaxis.set_minor_locator(MultipleLocator(0.05))
     ax.set_xlabel('$x$ (nm)')
-    ax.text(0.02, 1.02, '(c) Accumulation well', transform=ax.transAxes, ha='left', va='bottom', fontweight='bold')
+    ax.text(0.02, 1.02, '(c) Example: accumulation well', transform=ax.transAxes, ha='left', va='bottom',
+            fontweight='bold')
+    ax.text(2.9, U0 + 0.04, f'Al$_2$O$_3$ / n-GaN\n$F_{{ox}}$ = {F_MV:g} MV/cm\n'
+            r'shading: $|\xi_i(x)|^2$', ha='center', va='bottom', fontsize=6.0,
+            bbox=dict(fc='white', ec='#999999', lw=0.5, pad=2.0), zorder=7)
 
 
 def main():
@@ -195,7 +198,7 @@ def main():
     c.yaxis.tick_right()
     c.yaxis.set_label_position('right')
     c.set_ylabel('$E - E_F$ (eV)')
-    a.set_ylabel('Electron energy, $E - E_F$ (eV)')
+    a.set_ylabel('Electron energy, $E$')
     fig.subplots_adjust(left=0.07, right=0.93, top=0.91, bottom=0.15)
     ps.save(fig, 'band_diagram')
     plt.close(fig)
