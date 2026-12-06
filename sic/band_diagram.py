@@ -31,11 +31,11 @@ from matplotlib.ticker import MultipleLocator  # noqa: E402
 CASES = {
     'gan': dict(params=lambda: Params(eps_ox=8.02), name='Al$_2$O$_3$/n-GaN', cap='Al₂O₃/n-GaN', F=3.0,
                 X_RANGE=(-8.0, 8.0), E_RANGE=(-0.9, 1.85), ZOOM_X=(-0.6, 8.0), ZOOM_TOP=0.12, PAD=0.04,
-                PSI_SCALE=0.10, EC_X=5.6, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.035, EF_BELOW=True,
+                PSI_SCALE=0.10, EC_X=5.6, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.035, PHI_X0=2.8, PHI_DX=1.3, EF_BELOW=True,
                 LAB=((-0.01, 'center'), (-0.01, 'center'), (0.17, 'center'))),
     'sic': dict(params=lambda: fs.params(), name='SiO$_2$/n-4H-SiC', cap='SiO₂/n-4H-SiC', F=4.0,
                 X_RANGE=(-8.0, 8.0), E_RANGE=(-0.6, 2.7), ZOOM_X=(-0.8, 8.0), ZOOM_TOP=0.13, PAD=0.03,
-                PSI_SCALE=0.07, EC_X=5.5, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.018, EF_BELOW=False,
+                PSI_SCALE=0.07, EC_X=5.5, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.018, PHI_X0=2.8, PHI_DX=1.3, EF_BELOW=False,
                 LAB=((-0.05, 'top'), (0.05, 'bottom'))),
 }
 ARGS = [a for a in sys.argv[1:] if not a.startswith('-')]
@@ -128,7 +128,12 @@ def quantized(ax, p, F, dev, sol, Ji):
             ax.plot([1.0, 1.5], [E[i], E[i] + dy], color=C_Q, lw=0.4, zorder=4)
         ax.text(1.6 if lead else 1.15, E[i] + dy, f'$E_{k}$', ha='left', va=va, color=C_Q, zorder=6,
                 bbox=dict(fc='white', ec='none', pad=0.2) if va == 'center' else None)
-    bracket(ax, -0.4, E[order[0]], Uox0, r'$\phi_0$', side='left', color=C_Q)
+    # One barrier per drawn subband, phi_i = U_ox(0) - E_i. A dotted guide carries U_ox(0) into the semiconductor.
+    xb = [C['PHI_X0'] + C['PHI_DX'] * k for k in range(len(order))]
+    ax.plot([0, xb[-1] + 0.25], [Uox0, Uox0], color=INK, lw=0.5, ls=(0, (1, 1.5)), zorder=2)
+    for k, i in enumerate(order):
+        ax.plot([xb[k] - 0.15, xb[k] + 0.15], [E[i], E[i]], color=C_Q, lw=0.5, zorder=6)
+        bracket(ax, xb[k], E[i], Uox0, rf'$\phi_{k}$', color=C_Q)
     bracket(ax, 0.4, U0, Uox0, r'$\Delta E_C$')
     ylo = U0 - C['PAD']
     ax.add_patch(plt.Rectangle((ZOOM_X[0], ylo), ZOOM_X[1] - ZOOM_X[0], ZOOM_TOP - ylo, fill=False, ec='#666666',
@@ -197,6 +202,8 @@ from the conduction-band edge at the interface, $E_C(0)$, through a triangular b
 $\\phi_B = \\Delta E_C$. The model does not use the band bending, the position of $E_F$ or the quantized states.
 (b) Quantized accumulation layer. The band bending confines the electrons in subbands $E_i$ above $E_C(0)$. Each
 subband tunnels through its own barrier, $\\phi_i = \\Delta E_C - [E_i - E_C(0)]$, which is lower than $\\Delta E_C$.
+The dotted line carries the top of the barrier at the interface into the semiconductor, so that each $\\phi_i$ is
+shown from its subband.
 The arrow widths are proportional to the share of the tunneling current from each subband. (c) Enlarged view of the
 dashed region in (b), calculated self-consistently (Schrödinger–Poisson) for {MAT} ($N_D$ = 10¹⁶ cm⁻³,
 300 K) at $F_{{ox}}$ = {F} MV/cm. The shaded curves are $|\\xi_i(x)|^2$. The percentages give the share of the
