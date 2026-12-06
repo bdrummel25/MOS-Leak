@@ -3,8 +3,9 @@
 Both panels are for Al2O3 / n-GaN at the same oxide field F_ox (default 3 MV/cm), with energies relative to the
 semiconductor Fermi level E_F. The gate is at x = -t_ox and is not shown.
 
-(a) Textbook assumption. The emitter is a free-electron gas at T = 0 with E_F at the conduction-band edge and no band
-    bending. All electrons tunnel through one triangular barrier of height phi_B = Delta E_C, measured from E_F.
+(a) Textbook assumption, drawn on the same accumulated bands as (b). With phi_B = Delta E_C, the formula takes all
+    emitting electrons at the conduction-band edge at the interface, E_C(0), as a free-electron gas at T = 0. It does
+    not use the position of E_F, the band bending or the subbands.
 (b) Quantized accumulation layer. Self-consistent Schroedinger-Poisson solution (mosleak). The band bends down at the
     interface, E_F is above E_C(0), and the electrons occupy subbands. Each subband E_i tunnels through its own
     barrier U_ox(0) - E_i. The arrow width is proportional to the share of J from that subband.
@@ -84,20 +85,24 @@ def frame(ax, tag, title):
     ax.text(0.02, 1.02, f'({tag}) {title}', transform=ax.transAxes, ha='left', va='bottom', fontweight='bold')
 
 
-def textbook(ax, p, F):
-    x_ox = np.linspace(X_RANGE[0], 0, 200)
+def textbook(ax, p, F, dev, sol):
+    """Same accumulated bands as (b). The textbook formula takes the emitting electrons at E_C(0), with
+    phi_B = Delta E_C, and does not use E_F, the band bending or the subbands."""
     Fn = F * 1e-9                                         # V/nm
-    ax.plot(x_ox, p.dEc + Fn * x_ox, color=INK, lw=1.4, zorder=3)
-    ax.plot([0, 0], [0, p.dEc], color=INK, lw=1.4, zorder=3)
-    ax.plot([0, X_RANGE[1]], [0, 0], color=INK, lw=1.4, zorder=3)
-    ax.fill_between([0, X_RANGE[1]], E_RANGE[0], 0, color=C_TB, alpha=0.25, lw=0, zorder=1)
-    ax.text(3.1, -0.42, 'Free-electron gas\n$T$ = 0, filled to $E_F$\n$E_C = E_F$\nno band bending',
-            ha='center', va='center', fontsize=6.5)
+    U0 = dev.zeta - sol['psi'][0]
+    Uox0 = U0 + p.dEc
+    x_ox = np.linspace(X_RANGE[0], 0, 200)
+    ax.plot(x_ox, Uox0 + Fn * x_ox, color=INK, lw=1.4, zorder=3)
+    ax.plot([0, 0], [U0, Uox0], color=INK, lw=1.4, zorder=3)
+    xs, Us = dev.xs * 1e9, dev.zeta - sol['psi']
+    ax.plot(xs, Us, color=INK, lw=1.4, zorder=3)
+    ax.plot([0, 1.0], [U0, U0], color=C_TB, lw=1.4, zorder=4)
     x_exit = -p.dEc / Fn
-    arrow(ax, 0, x_exit, 0.0, 2.0, C_TB)
-    ax.text(x_exit / 2, 0.08, 'one barrier at $E_F$', ha='center', va='bottom', fontsize=6.5, color=C_TB)
-    bracket(ax, 0.35, 0, p.dEc, rf'$\phi_B = \Delta E_C$ = {p.dEc:g} eV')
-
+    arrow(ax, 0, x_exit, U0, 2.0, C_TB)
+    ax.text(-2.9, U0 - 0.06, 'one barrier at $E_C(0)$', ha='center', va='top', fontsize=6.5, color=C_TB)
+    bracket(ax, 0.35, U0, Uox0, rf'$\phi_B = \Delta E_C$ = {p.dEc:g} eV', color=C_TB)
+    ax.text(3.6, 1.40, 'Textbook formula:\nall electrons\nemitted at $E_C(0)$\nand $T$ = 0\n\n'
+            '$E_F$, band bending\nand subbands\nnot used', ha='center', va='center', fontsize=6.5, linespacing=1.1)
 
 
 ZOOM_X = (-0.6, 6.0)       # nm, panel (c)
@@ -184,7 +189,7 @@ def main():
     plt.setp(b.get_yticklabels(), visible=False)
     frame(a, 'a', 'Textbook FN assumption')
     frame(b, 'b', 'Quantized accumulation layer')
-    textbook(a, p, F)
+    textbook(a, p, F, dev, sol)
     U0, Uox0, E, share = quantized(b, p, F, dev, sol, Ji)
     well(c, dev, sol, Ji)
     c.yaxis.tick_right()
