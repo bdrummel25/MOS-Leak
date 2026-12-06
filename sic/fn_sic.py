@@ -65,16 +65,16 @@ def at(r, F):
     return np.exp(np.interp(F, r['F_ox'] / 1e8, np.log(np.maximum(r['J'], 1e-300)))) / 1e4
 
 
-def compute(p):
-    q = sweep(p, d_psi=0.01, F_stop=1.15e9, quantum=True)
-    c = sweep(p, d_psi=0.01, F_stop=1.15e9, quantum=False)
+def compute(p, F_stop=1.15e9):
+    q = sweep(p, d_psi=0.01, F_stop=F_stop, quantum=True)
+    c = sweep(p, d_psi=0.01, F_stop=F_stop, quantum=False)
     return q, c
 
 
-def write_data(p, q, c):
+def write_data(p, q, c, name='fn_sic', title='Ni/SiO2/n-4H-SiC'):
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, 'fn_sic.csv'), 'w') as fh:
-        fh.write('# Ni/SiO2/n-4H-SiC FN simulation. F_ox in MV/cm, J in A/cm^2, psi_S and V_G in V, '
+    with open(os.path.join(OUT, f'{name}.csv'), 'w') as fh:
+        fh.write(f'# {title} FN simulation. F_ox in MV/cm, J in A/cm^2, psi_S and V_G in V, '
                  'EF_minus_EC = E_F - E_C at the interface (eV), E0_minus_EF in eV (quantized only).\n')
         fh.write('model,psi_S_V,F_ox_MVcm,J_Acm2,V_G_V,EF_minus_EC_eV,E0_minus_EF_eV\n')
         for name, r in (('quantized', q), ('classical', c)):
@@ -83,8 +83,8 @@ def write_data(p, q, c):
                          f"{r['V_G'][k]:.6f},{r['psi_S'][k] - p.zeta:.5f},{r['E0'][k]:.5f}\n")
 
 
-def read_data():
-    rows = np.genfromtxt(os.path.join(OUT, 'fn_sic.csv'), delimiter=',', skip_header=2, dtype=None,
+def read_data(name='fn_sic'):
+    rows = np.genfromtxt(os.path.join(OUT, f'{name}.csv'), delimiter=',', skip_header=2, dtype=None,
                          encoding='utf-8')
     out = {}
     for m in ('quantized', 'classical'):
