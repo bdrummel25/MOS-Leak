@@ -1,8 +1,9 @@
 """Two-panel comparison of FN leakage: (a) SiO2 / 4H-SiC, (b) Al2O3 / GaN.
 
 Each panel shows the current density against the oxide field at the semiconductor interface for a quantized
-accumulation layer, a classical accumulation layer and the textbook Fowler-Nordheim formula, with a table of the
-values used. The gate metal does not affect J(F_ox) in accumulation, so it is not stated.
+accumulation layer, a classical accumulation layer and the textbook Fowler-Nordheim formula, with an inset table of the
+values used. In the table, m_z is the confinement mass, m_par the in-plane mass, g_v the valley degeneracy and
+E_g,ox the oxide band gap for the Franz dispersion. The gate metal does not affect J(F_ox) in accumulation, so it is not stated.
 
 The SiC curves are read from sic/figures/fn_sic.csv (run sic/fn_sic.py first). The GaN curves are calculated with
 eps_ox = 8.02, as in the paper, and saved in sic/figures/fn_gan.csv.
@@ -22,6 +23,7 @@ import fn_sic as fs  # noqa: E402
 from fn_sic import ps, Params, fn_reference  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 from matplotlib.ticker import LogLocator, NullFormatter, MultipleLocator  # noqa: E402
 
 J_RANGE = (1e-10, 1e3)       # A/cm^2
@@ -34,25 +36,34 @@ def sup(v):
 
 
 def table_rows(p, ox, sc):
-    return [
-        ('Oxide', ox),
-        (r'$\Delta E_C$', f'{p.dEc:g} eV'),
-        (r'$m_{ox}$', f'{p.m_ox:g} $m_0$'),
-        (r'$E_{g,ox}$ (Franz)', f'{p.Eg_ox:g} eV'),
-        (r'$\varepsilon_{ox}$', f'{p.eps_ox:g}'),
-        (r'$t_{ox}$', f'{p.t_ox_nm:g} nm'),
-        ('Semiconductor', sc),
-        (r'$m_z$ (confinement)', f'{p.m_z:g} $m_0$'),
-        (r'$m_\parallel$ (in-plane)', f'{p.m_d:g} $m_0$'),
-        (r'Valleys $g_v$', f'{p.g_v:g}'),
-        (r'$\varepsilon_s$', f'{p.eps_s:g}'),
-        (r'$N_D$', f'{sup(p.N_D_cm3)} cm$^{{-3}}$'),
-        (r'$T$', f'{p.T:g} K'),
-    ]
+    """Rows of (label, value). A row with value None is a section header."""
+    return [(f'Oxide: {ox}', None),
+            (r'$\Delta E_C$', f'{p.dEc:g} eV'), (r'$m_{ox}$', f'{p.m_ox:.2f} $m_0$'),
+            (r'$E_{g,ox}$', f'{p.Eg_ox:g} eV'), (r'$\varepsilon_{ox}$', f'{p.eps_ox:g}'),
+            (r'$t_{ox}$', f'{p.t_ox_nm:g} nm'),
+            (f'{sc}', None),
+            (r'$m_z$', f'{p.m_z:.2f} $m_0$'), (r'$m_\parallel$', f'{p.m_d:.2f} $m_0$'),
+            (r'$g_v$', f'{p.g_v:g}'), (r'$\varepsilon_s$', f'{p.eps_s:g}'),
+            (r'$N_D$', f'{sup(p.N_D_cm3)} cm$^{{-3}}$'), (r'$T$', f'{p.T:g} K')]
 
 
-def panel(ax, p, q, c, F_range, ox, sc, tag):
-    F_fn = np.linspace(*F_range, 400)
+def table(ax, p, ox, sc, x0=0.025, top=0.875, w=0.30, h=0.054):
+    """Inset table in axes coordinates, in the empty region at low field."""
+    rows = table_rows(p, ox, sc)
+    kw = dict(transform=ax.transAxes, zorder=6)
+    ax.add_patch(Rectangle((x0, top - h * len(rows)), w, h * len(rows), fc='white', ec='#999999', lw=0.5, **kw))
+    for i, (lab, val) in enumerate(rows):
+        y = top - h * (i + 0.5)
+        if val is None:
+            ax.add_patch(Rectangle((x0, top - h * (i + 1)), w, h, fc='#eeeeee', ec='#999999', lw=0.5, **kw))
+            ax.text(x0 + 0.015, y, lab, ha='left', va='center', fontsize=6.5, fontweight='bold', **kw)
+        else:
+            ax.text(x0 + 0.015, y, lab, ha='left', va='center', fontsize=6.5, **kw)
+            ax.text(x0 + w - 0.015, y, val, ha='right', va='center', fontsize=6.5, **kw)
+
+
+def panel(ax, p, q, c, F_range, ox, sc, tag, major):
+    F_fn = np.linspace(max(F_range[0], 0.5), F_range[1], 600)
     ax.semilogy(q['F_ox'] / 1e8, q['J'] / 1e4, color=ps.COLORS['blue'], ls='-',
                 label='Quantized accumulation layer', zorder=3)
     ax.semilogy(c['F_ox'] / 1e8, c['J'] / 1e4, color=ps.COLORS['orange'], ls=(0, (5, 2)),
@@ -62,26 +73,13 @@ def panel(ax, p, q, c, F_range, ox, sc, tag):
     ax.set_xlim(*F_range)
     ax.set_ylim(*J_RANGE)
     ax.set_xlabel(r'Oxide field at the interface, $F_{\mathrm{ox}}$ (MV/cm)')
-    ax.xaxis.set_major_locator(MultipleLocator(1))
-    ax.xaxis.set_minor_locator(MultipleLocator(0.25))
+    ax.xaxis.set_major_locator(MultipleLocator(major))
+    ax.xaxis.set_minor_locator(MultipleLocator(major / 4))
     ax.yaxis.set_major_locator(LogLocator(base=10, numticks=20))
     ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=100))
     ax.yaxis.set_minor_formatter(NullFormatter())
     ax.text(0.03, 0.97, f'({tag}) {ox} / {sc}', transform=ax.transAxes, ha='left', va='top', fontweight='bold')
-    rows = table_rows(p, ox, sc)
-    tb = ax.table(cellText=[[a, b] for a, b in rows], colWidths=[0.27, 0.17], loc='lower right',
-                  bbox=[0.555, 0.02, 0.44, 0.52], zorder=6)
-    tb.auto_set_font_size(False)
-    for (r, k), cell in tb.get_celld().items():
-        cell.set_fontsize(6.0)
-        cell.set_edgecolor('#bbbbbb')
-        cell.set_linewidth(0.4)
-        cell.set_facecolor('white')
-        cell.PAD = 0.04
-        cell.get_text().set_ha('left' if k == 0 else 'right')
-        if rows[r][0] in ('Oxide', 'Semiconductor'):
-            cell.set_facecolor('#eeeeee')
-            cell.get_text().set_fontweight('bold')
+    table(ax, p, ox, sc)
 
 
 def gan_data():
@@ -99,13 +97,13 @@ def main():
     p_s = fs.params()
     q_s, c_s = fs.read_data('fn_sic')
     p_g, q_g, c_g = gan_data()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.6))
-    panel(a, p_s, q_s, c_s, (4.0, 11.0), 'SiO$_2$', '4H-SiC', 'a')
-    panel(b, p_g, q_g, c_g, (1.5, 5.0), 'Al$_2$O$_3$', 'GaN', 'b')
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.7))
+    panel(a, p_s, q_s, c_s, (0.0, 12.0), 'SiO$_2$', '4H-SiC', 'a', 2)
+    panel(b, p_g, q_g, c_g, (0.0, 6.0), 'Al$_2$O$_3$', 'GaN', 'b', 1)
     a.set_ylabel(r'Current density, $J$ (A/cm$^2$)')
     h, lab = a.get_legend_handles_labels()
     fig.legend(h, lab, loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), handlelength=2.6, frameon=False)
-    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.93))
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.90, bottom=0.12, wspace=0.22)
     ps.save(fig, 'fn_compare')
     plt.close(fig)
     for name, p, q, c, Fs in (('SiC', p_s, q_s, c_s, (6.0, 8.0, 10.0)), ('GaN', p_g, q_g, c_g, (2.5, 3.0, 3.5))):

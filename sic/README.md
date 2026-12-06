@@ -18,6 +18,8 @@ The full sweep takes a few minutes. `python3 sic/fn_sic.py --replot` redraws the
 | File | Content |
 |---|---|
 | `sic/figures/fn_sic.{png,pdf,svg}` | (a) J against the oxide field for the three calculations. (b) Ratio of the quantized current to the classical and textbook currents. |
+| `sic/figures/fn_compare.{png,pdf,svg}` | J against the oxide field for (a) SiO₂/4H-SiC and (b) Al₂O₃/GaN. Each panel has an inset table of the values used. Run `python3 sic/fn_compare.py` after `fn_sic.py`. |
+| `sic/figures/fn_gan.csv` | GaN sweep for `fn_compare.py`, with ε_ox = 8.02 |
 | `sic/figures/fn_sic.csv` | ψ_S, F_ox, J, V_G, E_F − E_C at the interface and E₀ − E_F for each bias point |
 
 ## The three calculations
