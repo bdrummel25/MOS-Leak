@@ -2,7 +2,7 @@
 
 Single column, 3.5 in wide, serif text at 8 pt (7 pt for the time marks), vector PDF and 600 dpi PNG. The quantized
 model is blue (sic/ieee_style.C_Q), as in sic/fn_compare.py. Orange is kept for the textbook FN model in that paper,
-so the constant-current runs use a purple ramp, light to dark with the current.
+so the constant-current runs use a crimson ramp, light to dark with the current.
 
 Figure 1: J against the field from the gate voltage. Quantized model line with its parameter band, first I-V sweeps on
     fresh devices at several ramp rates, and constant-current runs with time marks (CC_RUNS).
@@ -53,8 +53,8 @@ SWEEPS = [('7', '22 V/s', '-'), ('1', '2.25 V/s', (0, (4, 1.5))), ('4', '0.096 V
 # Flat-band voltage of a swept device minus 1.86 V, from the C-V of that device (V).
 SWEEP_VFB_SHIFT = {'22 V/s': -0.55}
 
-# Constant-current runs: one hue (purple), light to dark with the current. Orange is the textbook model in this paper.
-RUN_COLOR = {'ccs_1nA.txt': '#a294cc', 'ccs_10nA.txt': '#7a68b3', 'ccs_100nA.txt': '#553c96', 'ccs_1uA.txt': '#2f1868'}
+# Constant-current runs: one hue (crimson), light to dark with the current.
+RUN_COLOR = {'ccs_1nA.txt': '#e98a8a', 'ccs_10nA.txt': '#c0434f', 'ccs_100nA.txt': '#82192f', 'ccs_1uA.txt': '#360812'}
 # Constant-current runs on Figure 1: file, label sides (time in s or 'end': 'above'; default 'below'), label shifts
 # (MV/cm), and the end of the fit window (s) for the extrapolation to CC_EXTRAP_FROM before the first valid point
 # (None: no extrapolation). The fit is V_G - V_0 ~ t^n from the first valid point to the end of the window.
@@ -343,7 +343,7 @@ def fig2(D, md):
     sty = [Line2D([], [], color=INK, lw=1.0, marker='o', ms=1.6, label='Measured'),
            Line2D([], [], color=INK, lw=1.2, ls=EXTRAP, label='Extrapolated to 10 ms'),
            Line2D([], [], color=INK, lw=0.8, ls=(0, (4, 2)), label='Trap-free field'),
-           Line2D([], [], color=INK, lw=0.8, ls=(0, (1, 1.2)), label=f'Charging, {C_GATE * 1e12:.0f} pF'),
+           Line2D([], [], color=INK, lw=0.8, ls=(0, (1, 1.2)), label=r'Gate charging, $V_G = It/C$'),
            Line2D([], [], ls='none', marker='o', ms=3.2, mfc='white', mec=INK, mew=0.8, label='$t = CV_0/I$')]
     leg = ax.legend(handles=sty, loc='lower right', handlelength=2.0, **LEG)
     leg.get_frame().set_linewidth(0.4)
