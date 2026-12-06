@@ -1,15 +1,15 @@
 """Band diagrams in accumulation: textbook FN model against the quantized accumulation layer (IEEE double-column).
 
 (a) and (b) are general and carry no numbers. They are drawn to scale from a self-consistent solution for an n-type
-accumulation layer, with the parameters of SiO2 / n-4H-SiC at F_ox = 5 MV/cm (default). (c) is the calculated example
-for that material system, with numbers. The caption is in sic/figures/band_diagram_caption.md.
+accumulation layer, with the parameters of the chosen example (Al2O3 / n-GaN at 3 MV/cm or SiO2 / n-4H-SiC at 4 MV/cm). (c) is the calculated example
+for that material system, with numbers. The caption is in sic/figures/band_diagram_{gan,sic}_caption.md.
 
 (a) Textbook model on the same bands as (b). With phi_B = Delta E_C, all electrons tunnel from E_C(0).
 (b) Quantized accumulation layer. Each subband E_i tunnels through its own barrier. Arrow width ~ share of J.
 (c) The dashed region in (b): E_C(x), the subbands, |xi_i|^2 and the share of J from each subband.
 
-Writes sic/figures/band_diagram.{pdf,png,svg} (7.16 in wide, 600 dpi PNG) and band_diagram_caption.md.
-Usage:  python3 sic/band_diagram.py [F_ox in MV/cm]
+Writes sic/figures/band_diagram_{gan,sic}.{pdf,png,svg} (7.16 in wide, 600 dpi PNG) and band_diagram_{gan,sic}_caption.md.
+Usage:  python3 sic/band_diagram.py [gan|sic] [F_ox in MV/cm]   (default gan)
 """
 import os
 import sys
@@ -27,13 +27,24 @@ from ieee_style import WIDTH, C_Q, C_TB, INK, OX, use as ieee, panel_label as la
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MultipleLocator  # noqa: E402
 
-F_MV = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
-X_RANGE = (-8.0, 8.0)      # nm, (a) and (b)
-E_RANGE = (-0.6, 2.7)      # eV, (a) and (b)
-ZOOM_X = (-0.8, 8.0)       # nm, (c)
-ZOOM_TOP = 0.13            # eV, (c)
-N_STATES = 2               # subbands drawn (bound in the well)
-PSI_SCALE = 0.07           # eV per nm^-1 of |xi|^2
+# Layout for each material example. Usage: python3 sic/band_diagram.py [gan|sic] [F_ox in MV/cm]
+CASES = {
+    'gan': dict(params=lambda: Params(eps_ox=8.02), name='Al$_2$O$_3$/n-GaN', cap='Al₂O₃/n-GaN', F=3.0,
+                X_RANGE=(-8.0, 8.0), E_RANGE=(-0.9, 1.85), ZOOM_X=(-0.6, 8.0), ZOOM_TOP=0.12, PAD=0.04,
+                PSI_SCALE=0.10, EC_X=5.6, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.035, EF_BELOW=True,
+                LAB=((-0.01, 'center'), (-0.01, 'center'), (0.17, 'center'))),
+    'sic': dict(params=lambda: fs.params(), name='SiO$_2$/n-4H-SiC', cap='SiO₂/n-4H-SiC', F=4.0,
+                X_RANGE=(-8.0, 8.0), E_RANGE=(-0.6, 2.7), ZOOM_X=(-0.8, 8.0), ZOOM_TOP=0.13, PAD=0.03,
+                PSI_SCALE=0.07, EC_X=5.5, BR_X=7.4, Y_MAJOR=0.1, XI_DY=0.018, EF_BELOW=False,
+                LAB=((-0.05, 'top'), (0.05, 'bottom'))),
+}
+ARGS = [a for a in sys.argv[1:] if not a.startswith('-')]
+CASE = ARGS[0] if ARGS and ARGS[0] in CASES else 'gan'
+C = CASES[CASE]
+F_MV = float(ARGS[-1]) if ARGS and ARGS[-1][0].isdigit() else C['F']
+X_RANGE, E_RANGE, ZOOM_X, ZOOM_TOP = C['X_RANGE'], C['E_RANGE'], C['ZOOM_X'], C['ZOOM_TOP']
+PSI_SCALE = C['PSI_SCALE']
+MIN_SHARE = 0.05           # subbands drawn: those with at least this share of J
 LW = 1.0                   # band edges
 
 
@@ -44,6 +55,12 @@ def solve(p, F):
     sol = dev.solve_sp(psi_S)
     J, d = dev.current(sol)
     return dev, sol, J, d['J_i']
+
+
+def drawn(E, Ji):
+    """Indices of the subbands with at least MIN_SHARE of J, from the lowest."""
+    o = np.argsort(E)
+    return o[:max(1, int(np.sum(Ji[o] / Ji.sum() >= MIN_SHARE)))]
 
 
 def arrow(ax, x0, x1, y, lw, color):
@@ -100,16 +117,20 @@ def quantized(ax, p, F, dev, sol, Ji):
     Fn = F * 1e-9
     E = sol['E']
     share = Ji / Ji.sum()
-    order = np.argsort(E)[:N_STATES]
+    order = drawn(E, Ji)
     for i in order:
         ax.plot([0, 1.0], [E[i], E[i]], color=C_Q, lw=0.8, zorder=4)
         arrow(ax, 0, -(Uox0 - E[i]) / Fn, E[i], 0.4 + 2.6 * share[i], C_Q)
     for k, i in enumerate(order):
-        ax.text(1.15, E[i] + (0.06 if k else -0.06), f'$E_{k}$', ha='left', va='bottom' if k else 'top',
-                color=C_Q)
+        dy, va = C['LAB'][k]                           # label offset from its line (eV) and alignment
+        lead = abs(dy) > 0.1                           # far labels get a leader line
+        if lead:
+            ax.plot([1.0, 1.5], [E[i], E[i] + dy], color=C_Q, lw=0.4, zorder=4)
+        ax.text(1.6 if lead else 1.15, E[i] + dy, f'$E_{k}$', ha='left', va=va, color=C_Q, zorder=6,
+                bbox=dict(fc='white', ec='none', pad=0.2) if va == 'center' else None)
     bracket(ax, -0.4, E[order[0]], Uox0, r'$\phi_0$', side='left', color=C_Q)
     bracket(ax, 0.4, U0, Uox0, r'$\Delta E_C$')
-    ylo = U0 - 0.03
+    ylo = U0 - C['PAD']
     ax.add_patch(plt.Rectangle((ZOOM_X[0], ylo), ZOOM_X[1] - ZOOM_X[0], ZOOM_TOP - ylo, fill=False, ec='#666666',
                                lw=0.5, ls=(0, (3, 2)), zorder=6))
     return U0, Uox0, E[order], share[order]
@@ -121,14 +142,15 @@ def well(ax, dev, sol, Ji):
     U0 = Us[0]
     E, xi = sol['E'], sol['xi']
     share = Ji / Ji.sum()
-    order = np.argsort(E)[:N_STATES]
+    order = drawn(E, Ji)
     ax.axvspan(ZOOM_X[0], 0, color=OX, zorder=0, lw=0)
     m = xs <= ZOOM_X[1]
     ax.plot(xs[m], Us[m], color=INK, lw=LW, zorder=3)
     ax.plot([0, 0], [U0, 1.0], color=INK, lw=LW, zorder=3)
     ax.axhline(0, color=INK, lw=0.6, ls=(0, (4, 2)), zorder=2)
-    ax.text(0.5 * ZOOM_X[0], 0.004, '$E_F$', ha='center', va='bottom')
-    ax.text(5.5, np.interp(5.5, xs, Us) - 0.01, '$E_C(x)$', ha='left', va='top')
+    ax.text(0.5 * ZOOM_X[0], -0.004 if C['EF_BELOW'] else 0.004, '$E_F$', ha='center',
+            va='top' if C['EF_BELOW'] else 'bottom')
+    ax.text(C['EC_X'], np.interp(C['EC_X'], xs, Us) - 0.01, '$E_C(x)$', ha='left', va='top')
     peak = None
     for k, i in enumerate(order):
         Ei = E[i]
@@ -141,25 +163,26 @@ def well(ax, dev, sol, Ji):
         ax.plot([0, x_t], [Ei, Ei], color=C_Q, lw=0.8, zorder=4)
         lab = f'$E_{k}$ ({100 * share[i]:.0f}%)'
         if k == 0:
-            ax.text(x_t + 0.7, Ei - 0.004, lab, ha='left', va='top', color=C_Q, zorder=6)
+            ax.text(x_t + 0.7, Ei - 0.004, lab, ha='left', va='top', color=C_Q, zorder=6,
+                    bbox=dict(fc='white', ec='none', pad=0.3))
         else:
             ax.text(0.2, Ei + 0.004, lab, ha='left', va='bottom', color=C_Q, zorder=6)
         if k == 0:
             j = np.argmax(np.where(mm, dens, 0))
             peak = (xb[j], Ei + PSI_SCALE * dens[j])
-    ax.annotate(r'$|\xi_0(x)|^2$', xy=(peak[0] + 0.3, peak[1] - 0.01), xytext=(peak[0] + 0.6, 0.058),
+    ax.annotate(r'$|\xi_0(x)|^2$', xy=(peak[0] + 0.3, peak[1] - 0.01), xytext=(peak[0] + 0.6, peak[1] + C['XI_DY']),
                 ha='left', va='center', arrowprops=dict(arrowstyle='-', lw=0.4, color=INK, shrinkA=1, shrinkB=0))
-    ax.plot([0, 7.4], [U0, U0], color=INK, lw=0.5, ls=(0, (1, 1.5)), zorder=2)
-    ax.annotate('', xy=(7.4, 0.0), xytext=(7.4, U0),
+    ax.plot([0, C['BR_X']], [U0, U0], color=INK, lw=0.5, ls=(0, (1, 1.5)), zorder=2)
+    ax.annotate('', xy=(C['BR_X'], 0.0), xytext=(C['BR_X'], U0),
                 arrowprops=dict(arrowstyle='<|-|>', lw=0.5, color=INK, mutation_scale=5, shrinkA=0, shrinkB=0))
-    ax.text(7.25, 0.55 * U0, f'$E_F - E_C(0)$\n$=$ {-U0:.2f} eV', ha='right', va='center')
-    ax.text(3.6, U0 + 0.012, f'SiO$_2$/n-4H-SiC, {F_MV:g} MV/cm', ha='center', va='bottom')
+    ax.text(C['BR_X'] - 0.15, 0.55 * U0, f'$E_F - E_C(0)$\n$=$ {-U0:.2f} eV', ha='right', va='center')
+    ax.text(3.6, U0 + 0.012, f"{C['name']}, {F_MV:g} MV/cm", ha='center', va='bottom')
     ax.set_xlim(*ZOOM_X)
-    ax.set_ylim(U0 - 0.03, ZOOM_TOP)
+    ax.set_ylim(U0 - C['PAD'], ZOOM_TOP)
     ax.xaxis.set_major_locator(MultipleLocator(2))
     ax.xaxis.set_minor_locator(MultipleLocator(1))
-    ax.yaxis.set_major_locator(MultipleLocator(0.1))
-    ax.yaxis.set_minor_locator(MultipleLocator(0.025))
+    ax.yaxis.set_major_locator(MultipleLocator(C['Y_MAJOR']))
+    ax.yaxis.set_minor_locator(MultipleLocator(C['Y_MAJOR'] / 4))
     ax.yaxis.tick_right()
     ax.yaxis.set_label_position('right')
     ax.tick_params(which='both', left=True)
@@ -175,15 +198,14 @@ $\\phi_B = \\Delta E_C$. The model does not use the band bending, the position o
 (b) Quantized accumulation layer. The band bending confines the electrons in subbands $E_i$ above $E_C(0)$. Each
 subband tunnels through its own barrier, $\\phi_i = \\Delta E_C - [E_i - E_C(0)]$, which is lower than $\\Delta E_C$.
 The arrow widths are proportional to the share of the tunneling current from each subband. (c) Enlarged view of the
-dashed region in (b), calculated self-consistently (Schrödinger–Poisson) for SiO₂/n-4H-SiC ($N_D$ = 10¹⁶ cm⁻³,
+dashed region in (b), calculated self-consistently (Schrödinger–Poisson) for {MAT} ($N_D$ = 10¹⁶ cm⁻³,
 300 K) at $F_{{ox}}$ = {F} MV/cm. The shaded curves are $|\\xi_i(x)|^2$. The percentages give the share of the
-tunneling current from each subband. The higher states are not bound in the well and carry the remaining {R}% of the
-current. Panels (a) and (b) are drawn to scale from the solution in (c).
+tunneling current from each subband. The higher states carry the remaining {R}% of the current. Panels (a) and (b) are drawn to scale from the solution in (c).
 """
 
 
 def main():
-    p = fs.params()
+    p = C['params']()
     F = F_MV * 1e8
     dev, sol, J, Ji = solve(p, F)
     ieee()
@@ -200,10 +222,10 @@ def main():
     for ax, t in ((a, 'a'), (b, 'b'), (c, 'c')):
         label(ax, t)
     fig.subplots_adjust(left=0.035, right=0.935, top=0.92, bottom=0.12)
-    ps.save(fig, 'band_diagram')
+    ps.save(fig, f'band_diagram_{CASE}')
     plt.close(fig)
-    with open(os.path.join(fs.OUT, 'band_diagram_caption.md'), 'w') as fh:
-        fh.write(CAPTION.replace('{F}', f'{F_MV:g}').replace('{R}', f'{100 * rest:.0f}').replace('{{', '{').replace('}}', '}'))
+    with open(os.path.join(fs.OUT, f'band_diagram_{CASE}_caption.md'), 'w') as fh:
+        fh.write(CAPTION.replace('{MAT}', C['cap']).replace('{F}', f'{F_MV:g}').replace('{R}', f'{100 * rest:.0f}').replace('{{', '{').replace('}}', '}'))
     print(f'F_ox {dev.oxide_field(sol["Qs"]) / 1e8:.3f} MV/cm, psi_S {sol["psi_S"]:.3f} V, E_F - E_C(0) {-U0:.3f} eV')
     for k, (e, s) in enumerate(zip(E, share)):
         print(f'E_{k} - E_F {e:+.3f} eV, barrier {Uox0 - e:.3f} eV, share of J {100 * s:.1f} %')
